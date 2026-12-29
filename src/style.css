@@ -328,8 +328,9 @@ header{padding:8px 12px}
 .gate label{display:grid;gap:5px;font-size:13px;font-weight:600}
 .gate input{width:100%;background:var(--code-bg);color:inherit;border:1px solid #415449;border-radius:8px;padding:10px 12px;font-size:16px;font-weight:400}
 .gate form>button{padding:11px}
-.gate .google{background:#fff;color:#1f1f1f;border-color:#747775}
-.gate .google:hover{background:#eef3ec}
+.gate form>.google{display:flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 12px;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:4px;font:500 14px/20px Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:.25px}
+.gate form>.google:hover{background:#f7f8f8;box-shadow:0 1px 3px #0006}
+.google svg{width:20px;height:20px;flex:none}
 .gateNote{font-size:14px;line-height:1.45;color:var(--green)}
 .gateNote.bad{color:#ffb3a1}
 .gateNote:empty{display:none}
