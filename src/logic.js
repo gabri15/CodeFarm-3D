@@ -12,7 +12,7 @@
   /* grow: ciclos hasta madurar · soil: necesita tierra arada · amount: unidades por planta
      fresh: ciclos que aguanta madura · rot: probabilidad de pudrirse al madurar · tech: tecnología para sembrarla */
   const crops = {
-    hierba: { grow: 4 },
+    hierba: { grow: 10 },
     arbusto: { grow: 4, tech: 'planting' },
     zanahoria: { grow: 5, soil: true, tech: 'tilling' },
     maiz: { grow: 4, soil: true, tech: 'tilling' },

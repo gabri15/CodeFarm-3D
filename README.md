@@ -177,7 +177,7 @@ for i in range(6):
 
 |  | Planta | Ciclos hasta madurar | Particularidad |
 | --- | --- | --- | --- |
-| 🌾 | Hierba | 4 | Crece sola en el césped |
+| 🌾 | Hierba | 10 | Rebrota sola en el césped después de cortarla |
 | 🌿 | Arbusto | 4 | Crece sobre césped |
 | 🥕 | Zanahoria | 5 | Necesita tierra arada |
 | 🌽 | Maíz | 4 | Necesita tierra arada |
@@ -327,6 +327,8 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 ### 🚩 3.1: paisaje y bandera
 - NEO lleva un mástil con antena y una bandera que ondea.
 - La plataforma flotante es ahora un valle con relieve, bosque, camino, estanque, granero y silo.
+- La hierba muestra tres estados: rastrojo recién cortado, brotes verdes y espigas doradas listas para cortar. Rebrota en 10 ciclos en vez de 4.
+- Un programa vacío ya no se ejecuta ni da el primer logro.
 - Los logros pendientes explican cómo conseguirlos al pasar el ratón, tocarlos o usar el teclado.
 
 ### 🚀 3.0: campaña de 25 misiones

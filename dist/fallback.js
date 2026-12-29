@@ -71,7 +71,19 @@ window.FallbackView = class {
     const green = ['#558d42', '#70a54a'];
     if (plant.rotten) { this.blob(at(0, .1), s * .28, s * .15, '#6e5a48'); this.blob(at(.1, .17), s * .14, s * .09, '#57483c'); return; }
     switch (plant.type) {
-      case 'hierba': for (let i = -2; i <= 2; i++) this.line(at(i * .13, 0, 0), at(i * .17, (.18 + (i & 1) * .1) * g + .03), Math.max(2, s * .06), i % 2 ? '#8dbb52' : ripe ? '#cfbf5f' : '#6f9d45'); break;
+      case 'hierba': {
+        // Rastrojo recién cortado, brotes verdes y espigas doradas.
+        const spots = [[-.3, -.25], [0, -.3], [.3, -.22], [-.16, -.02], [.17, .02], [-.32, .24], [0, .27], [.31, .25]];
+        spots.forEach(([dx, dz], i) => {
+          const foot = this.point(x + dx, z + dz, .21);
+          const tip = (h, lean) => this.point(x + dx + sway * h * 3 + lean, z + dz, .21 + h);
+          const lean = (i % 3 - 1) * .06;
+          if (g < .5) this.line(foot, tip(.06, 0), Math.max(2, s * .045), '#dccb86');
+          if (ripe) { const h = .48 + i % 3 * .06, top = tip(h, lean); this.line(foot, top, Math.max(1.5, s * .03), '#bfa142'); this.blob(top, s * .04, s * .09, '#f2cd5c'); }
+          else if (g > .18) for (const side of [-.05, .05]) this.line(foot, tip((.08 + i % 3 * .03) + g * .24, lean + side), Math.max(1.5, s * .035), i % 2 ? '#5fa03a' : '#4c8b33');
+        });
+        break;
+      }
       case 'arbusto': this.blob(at(0, .2 * g), s * .3 * g, s * .27 * g, green[0]); this.blob(at(-.12, .3 * g), s * .17 * g, s * .16 * g, green[1]); if (ripe) for (const i of [-1, 0, 1]) this.blob(at(i * .15, .22 + (i & 1) * .1), s * .05, s * .05, '#d9556b'); break;
       case 'arbol': this.line(at(0, 0, 0), at(0, .5 * g), s * .13, '#6b4426'); for (let k = 0; k < 3; k++) { const [cx, cy] = at(0, (.25 + k * .3) * g); const r = s * (.42 - k * .09) * g; this.poly([[cx, cy - r * 1.4], [cx + r, cy], [cx - r, cy]], green[k % 2]); } break;
       case 'girasol': { const r = s * (.1 + plant.size * .008) * g; this.line(at(0, 0, 0), at(0, .75 * g), s * .06, green[0]); const [cx, cy] = at(0, .8 * g); if (g > .6) for (let k = 0; k < plant.size; k++) { const a = k * Math.PI * 2 / plant.size; this.blob([cx + Math.cos(a) * r * 1.3, cy + Math.sin(a) * r * 1.3], r * .4, r * .4, '#f0bd3f'); } this.blob([cx, cy], r, r, '#6b4426'); break; }
@@ -164,7 +176,8 @@ window.FallbackView = class {
     this.cube(-.65, -.65, 0, n + .3, n + .3, .18, '#8a6848', '#5f4632', '#755639');
     f.cells.forEach((_, i) => {
       const x = i % n, z = Math.floor(i / n), odd = (x + z) % 2;
-      if (!f.soil[i]) { this.quad(x - .47, z - .47, .94, .94, .2, odd ? '#7fae55' : '#8aba5e'); return; }
+      const crop = f.cells[i], mown = crop?.type === 'hierba' && crop.age / crop.max < .5;
+      if (!f.soil[i]) { this.quad(x - .47, z - .47, .94, .94, .2, mown ? (odd ? '#b9b377' : '#c4bd82') : odd ? '#7fae55' : '#8aba5e'); return; }
       this.quad(x - .47, z - .47, .94, .94, .2, odd ? '#b18b5d' : '#a17a51');
       for (let k = -1; k <= 1; k++) this.quad(x - .36, z + k * .23, .72, .035, .21, '#8e6847');
     });

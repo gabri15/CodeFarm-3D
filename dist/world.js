@@ -14,7 +14,7 @@ const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const easeOutBack = k => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
 const TAU = Math.PI * 2;
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const colors = { grass: '#95b46b', edge: '#5c8050', earth: '#775a43', soil: '#a48158', soil2: '#96734d', wet: '#6d4f36', rich: '#5f4a35', furrow: '#886442', wood: '#ceae7b', leaf: '#518746', leaf2: '#7cae50', lime: '#9cc95c', darkleaf: '#35683d', gold: '#f0bd3f', orange: '#e88235', pumpkin: '#e2701f', cream: '#f1e7ce', neo: '#f1e7ce', metal: '#223d39', teal: '#61b9a2', glass: '#183e4c', white: '#f2f1e0', yellow: '#f5d276', stone: '#5d6b62', roof: '#ae664e', drop: '#6fc3ea', lawn: '#7fae55', lawn2: '#8aba5e', wheat: '#d9c46a', hedge: '#4c7a3e', hedge2: '#5b8c49', cactus: '#4f9a63', cactus2: '#66b277', berry: '#d9556b', rot: '#6e5a48', rot2: '#57483c', brown: '#6b4426', chest: '#a8682f', red: '#c9483d', blue: '#3f62a8', barn: '#a5473a', trim: '#efe6d2', shingle: '#5b4a44', silo: '#b9c2c0', path: '#7f684a', water: '#2f6c86', shore: '#6d6446', reed: '#6f8c45' };
+const colors = { grass: '#95b46b', edge: '#5c8050', earth: '#775a43', soil: '#a48158', soil2: '#96734d', wet: '#6d4f36', rich: '#5f4a35', furrow: '#886442', wood: '#ceae7b', leaf: '#518746', leaf2: '#7cae50', lime: '#9cc95c', darkleaf: '#35683d', gold: '#f0bd3f', orange: '#e88235', pumpkin: '#e2701f', cream: '#f1e7ce', neo: '#f1e7ce', metal: '#223d39', teal: '#61b9a2', glass: '#183e4c', white: '#f2f1e0', yellow: '#f5d276', stone: '#5d6b62', roof: '#ae664e', drop: '#6fc3ea', lawn: '#7fae55', lawn2: '#8aba5e', mown: '#b9b377', mown2: '#c4bd82', wheat: '#d9c46a', hedge: '#4c7a3e', hedge2: '#5b8c49', cactus: '#4f9a63', cactus2: '#66b277', berry: '#d9556b', rot: '#6e5a48', rot2: '#57483c', brown: '#6b4426', chest: '#a8682f', red: '#c9483d', blue: '#3f62a8', barn: '#a5473a', trim: '#efe6d2', shingle: '#5b4a44', silo: '#b9c2c0', path: '#7f684a', water: '#2f6c86', shore: '#6d6446', reed: '#6f8c45' };
 
 window.FarmView = class {
   constructor(canvas) {
@@ -83,7 +83,7 @@ window.FarmView = class {
     const lawn = make('blades', 3600, 135, 1);
     this.fieldTexture = make('meadow', 4200, 150, 46);
     for (const m of ['soil', 'soil2', 'wet', 'rich', 'earth', 'path']) this.mats[m].diffuseTexture = soil;
-    for (const m of ['lawn', 'lawn2']) this.mats[m].diffuseTexture = lawn;
+    for (const m of ['lawn', 'lawn2', 'mown', 'mown2']) this.mats[m].diffuseTexture = lawn;
   }
   // Une piezas de colores en una sola malla para poder repetirla cientos de veces.
   merged(name, parts) {
@@ -168,6 +168,21 @@ window.FarmView = class {
       flower: this.merged('flower', [[cone(.02, .015, .2), '#6d9145', 0, .1, 0], [ball(.09, .6), '#f3ecd4', 0, .21, 0], [ball(.045), '#e9b93d', 0, .235, 0]]),
       poppy: this.merged('poppy', [[cone(.02, .015, .24), '#6d9145', 0, .12, 0], [ball(.1, .7), '#d2553f', 0, .25, 0]])
     };
+    // La hierba de la parcela tiene tres aspectos: rastrojo, brotes verdes y espigas doradas.
+    const blade = (bottom, height, lean, turn) => { const b = M.CreateCylinder('part', { diameterBottom: bottom, diameterTop: .008, height, tessellation: 4, updatable: true }, s); b.rotation.set(Math.cos(turn) * lean, 0, -Math.sin(turn) * lean); return b; };
+    const spread = (count, from, to, build) => Array.from({ length: count }, (_, k) => { const a = k * 2.4, d = from + (to - from) * Math.sqrt((k + .5) / count); return build(Math.sin(a) * d, Math.cos(a) * d, k, a); }).flat();
+    const stubble = spread(22, 0, .42, (x, z, k) => [[M.CreateCylinder('part', { diameterBottom: .034, diameterTop: .03, height: .07 + k % 3 * .012, tessellation: 4, updatable: true }, s), ['#d8c987', '#c2b06c', '#e3d79c'][k % 3], x, .035, z]]);
+    // Restos de paja tumbados.
+    const straw = spread(7, .12, .38, (x, z, k, a) => { const b = M.CreateBox('part', { width: .2, height: .012, depth: .02, updatable: true }, s); b.rotation.y = a * 1.7; return [[b, '#e6d793', x, .012, z]]; });
+    this.models.grassCut = this.merged('grassCut', [...stubble, ...straw]);
+    this.models.grassGrow = this.merged('grassGrow', spread(20, 0, .4, (x, z, k, a) => { const h = .24 + k % 4 * .045; return [[blade(.055, h, .22, a), ['#5fa03a', '#79b847', '#4c8b33', '#8cc955'][k % 4], x, h / 2, z]]; }));
+    this.models.grassRipe = this.merged('grassRipe', spread(15, 0, .36, (x, z, k, a) => {
+      const h = .5 + k % 4 * .06, lean = .16, ear = M.CreateIcoSphere('part', { radius: .034, subdivisions: 1, updatable: true }, s);
+      ear.scaling.y = 2.6;
+      ear.rotation.set(Math.cos(a) * lean, 0, -Math.sin(a) * lean);
+      const tip = h / 2 * Math.sin(lean);
+      return [[blade(.045, h, lean, a), ['#cdb04a', '#b99d3e', '#a9a849'][k % 3], x, h / 2, z], [ear, ['#f2cd5c', '#e8bb45'][k % 2], x - Math.sin(a) * -tip, h, z - Math.cos(a) * -tip]];
+    }));
     const pond = { x: CENTER - 8.2, z: CENTER + 6.4, r: 2.5 };
     const wet = (x, z, margin) => Math.hypot(x - pond.x, (z - pond.z) * 1.3) < pond.r + margin;
     const scatter = (names, count, from, to, [small, big]) => {
@@ -390,6 +405,7 @@ window.FarmView = class {
   sphere(name, diameter, x, y, z, mat, parent) { return this.mesh(B.MeshBuilder.CreateSphere(name, { diameter, segments: 5 }, this.scene), x, y, z, mat, parent); }
   // --- Plantas: cada pieza es una instancia de una malla compartida ---
   piece(shape, mat) {
+    if (this.models[shape]) return this.models[shape].createInstance(shape);
     const key = shape + ':' + mat;
     if (!this.templates[key]) {
       const s = this.scene;
@@ -415,14 +431,14 @@ window.FarmView = class {
     root.position.copyFrom(this.at(x, z));
     const plant = { root, home: root.position.clone(), rotten: cell.rotten, parts: [], growth: 0, target: 0, pulse: 0, phase: x * 1.7 + z * 2.3, type: cell.type, ripe: false, cell };
     // from–to: tramo del crecimiento (0 a 1) en el que aparece la pieza; gone: cuándo desaparece.
-    const add = (shape, mat, [px, py, pz], [sx, sy, sz], [from, to], { rx = 0, ry = 0, rz = 0, gone = null } = {}) => {
+    const add = (shape, mat, [px, py, pz], [sx, sy, sz], [from, to], { rx = 0, ry = 0, rz = 0, gone = null, tall = false } = {}) => {
       const mesh = this.piece(shape, mat);
       mesh.parent = root;
       mesh.position.set(px, py, pz);
       mesh.rotation.set(rx, ry, rz);
       mesh.setEnabled(false);
       this.shadow.addShadowCaster(mesh);
-      plant.parts.push({ mesh, size: [sx, sy, sz], from, to, gone });
+      plant.parts.push({ mesh, size: [sx, sy, sz], from, to, gone, tall });
     };
     const ring = (n, fn, turn = 0) => { for (let k = 0; k < n; k++) { const a = k * TAU / n + turn; fn(Math.sin(a), Math.cos(a), k); } };
     if (!['hierba', 'tesoro'].includes(cell.type)) add('ball', 'earth', [0, 0, 0], [.34, .08, .34], [0, .08]);
@@ -430,7 +446,11 @@ window.FarmView = class {
       ring(5, (sx, cz, k) => add('ball', k % 2 ? 'rot' : 'rot2', [sx * .14, .1, cz * .14], [.3, .17, .3], [0, .1]));
       add('stem', 'rot2', [.05, .15, 0], [1.4, .2, 1.4], [0, .1], { rz: .9 });
     } else if (cell.type === 'hierba') {
-      ring(6, (sx, cz, k) => add('blade', k % 3 === 0 ? 'wheat' : k % 2 ? 'leaf2' : 'lime', [sx * .24, 0, cz * .24], [.6, .3 + (k % 3) * .07, .6], [0, .85], { rx: cz * .25, rz: -sx * .25 }), x + z);
+      const ry = (x * 5 + z * 3) % 7;
+      const at = [0, 0, 0], size = [1, 1, 1];
+      add('grassCut', '', at, size, [0, .05], { ry, gone: .62 });
+      add('grassGrow', '', at, size, [.16, .86], { ry, gone: .99, tall: true });
+      add('grassRipe', '', at, size, [.86, 1], { ry, tall: true });
     } else if (cell.type === 'arbusto') {
       add('ball', 'leaf', [0, .24, 0], [.6, .5, .6], [.05, .8]);
       ring(4, (sx, cz, k) => add('ball', k % 2 ? 'leaf2' : 'leaf', [sx * .2, .2, cz * .2], [.4, .38, .4], [.2, .9]), .4);
@@ -539,6 +559,8 @@ window.FarmView = class {
         if (p.gone !== null) k *= clamp((p.gone - plant.growth) / .12);
         p.mesh.setEnabled(k > .01);
         const e = Math.max(.01, easeOutBack(k));
+        // tall: la pieza crece hacia arriba sin estrecharse.
+        if (p.tall) { const w = Math.max(.01, Math.min(1, k * 5)); p.mesh.scaling.set(w, e, w); continue; }
         p.mesh.scaling.set(p.size[0] * e, p.size[1] * e, p.size[2] * e);
       }
     }
@@ -552,7 +574,9 @@ window.FarmView = class {
     const big = plant.scale || 1;
     plant.root.scaling.set((1 - stretch * .6 - breathe * .4) * big, (1 + stretch + breathe) * big, (1 - stretch * .6 - breathe * .4) * big);
     if (!still && plant.type !== 'tesoro' && !plant.scale) {
-      plant.root.rotation.z = Math.sin(this.time * 1.5 + plant.phase) * .05 * plant.growth;
+      // La hierba lista se mece más, como un campo de espigas.
+      const sway = plant.type === 'hierba' ? (plant.ripe ? .13 : .04) : .05;
+      plant.root.rotation.z = Math.sin(this.time * 1.5 + plant.phase) * sway * plant.growth;
       plant.root.rotation.x = Math.cos(this.time * 1.1 + plant.phase) * .03 * plant.growth;
     }
     if (plant.ripe && plant.type !== 'hierba' && !still && Math.random() < dt * .12) this.burst('gold', plant.root.position, 2, { spread: .3, up: .9, y: .5, size: .5 });
@@ -649,7 +673,7 @@ window.FarmView = class {
 
     for (const c of this.cells) {
       if (c.wet > 0) c.wet -= dt;
-      const mat = this.mats[c.wet > 0 ? 'wet' : !c.tilled ? c.lawn : c.crop?.fertilized ? 'rich' : c.soil];
+      const mat = this.mats[c.wet > 0 ? 'wet' : !c.tilled ? (c.crop?.type === 'hierba' && c.plant?.growth < .5 ? (c.lawn === 'lawn' ? 'mown' : 'mown2') : c.lawn) : c.crop?.fertilized ? 'rich' : c.soil];
       if (c.base.material !== mat) c.base.material = mat;
       if (c.plant) this.growPlant(c.plant, dt);
     }
@@ -719,7 +743,7 @@ window.FarmView = class {
     if (!event || event.type === 'move' || event.type === 'gps') return;
     const here = this.at(event.x, event.z, .3);
     if (['harvest', 'plant', 'water', 'fertilize', 'till', 'swap', 'giant', 'treasure', 'rot'].includes(event.type)) this.acting = 1;
-    if (event.type === 'harvest') { this.burst('leaf2', here, 10, { up: 2.2 }); this.burst('earth', here, 5, { up: 1.4 }); }
+    if (event.type === 'harvest') { const hay = event.crop === 'hierba'; this.burst(hay ? 'gold' : 'leaf2', here, hay ? 16 : 10, { up: 2.2, spread: hay ? .8 : .5 }); if (!hay) this.burst('earth', here, 5, { up: 1.4 }); }
     else if (event.type === 'plant' || event.type === 'rot') this.burst('earth', here, 11, { up: 1.7 });
     else if (event.type === 'till') this.burst('earth', here, 16, { up: 1.5, spread: .7 });
     else if (event.type === 'water') { this.burst('drop', here, 18, { fall: true, y: .95, spread: .5 }); this.cells[f.index(event.x, event.z)].wet = 2.2; }

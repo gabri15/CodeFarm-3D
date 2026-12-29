@@ -437,6 +437,14 @@ function fail(e) {
 // Cada programa nuevo empieza con la granja recién preparada.
 function start() {
   if (iterator) return true;
+  // Un programa vacío, o solo con comentarios, no cuenta como ejecutado.
+  if (!countLines(editor.value)) {
+    log(ui('emptyProgram'), 'logerr');
+    $('lineStatus').textContent = ui('emptyProgram');
+    sound.play('error');
+    $('code').focus();
+    return false;
+  }
   resetFarm();
   try { iterator = execute(research.validate(parse(editor.value)), farm); stats.runs++; return true; } catch (e) { fail(e); return false; }
 }
