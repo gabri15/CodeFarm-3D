@@ -56,11 +56,10 @@
       this.best = Math.max(this.streak, amount(data.best));
       this.champion = this.best >= STREAK_GOAL;
       this.skin = this.champion && data.skin === true;
-      // Reto elegido para un día: no cambia aunque se desbloqueen tecnologías.
+      // Día del reto guardado en codes.daily.
       this.day = isDay(data.day) ? data.day : '';
-      this.challenge = typeof data.challenge === 'string' ? data.challenge : '';
     }
-    json() { const { spent, items, placed, last, flag, vip, won, streak, best, skin, day, challenge } = this; return { spent, items, placed, last, flag, vip, won, streak, best, skin, day, challenge }; }
+    json() { const { spent, items, placed, last, flag, vip, won, streak, best, skin, day } = this; return { spent, items, placed, last, flag, vip, won, streak, best, skin, day }; }
 
     stock(type) { return (this.byType[type] || 0) - (this.spent[type] || 0); }
     has(id) { return this.items.includes(id); }

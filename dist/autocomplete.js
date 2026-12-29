@@ -49,11 +49,11 @@
     const found = new Map();
     for (const m of code.matchAll(new RegExp('^\\s*def\\s+(' + word + ')\\s*\\(([^)]*)\\)', 'gmu'))) {
       found.set(m[1], { name: m[1], label: m[1] + '(' + m[2].trim() + ')', insert: m[1] + (m[2].trim() ? '(|)' : '()|'), help: I18n.t('ui.ownRoutine'), routine: true });
-      for (const param of m[2].split(',').map(s => s.trim()).filter(Boolean)) if (!found.has(param)) found.set(param, { name: param, label: param, insert: param + '|', help: I18n.t('ui.parameter') });
+      for (const param of m[2].split(',').map(s => s.split('=')[0].trim()).filter(Boolean)) if (!found.has(param)) found.set(param, { name: param, label: param, insert: param + '|', help: I18n.t('ui.parameter') });
     }
-    for (const m of code.matchAll(new RegExp('^\\s*(?:for\\s+(' + word + ')\\s+in\\b|(' + word + ')\\s*=(?!=))', 'gmu'))) {
-      const name = m[1] || m[2];
-      if (!found.has(name)) found.set(name, { name, label: name, insert: name + '|', help: I18n.t('ui.variable') });
+    const names = word + '(?:\\s*,\\s*' + word + ')*';
+    for (const m of code.matchAll(new RegExp('^\\s*(?:for\\s+(' + names + ')\\s+in\\b|(' + names + ')\\s*=(?!=))', 'gmu'))) {
+      for (const name of (m[1] || m[2]).split(/\s*,\s*/)) if (!found.has(name)) found.set(name, { name, label: name, insert: name + '|', help: I18n.t('ui.variable') });
     }
     return [...found.values()].filter(v => v.name !== prefix);
   }

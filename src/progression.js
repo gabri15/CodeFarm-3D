@@ -48,15 +48,18 @@
   // Qué tecnología exige cada comando; se deduce de unlocks.
   const requirement = Object.fromEntries(techs.flatMap(t => t.unlocks.map(name => [name, t.id])));
   const statements = { for: 'loops', if: 'conditional', while: 'while', assign: 'variables', def: 'functions', global: 'functions', return: 'functions', break: 'diagnostics', continue: 'diagnostics' };
-  const expressions = { and: 'math', or: 'math', list: 'lists', index: 'lists', method: 'lists' };
+  const expressions = { and: 'math', or: 'math', list: 'lists', index: 'lists', slice: 'lists', method: 'lists', tuple: 'lists', dict: 'lists', comprehension: 'lists', ternary: 'conditional', fstring: 'diagnostics' };
+  // Funciones de Python que se abren con una tecnología aunque no tengan ficha en la guía.
+  const extras = { sum: 'lists', sorted: 'lists', reversed: 'lists', enumerate: 'lists', zip: 'lists', any: 'lists', all: 'lists', list: 'lists', tuple: 'lists', dict: 'lists', round: 'math', float: 'math', bool: 'math' };
   const missionNeeds = missions.map(m => m.needs);
 
   // Recompensas: por misión, por estrella nueva y por cosecha (con tope por programa).
   const rewards = { mission: 8, star: 1, harvestPerPoint: 5, harvestCap: 5 };
   const countLines = code => code.split('\n').filter(line => line.trim() && !line.trim().startsWith('#')).length;
-  // Bits: 1 completada, 2 rápida, 4 compacta.
-  function starsFor(farm, code) {
+  // Bits: 1 completada, 2 rápida, 4 compacta. Quien ha visto la solución solo opta a la primera.
+  function starsFor(farm, code, seen = false) {
     if (!farm.complete) return 0;
+    if (seen) return 1;
     const [ticks, lines] = farm.mission.par;
     return 1 | (farm.ticks <= ticks ? 2 : 0) | (countLines(code) <= lines ? 4 : 0);
   }
@@ -154,6 +157,7 @@
         if (node.type === 'call' && !own.has(node.name)) {
           const id = I18n.canonical.commands[node.name] || node.name;
           if (Object.hasOwn(requirement, id)) this.require(requirement[id], line);
+          else if (Object.hasOwn(extras, id)) this.require(extras[id], line);
         }
       });
       return nodes;
@@ -179,6 +183,8 @@
       stars,
       codes: Object.fromEntries(Object.entries(isObject(data.codes) ? data.codes : {}).filter(([, code]) => typeof code === 'string')),
       briefed: list(data.briefed).filter(Number.isInteger),
+      // Misiones cuya solución se ha mirado.
+      seen: missions.map(m => m.id).filter(id => list(data.seen).includes(id)),
       achievements: list(data.achievements).filter(id => achievements.some(a => a.id === id)),
       stats: { runs: amount(stats.runs), harvested: amount(stats.harvested), byType },
       yard: new Yard(data.yard, byType).json(),

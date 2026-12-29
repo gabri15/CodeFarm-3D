@@ -23,12 +23,15 @@ I18n.set(I18n.detect([new URLSearchParams(location.search).get('lang'), read(LAN
 const old = read(SAVE_KEY) === null ? readSave(OLD_SAVE_KEY) : null;
 const migrated = !!old?.research;
 const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint } : readSave(SAVE_KEY));
-let { level, unlocked, stars, codes, briefed, stats, paint, hat } = saved;
+let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat } = saved;
 let earned = new Set(saved.achievements);
 let research = new Research(saved.research);
 let yard = new Market.Yard(saved.yard, stats.byType);
 // Reto diario en curso, o null en la campaña.
 let daily = null;
+// En el reto diario todos juegan con todas las tecnologías.
+const everything = new Research({ owned: techs.map(tech => tech.id) });
+const tools = () => daily ? everything : research;
 
 let farm = null, iterator = null, timer = null, running = false, finished = false;
 let view = null, wasComplete = false, credited = 0, counted = {}, ripeCount = 0, hintsShown = 0, pending = null;
@@ -48,10 +51,10 @@ while (level > 0 && needFor(level).length) level--;
 
 const editor = new CodeEditor({
   onChange: value => { stop(); iterator = null; finished = false; codes[current().id] = value; save(); update(); },
-  getContext: () => ({ owned: research.owned, recommended: current().show })
+  getContext: () => ({ owned: tools().owned, recommended: current().show })
 });
 
-function save() { write(SAVE_KEY, JSON.stringify({ level, unlocked, stars, codes, briefed, stats, achievements: [...earned], paint, hat, yard: yard.json(), research: research.json() })); }
+function save() { write(SAVE_KEY, JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint, hat, yard: yard.json(), research: research.json() })); }
 function log(message, cls = '') {
   const row = el('div', cls, '› ' + message);
   $('log').append(row);
@@ -95,7 +98,8 @@ function completion(i, points, bits) {
   if (points) body.push(el('p', 'lessonBranch', ui('earned', points)));
   const [ticks, lines] = missions[i].par;
   const missing = [[2, ui('starFast', ticks)], [4, ui('starShort', lines)]].filter(([b]) => !(stars[i] & b));
-  if (missing.length) body.push(el('p', 'muted', ui('improve') + ' ☆ ' + missing.map(m => m[1]).join(' · ☆ ')));
+  if (seen.includes(missions[i].id)) { if (missing.length) body.push(el('p', 'muted', ui('seenStars'))); }
+  else if (missing.length) body.push(el('p', 'muted', ui('improve') + ' ☆ ' + missing.map(m => m[1]).join(' · ☆ ')));
   return { icon: '✓', kind: i === missions.length - 1 ? ui('campaignDone') : ui('missionDone', i + 1), title: text(i, 'title'), body, mission: i };
 }
 function explain(lesson) { lessons.push(lesson); showLesson(); }
@@ -244,7 +248,7 @@ $('newGameBtn').onclick = () => openDialog('confirmNew');
 $('acceptNew').onclick = () => {
   stop();
   research = new Research();
-  ({ unlocked, stars, codes, briefed, stats, paint, hat } = sanitizeSave(null));
+  ({ unlocked, stars, codes, briefed, seen, stats, paint, hat } = sanitizeSave(null));
   yard = new Market.Yard({}, stats.byType);
   drawLook();
   earned = new Set();
@@ -314,7 +318,7 @@ function showCurrentMission() {
 }
 function resetFarm() {
   stop();
-  farm = new Farm(daily || level, research.owned);
+  farm = new Farm(daily || level, tools().owned);
   credited = 0;
   counted = {};
   iterator = null;
@@ -334,6 +338,7 @@ function toggleDaily() {
   drawMission();
   drawMissions();
   drawDaily();
+  drawGuide();
   update();
   explain(dailyBriefing(daily));
   save();
@@ -354,6 +359,7 @@ function loadLevel(i) {
   drawMissions();
   showCurrentMission();
   drawDaily();
+  drawGuide();
   update();
   if (!briefed.includes(i)) { briefed.push(i); explain(briefing(i)); }
   save();
@@ -383,7 +389,8 @@ function drawHints() {
   box.hidden = !hintsShown;
   box.replaceChildren(...hints.slice(0, hintsShown).map(h => el('p', '', h)));
   if (hintsShown > hints.length) box.append(el('p', '', ui('solution')), el('pre', '', I18n.code(current().solution)));
-  $('hintBtn').hidden = hintsShown > hints.length;
+  // El reto diario tiene pistas, pero no solución.
+  $('hintBtn').hidden = hintsShown > hints.length || (!!daily && hintsShown === hints.length);
   $('hintBtn').textContent = '✦  ' + ui(!hintsShown ? 'hint' : hintsShown < hints.length ? 'hintMore' : 'hintSolution');
 }
 
@@ -414,7 +421,7 @@ function completeMission() {
     save();
     return;
   }
-  const bits = starsFor(farm, editor.value);
+  const bits = starsFor(farm, editor.value, seen.includes(missions[level].id));
   const before = stars[level];
   const newStars = starCount(before | bits) - starCount(before);
   const points = (before ? 0 : rewards.mission) + newStars * rewards.star;
@@ -448,7 +455,12 @@ function update(event = null) {
   if (failure) $('missionFail').textContent = (failure === 'time' ? ui('timeOver', m.limit) : here('rule')) + ' ' + ui('retry');
   $('objectiveBar').classList.toggle('failed', !!failure);
   $('missionStars').hidden = !!daily;
-  if (!daily) $('missionStars').replaceChildren(...[[1, ui('starDone')], [2, ui('starFast', m.par[0])], [4, ui('starShort', m.par[1])]].map(([bit, label]) => el('li', stars[level] & bit ? 'won' : '', (stars[level] & bit ? '★ ' : '☆ ') + label)));
+  if (!daily) {
+    const goals = [[1, ui('starDone')], [2, ui('starFast', m.par[0])], [4, ui('starShort', m.par[1])]];
+    const lost = bit => bit > 1 && seen.includes(m.id) && !(stars[level] & bit);
+    $('missionStars').replaceChildren(...goals.map(([bit, label]) => el('li', stars[level] & bit ? 'won' : lost(bit) ? 'lost' : '', (stars[level] & bit ? '★ ' : '☆ ') + label)));
+    $('missionStars').title = goals.some(([bit]) => lost(bit)) ? ui('seenStars') : '';
+  }
   $('nextBtn').hidden = !!daily || !stars[level] || level === missions.length - 1;
   if (!$('nextBtn').hidden) $('nextBtn').textContent = ui(needFor(level + 1).length ? 'nextResearch' : 'next');
   drawResearch();
@@ -496,7 +508,7 @@ function start() {
   }
   resetFarm();
   hush();
-  try { iterator = execute(research.validate(parse(editor.value)), farm); stats.runs++; return true; } catch (e) { fail(e); return false; }
+  try { iterator = execute(tools().validate(parse(editor.value)), farm); stats.runs++; return true; } catch (e) { fail(e); return false; }
 }
 function finish() {
   stop();
@@ -512,16 +524,19 @@ function finish() {
   save();
   setTimeout(showLesson, 700);
 }
-// Avanza hasta la siguiente acción visible del robot.
-function step() {
+// Avanza hasta la siguiente acción visible del robot. Si el programa solo calcula, para
+// al acabar el tiempo y devuelve 'thinking': calcular no gasta el ritmo de la animación.
+function step(time = 200) {
   if (!start()) return false;
   try {
-    for (let i = 0; i < 80; i++) {
+    const until = performance.now() + time;
+    let line = 0;
+    do {
       const r = iterator.next();
       if (r.done) { finish(); return false; }
-      editor.setLine(r.value.line);
-      $('lineStatus').textContent = ui('runningLine', r.value.line);
+      line = r.value.line;
       if (r.value.action) {
+        showRunning(line);
         const { event } = farm;
         const print = event.type === 'print';
         log(print ? farm.last : ui('logCycle', farm.ticks, farm.last), print ? 'logprint' : '');
@@ -529,19 +544,41 @@ function step() {
         update(event);
         return true;
       }
-    }
+    } while (performance.now() < until);
+    showRunning(line);
     update();
-    return true;
+    return 'thinking';
   } catch (e) { fail(e); return false; }
 }
-function loop() { if (running && step() && running) timer = setTimeout(loop, speeds[speedIndex() - 1]); }
+function showRunning(line) {
+  editor.setLine(line);
+  $('lineStatus').textContent = ui('runningLine', line);
+}
+function loop() {
+  const result = running && step(12);
+  if (result && running) timer = setTimeout(loop, result === 'thinking' ? 0 : speeds[speedIndex() - 1]);
+}
 $('runBtn').onclick = () => { const fresh = !iterator; if (running || !start()) return; if (fresh) say('go', { seconds: 1.6 }); running = true; update(); loop(); };
 $('pauseBtn').onclick = () => { stop(); update(); log(ui('logPaused')); showLesson(); };
 $('stepBtn').onclick = () => { step(); };
 $('resetBtn').onclick = () => { resetFarm(); log(ui('logReset')); update(); showLesson(); };
 $('nextBtn').onclick = () => { if (running) stop(); loadLevel(level + 1); };
 $('explainBtn').onclick = () => { if (running) { stop(); update(); } explain(daily ? dailyBriefing(daily) : briefing(level)); };
-$('hintBtn').onclick = () => { hintsShown++; drawHints(); };
+$('hintBtn').onclick = () => {
+  // Ver la solución deja la misión en una estrella: se avisa antes, salvo si ya no hay nada que perder.
+  const { id } = current();
+  if (!daily && hintsShown === here('hints').length && !seen.includes(id) && stars[level] !== 7) { openDialog('confirmSolution'); return; }
+  hintsShown++;
+  drawHints();
+};
+$('acceptSolution').onclick = () => {
+  $('confirmSolution').close();
+  seen.push(current().id);
+  save();
+  hintsShown++;
+  drawHints();
+  update();
+};
 $('clearBtn').onclick = () => $('log').replaceChildren();
 $('restoreBtn').onclick = () => { if (running) return; delete codes[current().id]; resetFarm(); editor.value = startCode(); save(); update(); log(ui('logRestored')); };
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !document.querySelector('dialog[open]')) { e.preventDefault(); $('runBtn').click(); } });
@@ -549,7 +586,7 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.ke
 // --- Guía ---
 function drawGuide() {
   $('apiList').replaceChildren(...Autocomplete.reference().map(r => {
-    const has = research.has(r.tech);
+    const has = tools().has(r.tech);
     const row = el('div', has ? '' : 'apiLocked');
     row.append(el('code', '', r.label), el('span', '', r.help + (has ? '' : ' ' + ui('needs', techName(r.tech)) + '.')));
     return row;
