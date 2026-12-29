@@ -1,15 +1,133 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#172c25"><title>CodeFarm 3D | Cultiva con código</title><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="brand"><div class="logo">✳</div><div><b>CodeFarm<span> 3D</span></b><small>LABORATORIO DE PROGRAMACIÓN</small></div></div><div class="headright"><button id="treeBtn" class="researchBtn">✳ <span>Árbol de progreso</span> <b id="headerRP">0 PI</b></button><button id="helpBtn" class="ghost">? &nbsp; Guía de comandos</button></div></header>
-<main><aside class="sidebar"><div class="eyebrow">TU CAMPAÑA</div><h2>De semilla a código</h2><p class="muted">Automatiza la granja, una misión a la vez.</p><div id="missionList"></div><div class="researchSide"><div><small>INVESTIGACIÓN</small><strong id="sideRP">0 PI</strong></div><div><small>TECNOLOGÍAS</small><strong id="techCount">1/12</strong></div><button id="treeSide" class="ghost">Ver árbol tecnológico</button></div><div class="divider"></div><div class="eyebrow">MISIÓN ACTUAL</div><h3 id="missionTitle"></h3><p id="missionDesc" class="muted"></p><div class="objective"><div class="objtop"><span id="objectiveLabel"></span><b id="objectiveCount"></b></div><div class="progress"><div id="objectiveBar"></div></div></div><button id="hintBtn" class="hint">✦ &nbsp; Obtener una pista</button><div id="hintText" class="hinttext" hidden></div><div id="missionExtra" class="missionExtra" hidden></div><button id="nextBtn" class="primary next" hidden>Siguiente misión</button><div class="sidebarFoot"><span class="led"></span> Simulación local <br><small>Tu progreso se guarda en este navegador.</small></div></aside>
-<section class="workspace"><div class="worldhead"><div><div class="eyebrow">ENTORNO DE SIMULACIÓN</div><h1>Parcela experimental <span class="size">8 × 8</span></h1></div><div class="worldtools"><button id="rotateL" title="Girar cámara">↶</button><button id="rotateR" title="Girar cámara">↷</button><button id="zoomIn" title="Acercar">＋</button><button id="zoomOut" title="Alejar">−</button><button id="cameraReset" title="Restablecer cámara">⌂</button></div></div>
-<div class="viewport"><canvas id="farm" tabindex="0" aria-label="Granja en tres dimensiones, arrastra para girar y usa la rueda para acercar"></canvas><div class="sceneBadge"><span class="led"></span> <span id="worldStatus">LISTO PARA EJECUTAR</span></div><div class="compass" id="compass"><b>N</b><div><i>O</i> &nbsp; ✦ &nbsp; <i>E</i></div><b>S</b></div><div class="legend"><span><i class="cropDot"></i> Cultivo maduro</span><span><i class="seedDot"></i> En crecimiento</span><span><i class="soilDot"></i> Tierra libre</span></div><div id="sceneError" hidden></div></div>
-<div class="stats"><div><span class="statIcon">⌖</span><div><small>POSICIÓN ROBOT</small><b id="position">(0, 0)</b></div></div><div><span class="statIcon">🌾</span><div><small>RECOLECTADO</small><b id="harvested">0</b></div></div><div><span class="statIcon">◷</span><div><small>CICLOS</small><b id="ticks">0</b></div></div><div><span class="statIcon">▣</span><div><small>SEMILLAS</small><b id="planted">0</b></div></div></div>
-<div class="learning"><div><b>Programar es cultivar posibilidades.</b><p>El robot ejecuta una acción por ciclo. La granja evoluciona con cada movimiento.</p></div><span class="chip">Python · modo educativo</span></div></section>
-<section class="coding"><div class="codehead"><div><div class="eyebrow">EDITOR DE CONTROL</div><h2>Programa tu robot</h2></div><span class="chip">PY</span></div><div class="controls"><button id="runBtn" class="primary">▶ Ejecutar</button><button id="stepBtn" title="Ejecutar paso a paso">▸|</button><button id="pauseBtn" title="Pausa">Ⅱ</button><button id="resetBtn" title="Reiniciar granja">↻</button></div><div class="speedrow"><label for="speed">Velocidad</label><input id="speed" type="range" min="1" max="5" value="3"><span id="speedText">1×</span></div><div class="filetab"><span class="py">◈</span> main.py <span class="filedot">●</span><button id="restoreBtn" title="Restaurar código inicial">Restaurar</button></div>
-<div class="editor"><div id="lineNums"></div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código Python"></textarea></div><div class="editorFoot"><span id="lineStatus">Ln 1, Col 1</span><span>Indentación: 4 espacios</span></div>
-<div class="console"><div class="consoleHead"><b>Terminal</b><button id="clearBtn">Limpiar</button></div><div id="log" role="log" aria-live="polite"></div></div>
-<div class="quick"><b>Comandos de la misión</b><div id="quickCommands"></div></div></section></main>
-<dialog id="guide"><div class="dialoghead"><h2>Guía de comandos</h2><button id="closeGuide" aria-label="Cerrar">×</button></div><p>Usa Python para programar las acciones del robot. Los movimientos se realizan en una cuadrícula de 8 × 8.</p><div id="apiList"></div><p class="muted">Las instrucciones se desbloquean en el árbol tecnológico. El intérprete admite un subconjunto de Python, incluidas rutinas sin parámetros. No admite importaciones ni librerías externas.</p></dialog>
-<dialog id="treeDialog" class="treeDialog"><div class="treeHeader"><div><p class="eyebrow">LABORATORIO TECNOLÓGICO</p><h2>Árbol de progreso</h2><p class="muted">Cada cultivo recogido otorga 1 punto de investigación (PI). Completar una misión por primera vez otorga otros 4 PI.</p></div><div class="treeBalance"><small>DISPONIBLES</small><strong id="treeRP">0 PI</strong></div><button id="closeTree" aria-label="Cerrar árbol">×</button></div><div id="treeNotice" class="treeNotice" hidden></div><div id="treeRoot" class="treeRoot"></div><div class="treeBranches" id="treeBranches"></div><div class="treeFooter"><span class="treeKey unlockedKey">● Desbloqueado</span><span class="treeKey availKey">● Disponible</span><span class="treeKey lockedKey">● Bloqueado</span><button id="newGameBtn" class="ghost">Nueva partida</button><button id="closeTreeBottom" class="primary">Volver a la granja</button></div></dialog>
-<script src="vendor/babylon.js"></script><script src="logic.js"></script><script src="progression.js"></script><script src="world.js"></script><script src="fallback.js"></script><script src="app.js"></script></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172c25">
+<title>CodeFarm 3D</title>
+<meta name="claude:search" content="Juego educativo en español para aprender a programar. Se escribe código en un subconjunto de Python para mover un robot agrícola por una parcela 3D de 8 × 8, con doce misiones, autocompletado, sonidos y un árbol de veinticuatro tecnologías. Interfaz verde oscura con el editor bajo la granja.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">✳</div><div><b>CodeFarm<span> 3D</span></b><small>LABORATORIO DE PROGRAMACIÓN</small></div></div>
+  <div class="headright">
+    <button id="treeBtn" class="researchBtn">✳ <span>Árbol de progreso</span> <b id="headerRP">0 PI</b></button>
+    <button id="soundBtn" class="ghost" aria-pressed="true"></button>
+    <button id="helpBtn" class="ghost" aria-label="Guía de comandos">?<span> &nbsp;Guía de comandos</span></button>
+  </div>
+</header>
+<main>
+  <aside class="sidebar">
+    <h2>Campaña <span id="campaignCount" class="size"></span></h2>
+    <div id="missionList"></div>
+    <div class="researchSide">
+      <div><small>Investigación</small><strong id="sideRP">0 PI</strong></div>
+      <div><small>Tecnologías</small><strong id="techCount"></strong></div>
+      <button id="treeSide" class="ghost">Ver árbol tecnológico</button>
+    </div>
+    <p class="muted saveNote">Tu progreso se guarda en este navegador.</p>
+  </aside>
+
+  <section class="workspace">
+    <div class="viewport">
+      <canvas id="farm" tabindex="0" aria-label="Granja en tres dimensiones, arrastra para girar y usa la rueda para acercar"></canvas>
+      <div class="sceneBadge"><span class="led"></span> <span id="worldStatus">LISTO PARA EJECUTAR</span></div>
+      <div class="compass" id="compass"><b>N</b><div><i>O</i> &nbsp; ✦ &nbsp; <i>E</i></div><b>S</b></div>
+      <div class="worldtools">
+        <button id="rotateL" title="Girar a la izquierda" aria-label="Girar a la izquierda">↶</button>
+        <button id="rotateR" title="Girar a la derecha" aria-label="Girar a la derecha">↷</button>
+        <button id="zoomIn" title="Acercar" aria-label="Acercar">＋</button>
+        <button id="zoomOut" title="Alejar" aria-label="Alejar">−</button>
+        <button id="cameraReset" title="Restablecer cámara" aria-label="Restablecer cámara">⌂</button>
+      </div>
+      <div id="sceneError" hidden></div>
+    </div>
+
+    <div class="coding" id="coding">
+      <div class="codehead">
+        <h1>Programa tu robot</h1>
+        <div id="speedRow" class="speedrow" hidden><label for="speed">Velocidad</label><input id="speed" type="range" min="1" max="4" value="3"><span id="speedText">1×</span></div>
+        <div class="controls">
+          <button id="resetBtn" title="Reiniciar la granja">↻ <span>Reiniciar</span></button>
+          <button id="stepBtn" title="Ejecutar una acción">▸| <span>Paso</span></button>
+          <button id="pauseBtn" title="Pausar el programa">Ⅱ <span>Pausa</span></button>
+          <button id="runBtn" class="primary">▶ Ejecutar</button>
+        </div>
+      </div>
+      <div class="editor">
+        <div id="lineNums" aria-hidden="true"></div>
+        <div class="codeArea">
+          <div id="activeLine" hidden></div>
+          <pre id="highlight" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Código Python" aria-autocomplete="list" aria-controls="suggestions"></textarea>
+        </div>
+        <div id="suggestions" role="listbox" aria-label="Sugerencias" hidden></div>
+      </div>
+      <div class="editorFoot"><span id="lineStatus">Ln 1, Col 1</span><span class="keys">Ctrl + Espacio: ver todo · Tab: completar</span><button id="restoreBtn">Restaurar código inicial</button></div>
+    </div>
+  </section>
+
+  <aside class="info">
+    <section class="missionCard">
+      <h2 id="missionTitle"></h2>
+      <p id="missionDesc"></p>
+      <div class="objective"><div class="objtop"><span id="objectiveLabel"></span><b id="objectiveCount"></b></div><div class="progress"><div id="objectiveBar"></div></div></div>
+      <div id="missionExtra" class="missionExtra" hidden></div>
+      <div id="missionLimit" class="missionExtra" hidden></div>
+      <div id="missionFail" class="missionFail" role="status" hidden></div>
+      <button id="hintBtn" class="hint" aria-expanded="false">✦ &nbsp;Obtener una pista</button>
+      <div id="hintText" class="hinttext" hidden></div>
+      <button id="nextBtn" class="primary next" hidden>Siguiente misión</button>
+    </section>
+    <div class="quick"><h3>Comandos de la misión</h3><div id="quickCommands"></div></div>
+    <div class="console"><div class="consoleHead"><b>Terminal</b><button id="clearBtn">Limpiar</button></div><div id="log" role="log" aria-live="polite" tabindex="0"></div></div>
+    <div class="stats">
+      <div><small>Posición</small><b id="position">(0, 0)</b></div>
+      <div><small>Recogido</small><b id="harvested">0</b></div>
+      <div><small>Ciclos</small><b id="ticks">0</b></div>
+      <div><small>Semillas</small><b id="planted">0</b></div>
+    </div>
+    <div id="paintRow" class="paintRow" hidden><h3>Color de NEO</h3><div id="paints"></div></div>
+  </aside>
+</main>
+
+<dialog id="guide"><div class="dialoghead"><h2>Guía de comandos</h2><button id="closeGuide" aria-label="Cerrar">×</button></div><p>Usa Python para programar las acciones del robot en una parcela de 8 × 8.</p><div id="apiList"></div><p class="muted">Las instrucciones se desbloquean en el árbol tecnológico. El intérprete admite un subconjunto de Python, sin importaciones ni bibliotecas externas.</p></dialog>
+
+<dialog id="treeDialog" class="treeDialog">
+  <div class="treeHeader">
+    <div><h2>Árbol de progreso</h2><p class="muted">Cada cultivo recogido otorga 1 punto de investigación (PI). Completar una misión por primera vez otorga otros 4 PI.</p></div>
+    <div class="treeBalance"><small>Disponibles</small><strong id="treeRP">0 PI</strong></div>
+    <button id="closeTree" aria-label="Cerrar árbol">×</button>
+  </div>
+  <div id="treeNotice" class="treeNotice" hidden></div>
+  <div id="treeRoot" class="treeRoot"></div>
+  <div class="treeBranches" id="treeBranches"></div>
+  <div class="treeFooter"><span class="treeKey unlockedKey">● Desbloqueado</span><span class="treeKey availKey">● Disponible</span><span class="treeKey lockedKey">● Bloqueado</span><button id="newGameBtn" class="ghost">Nueva partida</button><button id="closeTreeBottom" class="primary">Volver a la granja</button></div>
+</dialog>
+
+<dialog id="lessonDialog" class="lessonDialog" aria-labelledby="lessonTitle">
+  <div class="lessonIcon" id="lessonIcon"></div>
+  <p class="lessonKind" id="lessonKind"></p>
+  <h2 id="lessonTitle"></h2>
+  <p id="lessonBranch" class="lessonBranch" hidden></p>
+  <p id="lessonText"></p>
+  <pre id="lessonExample" hidden></pre>
+  <div class="lessonActions"><button id="lessonInsert" class="ghost" hidden>Añadir al editor</button><button id="lessonClose" class="primary">Entendido</button></div>
+</dialog>
+
+<dialog id="confirmNew"><h2>¿Empezar desde cero?</h2><p>Se borrarán los puntos, tecnologías, misiones y códigos de esta partida en este navegador.</p><div class="lessonActions"><button id="cancelNew" class="ghost">Cancelar</button><button id="acceptNew" class="primary">Borrar y empezar</button></div></dialog>
+
+<script src="vendor/babylon.js"></script>
+<script src="interpreter.js"></script>
+<script src="missions.js"></script>
+<script src="logic.js"></script>
+<script src="progression.js"></script>
+<script src="autocomplete.js"></script>
+<script src="sound.js"></script>
+<script src="world.js"></script>
+<script src="fallback.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
