@@ -8,7 +8,7 @@
 
 Funciona en el navegador, sin instalar nada, y muestra siempre la última versión de `main`.
 
-🌍 Abrir en un idioma concreto: [🇪🇸 Español](https://gabri15.github.io/CodeFarm-3D/?lang=es) · [🇬🇧 English](https://gabri15.github.io/CodeFarm-3D/?lang=en) · [🇫🇷 Français](https://gabri15.github.io/CodeFarm-3D/?lang=fr)
+🌍 Abrir en un idioma concreto: [🇪🇸 Español](https://gabri15.github.io/CodeFarm-3D/?lang=es) · [🇬🇧 English](https://gabri15.github.io/CodeFarm-3D/?lang=en) · [🇫🇷 Français](https://gabri15.github.io/CodeFarm-3D/?lang=fr) · [🇵🇹 Português](https://gabri15.github.io/CodeFarm-3D/?lang=pt)
 
 ## 📚 Contenido
 
@@ -19,7 +19,7 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 - 🗺️ **25 misiones** en 4 capítulos, con explicación, pasos, pistas y solución.
 - 🌳 **30 tecnologías** con funciones y mejoras, cada una con su explicación.
 - 🏆 **30 logros** y ⭐ **75 estrellas**.
-- 🌍 **3 idiomas** en la interfaz, la ayuda y los errores.
+- 🌍 **4 idiomas** en la interfaz, la ayuda y los errores.
 - ⌨️ **Editor** con colores, autocompletado y línea en ejecución resaltada.
 - 🎃 **Cultivos con reglas propias**, laberintos y calabazas gigantes.
 - 🎵 **Música relajante** original que el juego compone mientras suena. El altavoz alterna entre música y efectos, solo efectos y silencio.
@@ -298,6 +298,7 @@ Los nombres en español y en inglés funcionan siempre, sea cual sea el idioma e
 | 🇪🇸 Español | ✅ | Español: `recolectar()` |
 | 🇬🇧 Inglés | ✅ | Inglés: `harvest()` |
 | 🇫🇷 Francés | ✅ | Inglés: `harvest()` |
+| 🇵🇹 Portugués | ✅ | Inglés: `harvest()` |
 
 🔎 El juego detecta el idioma del navegador. Se puede cambiar en la cabecera y se recuerda para la próxima vez.
 
@@ -342,7 +343,7 @@ flowchart TD
    style.css           Estilos adaptables
    app.js              Interfaz, ejecución y persistencia
    i18n.js             Idiomas y nombres de los comandos
-   i18n/               Textos: es.js, en.js y fr.js
+   i18n/               Textos: es.js, en.js, fr.js y pt.js
    interpreter.js      Intérprete educativo de Python
    missions.js         Parcela, objetivo, código inicial y solución
    market.js           Tienda, banderas y racha
@@ -390,7 +391,7 @@ python3 -m http.server 8000 --directory dist
 npm test
 ```
 
-Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que exige cada una, y comprueban que los puntos bastan sin repetir misiones. También cubren los textos, las mecánicas, el lenguaje, el árbol, los logros, el autocompletado y las partidas dañadas.
+Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que exige cada una, y comprueban que los puntos bastan sin repetir misiones. También cubren los textos, las mecánicas, el lenguaje, el árbol, los logros, el autocompletado y las partidas dañadas.
 
 ### 🧩 Ampliar el juego
 
@@ -398,7 +399,7 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 - 🌳 **Tecnologías y logros:** añádelos en `src/progression.js` y descríbelos en `src/i18n/`.
 - 🧰 **Comandos:** impleméntalos en `src/logic.js`, ponles nombre en inglés en `src/i18n.js`, asígnalos a una tecnología en `unlocks` y añade su ficha en `src/autocomplete.js`.
 - 🌾 **Cultivos:** decláralos en `crops` (`src/logic.js`) y dibújalos en `src/world.js` y `src/fallback.js`.
-- 🌍 **Idiomas:** copia `src/i18n/en.js`, tradúcelo y añádelo a `src/i18n.js` y a `src/index.html`.
+- 🌍 **Idiomas:** copia `src/i18n/en.js`, tradúcelo y añádelo a `src/i18n.js`, `src/index.html` y `src/admin.html`.
 
 ## 🚀 Publicación automática
 
@@ -410,6 +411,7 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 
 ### 👤 3.4: cuentas y clasificación
 - Música de fondo original y relajante.
+- Idioma portugués.
 - Visita guiada por la pantalla la primera vez que se entra. Se puede repetir desde la guía de comandos.
 - Registro y entrada con correo y contraseña o con Google.
 - La partida se guarda en la cuenta y se puede seguir en otro ordenador.

@@ -3,7 +3,7 @@
 (function (root) {
   const isNode = typeof module !== 'undefined';
   const locales = root.Locales = root.Locales || {};
-  if (isNode) for (const code of ['es', 'en', 'fr']) require('./i18n/' + code + '.js');
+  if (isNode) for (const code of ['es', 'en', 'fr', 'pt']) require('./i18n/' + code + '.js');
 
   // [español, inglés]. El español es el nombre canónico interno.
   const names = {
@@ -21,7 +21,7 @@
   const usesSpanish = (lang = current) => lang === 'es';
   const lookup = (table, key) => key.split('.').reduce((node, part) => node?.[part], table);
   const I18n = root.I18n = {
-    languages: { es: 'Español', en: 'English', fr: 'Français' },
+    languages: { es: 'Español', en: 'English', fr: 'Français', pt: 'Português' },
     names,
     canonical,
     get lang() { return current; },

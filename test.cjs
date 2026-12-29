@@ -50,7 +50,7 @@ console.log('25 misiones en todos los idiomas: OK');
 
 // --- Idiomas ---
 const shape = node => Array.isArray(node) ? node.map(shape) : node && typeof node === 'object' ? Object.fromEntries(Object.keys(node).sort().map(k => [k, shape(node[k])])) : (String(node).match(/\{\d\}/g) || []).sort().filter((v, i, all) => all.indexOf(v) === i).join();
-for (const lang of ['en', 'fr']) assert.deepEqual(shape(locales[lang]), shape(locales.es), 'textos de ' + lang);
+for (const lang of ['en', 'fr', 'pt']) assert.deepEqual(shape(locales[lang]), shape(locales.es), 'textos de ' + lang);
 for (const m of missions) {
   const words = locales.es.missions[m.id];
   assert.equal(new Set(m.code.match(/#\{\d\}/g)).size, words.c.length, m.id + ': comentarios');
@@ -61,6 +61,7 @@ for (const t of techs) assert.equal(locales.es.tech[t.id].length, 3, t.id);
 for (const b of branches) assert.equal(locales.es.branch[b.id].length, 3);
 for (const a of achievements) assert.equal(locales.es.achievement[a.id].length, 3, a.id);
 assert.equal(I18n.detect(['de-DE', 'fr-CA', 'es']), 'fr');
+assert.equal(I18n.detect(['pt-BR', 'en']), 'pt');
 assert.equal(I18n.detect(['de']), 'en');
 // Los comandos valen en ambos idiomas y cultivo()/crop() responden en el suyo.
 assert.equal(value('cultivo() == "hierba"'), true);
@@ -325,7 +326,7 @@ assert.equal(yard.hasFlag('maiz'), false);
 yard.flag = 'auto';
 yard.harvested('maiz');
 assert.equal(yard.shownFlag, 'classic');
-for (const id of freeFlags) { assert.equal(new Yard({ flag: id }, {}).flag, id); for (const lang of ['es', 'en', 'fr']) assert.ok(locales[lang].flag[id], lang + id); }
+for (const id of freeFlags) { assert.equal(new Yard({ flag: id }, {}).flag, id); for (const lang of ['es', 'en', 'fr', 'pt']) assert.ok(locales[lang].flag[id], lang + id); }
 assert.equal(new Yard({ flag: 'spain' }, {}).flag, 'classic');
 assert.equal(new Yard({ flag: 'esalab' }, store).flag, 'classic');
 assert.equal(new Yard({ flag: 'vip' }, store).flag, 'classic');
@@ -376,7 +377,7 @@ for (let d = 0; d < 400; d++) {
 }
 I18n.set('es');
 assert.equal(seenDaily.size, templates.length);
-for (const lang of ['es', 'en', 'fr']) {
+for (const lang of ['es', 'en', 'fr', 'pt']) {
   I18n.set(lang);
   for (const t of templates) for (const field of ['title', 'goal', 'idea']) assert.ok(I18n.t('daily.' + t.id + '.' + field).length > 5 && !I18n.t('daily.' + t.id + '.' + field).startsWith('daily.'), lang + t.id + field);
   for (const t of templates) assert.ok(I18n.t('daily.' + t.id + '.steps').length === 3 && I18n.t('daily.' + t.id + '.hints').length === 2);
