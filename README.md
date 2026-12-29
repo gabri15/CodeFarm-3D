@@ -34,7 +34,7 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 1. 📖 Lee la explicación de la misión.
 2. ⌨️ Escribe el programa. Con **Ctrl + Espacio** ves los comandos disponibles.
 3. ▶️ Pulsa **Ejecutar** (o **Ctrl + Intro**) y mira qué hace NEO.
-4. ⭐ Consigue tres estrellas: completar la misión, gastar pocos ciclos y usar pocas líneas.
+4. ⭐ Consigue tres estrellas: completar la misión, gastar pocos ciclos y usar pocas líneas. Si miras la solución, esa misión se queda en una.
 5. 🔬 Gasta los puntos de investigación (PI) en el árbol de progreso.
 
 ```python
@@ -226,8 +226,8 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 2. 🧩 Lee la explicación y resuélvelo. Puedes pedir pistas y repetirlo las veces que quieras.
 3. 🔥 Al ganarlo sumas 6 PI y un día de racha. Repetirlo el mismo día no suma más.
 
-- **Es distinto cada día:** se genera con la fecha y cambia a medianoche. Dos jugadores con las mismas tecnologías reciben el mismo reto.
-- **Siempre se puede resolver:** solo usa tecnologías que el jugador ya tiene.
+- **Es distinto cada día:** se genera con la fecha y cambia a medianoche. Ese día es el mismo para todo el mundo.
+- **Se juega en igualdad:** durante el reto todos tienen todos los comandos, aunque no los hayan desbloqueado. Hay pistas, pero no solución.
 - **Premio de los 7 días:** NEO estrena una coraza dorada con aro de energía y estela de chispas. Se puede cambiar en la tienda.
 - **Si se salta un día,** la racha vuelve a empezar, pero lo que ya se ha ganado no se pierde.
 
@@ -276,9 +276,9 @@ Los nombres en español y en inglés funcionan siempre, sea cual sea el idioma e
 | `inventario("cultivo")` | `stock()` | Unidades recogidas, en total o de un cultivo. |
 | `ciclo()` | `tick_count()` | Ciclos transcurridos. |
 
-🐍 **Python admitido:** `for`, `while`, `if/elif/else`, funciones con parámetros y `return`, `global`, `break`, `continue`, listas, `print`, `range`, `len`, `min`, `max`, `abs`, `int`, `str` y operadores aritméticos y lógicos.
+🐍 **Python admitido:** `for`, `while`, `if/elif/else`, funciones con parámetros, valores por defecto y `return`, `global`, `break`, `continue`, listas, tuplas, diccionarios, tramos (`l[1:3]`), listas por comprensión, cadenas f, `a if c else b`, los métodos habituales de listas, textos y diccionarios, y `print`, `range`, `len`, `min`, `max`, `sum`, `sorted`, `enumerate`, `zip`, `round`, `abs`, `int`, `float`, `str` y `bool`.
 
-⚠️ Es un intérprete educativo propio, no CPython: no admite importaciones, clases ni diccionarios.
+⚠️ Es un intérprete educativo propio, no CPython: no admite importaciones, clases, excepciones ni `lambda`. Los decimales exactos se escriben sin `.0` (`4 / 2` da `2`).
 
 ## 🌍 Idiomas
 
@@ -321,7 +321,7 @@ flowchart TD
 
 1. ⌨️ El **editor** entrega el código al **intérprete**, que lo convierte en un árbol sintáctico.
 2. 🌳 La **progresión** comprueba que solo se usan tecnologías desbloqueadas.
-3. 🌾 El intérprete ejecuta el programa paso a paso sobre la **simulación**, con un límite de 15.000 pasos para detener bucles infinitos.
+3. 🌾 El intérprete ejecuta el programa paso a paso sobre la **simulación**, con un límite de 100.000 pasos para detener bucles infinitos.
 4. 🎛️ Tras cada acción, la **aplicación** actualiza la escena, el sonido, los objetivos y la partida.
 
 ```text
@@ -387,6 +387,12 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 📌 En una copia del repositorio, activa **Settings → Pages → Source: GitHub Actions**. Con una cuenta gratuita, el repositorio debe ser público.
 
 ## 📝 Historial de cambios
+
+### 🐍 3.3: más Python y juego más limpio
+- El intérprete admite tuplas, diccionarios, tramos, listas por comprensión, cadenas f, valores por defecto y muchas más funciones y métodos.
+- Los cálculos ya no esperan al ritmo de la animación: un programa que solo calcula termina al momento.
+- El reto diario es el mismo para todos, con todos los comandos abiertos.
+- Ver la solución avisa antes y deja la misión en una estrella.
 
 ### 🛒 3.2: tienda, reto diario y un NEO con carácter
 - Tienda con 11 artículos que se pagan con la cosecha.

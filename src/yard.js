@@ -137,10 +137,8 @@ function openShop() {
 // --- Reto diario ---
 function makeChallenge() {
   const day = today();
-  if (yard.day !== day) { yard.day = day; yard.challenge = ''; delete codes.daily; }
-  const task = Daily.challenge(day, research.owned, yard.challenge);
-  yard.challenge = task.template;
-  return task;
+  if (yard.day !== day) { yard.day = day; delete codes.daily; }
+  return Daily.challenge(day);
 }
 function dailyText(task, field) {
   const values = task.crop ? [t('crops.' + task.crop)] : task.values, key = 'daily.' + task.template + '.' + field;
@@ -156,7 +154,11 @@ function streakDots(node, streak) {
 function dailyBriefing(task) {
   const steps = el('ol');
   steps.append(...dailyText(task, 'steps').map(s => el('li', '', s)));
-  const body = [el('p', '', dailyText(task, 'idea')), el('h3', '', ui('steps')), steps, streakDots(el('div', 'dailyDots streakDots'), yard.streakOn(today()))];
+  const body = [el('p', '', dailyText(task, 'idea')), el('h3', '', ui('steps')), steps, el('p', 'lessonBranch', ui('dailySame'))];
+  // Se explica lo que el jugador todavía no ha desbloqueado.
+  const fresh = task.show.filter(id => !research.has(Progression.requirement[id]));
+  if (fresh.length) body.push(commandTable(fresh));
+  body.push(streakDots(el('div', 'dailyDots streakDots'), yard.streakOn(today())));
   if (!yard.champion) body.push(el('p', 'muted', ui('dailyRule', Market.STREAK_GOAL)));
   return { icon: '📅', kind: ui('daily'), title: dailyText(task, 'title'), body, brief: true };
 }
