@@ -3,6 +3,78 @@
 // Banderas de cosecha: paño de color con el dibujo repetido. Sirven para las dos vistas.
 (function (root) {
   const cloths = { hierba: ['#e9cf73', '#a8842c'], arbusto: ['#cfe6b0', '#4d8a45'], zanahoria: ['#ffe3c4', '#e07a2c'], maiz: ['#fff0b3', '#4f8a3a'], lechuga: ['#e4f5cc', '#69a63f'], arbol: ['#cfe3d2', '#35683d'], calabaza: ['#ffd9b0', '#7a3e8c'], girasol: ['#bfe0f5', '#e0a21f'], cactus: ['#fbe6b8', '#3f8a5a'], tesoro: ['#d9d2f5', '#5a3fa0'] };
+  const circle = (c, x, y, r, color, ry = r) => { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, 7); c.fill(); };
+  const shape = (c, points, color) => { c.fillStyle = color; c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill(); };
+  const stroke = (c, points, color, width) => { c.strokeStyle = color; c.lineWidth = width; c.beginPath(); points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
+  // Banderas divertidas, disponibles desde el principio.
+  const fun = {
+    // Llamas de coche de carreras que nacen en el mástil, con meta a cuadros al final.
+    flames(c) {
+      c.fillStyle = '#17131f';
+      c.fillRect(0, 0, 566, 256);
+      for (let x = 0; x < 3; x++) for (let y = 0; y < 8; y++) { c.fillStyle = (x + y) % 2 ? '#f7f4ea' : '#17131f'; c.fillRect(470 + x * 32, y * 32, 32, 32); }
+      for (const [color, k] of [['#e8321f', 1], ['#ff8a1c', .74], ['#ffd93b', .46]]) {
+        const tips = [[20, 330], [68, 420], [116, 300], [160, 445], [206, 340], [244, 400]];
+        c.fillStyle = color;
+        c.beginPath();
+        c.moveTo(0, -10);
+        tips.forEach(([y, x], i) => { const back = 150 * k, next = tips[i + 1] ? (y + tips[i + 1][0]) / 2 : 266; c.bezierCurveTo(back + 60 * k, y - 26, x * k * .7, y + 12, x * k, y); c.bezierCurveTo(x * k * .7, y + 20, back, y + 8, back * .8, next); });
+        c.lineTo(0, 266);
+        c.fill();
+      }
+    },
+    // Calavera de robot con dos llaves inglesas cruzadas.
+    pirate(c) {
+      c.fillStyle = '#16181d';
+      c.fillRect(0, 0, 566, 256);
+      for (const k of [-1, 1]) {
+        c.save();
+        c.translate(283, 138);
+        c.rotate(k * 1.05);
+        stroke(c, [[0, -165], [0, 165]], '#f2efe2', 24);
+        for (const end of [-1, 1]) { circle(c, 0, end * 172, 31, '#f2efe2'); c.fillStyle = '#16181d'; c.fillRect(-12, end > 0 ? 174 : -210, 24, 36); }
+        c.restore();
+      }
+      c.fillStyle = '#16181d';
+      c.beginPath(); c.roundRect(183, 28, 200, 206, 50); c.fill();
+      stroke(c, [[283, 60], [283, 24]], '#f2efe2', 10);
+      circle(c, 283, 20, 13, '#ff4d4d');
+      c.fillStyle = '#f2efe2';
+      c.beginPath(); c.roundRect(198, 50, 170, 122, 36); c.fill();
+      c.beginPath(); c.roundRect(228, 150, 110, 68, 14); c.fill();
+      circle(c, 243, 112, 25, '#16181d');
+      // Parche en un ojo y luz en el otro.
+      circle(c, 323, 112, 25, '#16181d');
+      circle(c, 243, 112, 11, '#4fe3ff');
+      stroke(c, [[205, 66], [364, 124]], '#16181d', 8);
+      circle(c, 323, 114, 31, '#16181d');
+      for (const x of [255, 283, 311]) stroke(c, [[x, 184], [x, 212]], '#16181d', 8);
+    },
+    // Pato de goma a reacción cruzando el espacio.
+    duck(c) {
+      const sky = c.createLinearGradient(0, 0, 566, 0);
+      ['#ff4fa3', '#7a3df0', '#2536c9'].forEach((hex, i) => sky.addColorStop(i / 2, hex));
+      c.fillStyle = sky;
+      c.fillRect(0, 0, 566, 256);
+      for (const [x, y, r] of [[60, 36, 5], [150, 60, 4], [250, 26, 6], [470, 40, 5], [530, 96, 7], [505, 190, 4], [400, 226, 6], [90, 226, 5], [235, 232, 4]]) circle(c, x, y, r, '#fff6c9');
+      shape(c, [[190, 128], [20, 96], [84, 142], [0, 158], [88, 172], [34, 206], [196, 182]], '#ff7a1c');
+      shape(c, [[192, 140], [92, 128], [126, 154], [82, 162], [132, 172], [196, 174]], '#ffe14a');
+      c.fillStyle = '#d9dde6';
+      c.beginPath(); c.roundRect(176, 128, 66, 56, 12); c.fill();
+      circle(c, 300, 162, 98, '#ffd52e', 58);
+      shape(c, [[212, 150], [206, 96], [262, 128]], '#ffd52e');
+      circle(c, 366, 88, 58, '#ffd52e');
+      c.fillStyle = '#f0b81c';
+      c.beginPath(); c.ellipse(286, 160, 50, 28, -.2, 0, 7); c.fill();
+      shape(c, [[414, 78], [484, 92], [474, 112], [412, 114]], '#ff7a1c');
+      // Gafas de aviador.
+      stroke(c, [[312, 66], [372, 74]], '#3a2417', 13);
+      circle(c, 388, 78, 27, '#3a2417');
+      circle(c, 388, 78, 19, '#9cecff');
+      circle(c, 394, 80, 8, '#16181d');
+      circle(c, 382, 71, 5, '#ffffff');
+    }
+  };
   const cache = {};
   root.flagCanvas = type => {
     if (cache[type]) return cache[type];
@@ -17,16 +89,11 @@
       c.fillRect(170, 94, 684, 68);
       return canvas;
     }
-    if (type === 'spain') {
-      // Tres franjas: la amarilla mide el doble que cada roja.
-      c.fillStyle = '#aa151b';
-      c.fillRect(0, 0, 1024, 256);
-      c.fillStyle = '#f1bf00';
-      c.fillRect(0, 64, 1024, 128);
-      return canvas;
-    }
-    if (type === 'france') {
-      ['#000091', '#ffffff', '#e1000f'].forEach((hex, i) => { c.fillStyle = hex; c.fillRect(i * 1024 / 3, 0, 1024 / 3 + 1, 256); });
+    if (fun[type]) {
+      // Se dibujan en 566 × 256 para que no se deformen al estirarse sobre la tela.
+      c.scale(1024 / 566, 1);
+      c.lineJoin = c.lineCap = 'round';
+      fun[type](c);
       return canvas;
     }
     if (type === 'vip') {

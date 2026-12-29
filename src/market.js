@@ -21,9 +21,9 @@
   // Cantidad total recogida (aunque ya se haya gastado) que da cada bandera.
   const flags = { hierba: 20, arbusto: 5, zanahoria: 10, maiz: 25, lechuga: 5, arbol: 12, calabaza: 10, girasol: 3, cactus: 20, tesoro: 1 };
   // Banderas que se pueden elegir desde el principio.
-  const freeFlags = ['classic', 'spain', 'france'];
+  const freeFlags = ['classic', 'flames', 'pirate', 'duck'];
   // Largo de cada tela; el alto es siempre .43.
-  const flagSpan = id => id === 'classic' ? .8 : freeFlags.includes(id) ? .65 : 1.7;
+  const flagSpan = id => id === 'classic' ? .8 : freeFlags.includes(id) ? .95 : 1.7;
   const STREAK_GOAL = 7;
 
   // Sitio de cada adorno respecto al centro de la parcela: [este, norte].

@@ -214,7 +214,7 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 | 🕶️ | **Gafas de sol** | 🌿 5 · 🥕 8 | Para programar con estilo. |
 | 🐥 | **Pollito** | 🌽 20 · 🥕 5 | Sigue a NEO a todas partes. |
 
-🚩 **Banderas:** NEO empieza con la original, roja y blanca. Las de 🇪🇸 España y 🇫🇷 Francia se pueden elegir desde el principio. Además, consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
+🚩 **Banderas:** NEO empieza con la original, roja y blanca. También se pueden elegir desde el principio tres divertidas: 🔥 llamas, 🏴‍☠️ robopirata y 🦆 pato a reacción. Además, consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
 
 👑 **Bandera VIP:** la máxima distinción. Exige las 75 estrellas y ganar 7 retos diarios seguidos.
 
@@ -393,7 +393,7 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 - Banderas que se consiguen según lo recogido.
 - Reto diario con racha y aspecto de campeón a los 7 días seguidos.
 - NEO tiene brazos, saluda, se rasca la cabeza ante un error, comenta la jugada y se duerme si nadie lo usa.
-- Bandera VIP para quien logra todas las estrellas y la semana perfecta. La de ESALAB pasa al granero y se añaden las de España y Francia, libres desde el principio.
+- Bandera VIP para quien logra todas las estrellas y la semana perfecta. La de ESALAB pasa al granero y se añaden tres divertidas, libres desde el principio.
 - 6 logros nuevos.
 
 ### 🚩 3.1: paisaje y bandera

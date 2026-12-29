@@ -205,7 +205,7 @@ assert.deepEqual(new Research({ owned: ['constructor', 'loops'], points: 'x' }).
 console.log('Partidas guardadas: OK');
 
 // --- Tienda, banderas y racha ---
-const { Yard, items: goods, flags: banners, cropIcons, dayKey } = require('./src/market.js');
+const { Yard, items: goods, flags: banners, freeFlags, cropIcons, dayKey } = require('./src/market.js');
 const store = { hierba: 30, maiz: 12 };
 const yard = new Yard({}, store);
 assert.equal(yard.buy('windmill'), false);
@@ -220,7 +220,8 @@ assert.equal(yard.hasFlag('maiz'), false);
 yard.flag = 'auto';
 yard.harvested('maiz');
 assert.equal(yard.shownFlag, 'classic');
-for (const id of ['spain', 'france']) assert.equal(new Yard({ flag: id }, {}).flag, id);
+for (const id of freeFlags) { assert.equal(new Yard({ flag: id }, {}).flag, id); for (const lang of ['es', 'en', 'fr']) assert.ok(locales[lang].flag[id], lang + id); }
+assert.equal(new Yard({ flag: 'spain' }, {}).flag, 'classic');
 assert.equal(new Yard({ flag: 'esalab' }, store).flag, 'classic');
 assert.equal(new Yard({ flag: 'vip' }, store).flag, 'classic');
 yard.harvested('hierba');
