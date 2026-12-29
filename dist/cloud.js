@@ -205,8 +205,7 @@
       if (last) { status = 'error'; return true; }
       Cloud.user = null;
       Cloud.saveKey = GUEST_KEY;
-      await ask(t('loadTitle'), explain(error), [[t('retry'), true]]);
-      return false;
+      return await ask(t('loadTitle'), explain(error), [[t('retry'), true], [t('playGuest'), false]]) ? 'retry' : 'guest';
     }
     Cloud.name = data.name;
     Cloud.admin = data.admin;
@@ -273,7 +272,9 @@
     for (;;) {
       const user = await Cloud.signIn();
       if (!user) break;
-      if (await loadGame(user)) { watch(); break; }
+      const result = await loadGame(user);
+      if (result === true) watch();
+      if (result !== 'retry') break;
     }
     // La dirección del correo o de Google trae datos de la sesión que ya no hacen falta.
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);

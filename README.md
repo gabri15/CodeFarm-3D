@@ -361,6 +361,7 @@ flowchart TD
    vendor/             Babylon.js (Apache-2.0) y el cliente de Supabase (MIT)
 📁 dist/               Distribución generada desde src/
 📁 scripts/build.cjs   Generador de dist/
+📁 scripts/check-cloud.cjs Comprueba Supabase al publicar
 📁 supabase/schema.sql Tablas, permisos y funciones de las cuentas
 📁 docs/CUENTAS.md     Guía para activar las cuentas
 📁 .github/workflows/  Pruebas y publicación

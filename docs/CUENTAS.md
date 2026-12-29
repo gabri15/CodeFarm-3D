@@ -25,10 +25,17 @@ En la misma pantalla puedes subir la longitud mínima de la contraseña a 8, com
 
 ## 4. Conectar el juego
 
-1. En los ajustes del proyecto de Supabase, busca la **URL** (`https://….supabase.co`) y la clave pública (**publishable** o **anon**).
-2. Escríbelas en [`src/config.js`](../src/config.js) y sube el cambio a `main`. La web se publica sola.
+La URL y la clave se guardan en los secretos de GitHub, no en el código.
 
-> ⚠️ La clave pública puede estar a la vista. La clave **secret** o **service_role** da acceso total: no la pongas nunca en el repositorio.
+1. En los ajustes del proyecto de Supabase, copia la **URL** (`https://….supabase.co`) y la clave pública (**publishable** o **anon**).
+2. En GitHub, abre **Settings → Secrets and variables → Actions** y crea dos secretos con **New repository secret**:
+   - `SUPABASE_URL`: la URL.
+   - `SUPABASE_KEY`: la clave pública.
+3. En **Actions**, abre **Publicar en GitHub Pages** y pulsa **Run workflow**. El juego se publica con cuentas.
+
+El paso `check-cloud` de esa ejecución avisa si falta algo en Supabase. Para quitar las cuentas, borra los dos secretos y vuelve a publicar.
+
+> ⚠️ **La clave pública no llega a ser secreta.** El navegador la necesita para conectarse, así que cualquiera puede verla en la web publicada, aunque no esté en el repositorio. Está pensada para eso: lo que protege los datos son los permisos de `schema.sql`. La clave **secret** o **service_role** sí da acceso total: no la uses aquí. Si se pone por error, la publicación se detiene.
 
 ## 5. Nombrar administradores
 
