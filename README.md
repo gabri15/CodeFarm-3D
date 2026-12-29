@@ -1,6 +1,12 @@
 # CodeFarm 3D
 
-**▶ Jugar: https://gabri15.github.io/CodeFarm-3D/**
+## ▶ Probar el juego
+
+**https://gabri15.github.io/CodeFarm-3D/**
+
+Funciona en el navegador, sin instalar nada. La dirección muestra siempre la última versión de `main`. Para abrirlo en un idioma concreto, añade `?lang=es`, `?lang=en` o `?lang=fr`.
+
+## Qué es
 
 Videojuego educativo para aprender a programar en Python cultivando una granja 3D. Escribes el código, NEO lo ejecuta.
 
@@ -14,7 +20,7 @@ La partida se guarda en el navegador.
 
 ## Publicación automática
 
-Cada cambio en `main` pasa las pruebas y se publica en GitHub Pages con `.github/workflows/pages.yml`. Solo hay que activarlo una vez en **Settings → Pages → Source: GitHub Actions**. En una cuenta gratuita, el repositorio debe ser público. En las pull requests se ejecutan las pruebas, sin publicar.
+Cada cambio en `main` pasa las pruebas y se publica en GitHub Pages con `.github/workflows/pages.yml`. Pages ya está activado en este repositorio. En una copia, actívalo en **Settings → Pages → Source: GitHub Actions**; con una cuenta gratuita, el repositorio debe ser público. En las pull requests se ejecutan las pruebas, sin publicar.
 
 ## Código fuente
 
@@ -73,6 +79,31 @@ Las pruebas resuelven las 25 misiones en los tres idiomas usando solo las tecnol
 - **Idiomas:** copia `src/i18n/en.js`, tradúcelo y añádelo a `src/i18n.js` y a `src/index.html`. Las pruebas avisan si falta algún texto.
 
 El intérprete admite un subconjunto de Python (no ejecuta CPython): `for`, `while`, `if/elif/else`, funciones con parámetros y `return`, variables locales y `global`, listas y operadores aritméticos y lógicos. No admite importaciones.
+
+## Historial de cambios
+
+### 3.0: campaña de 25 misiones
+- La campaña pasa de 12 a 25 misiones, con explicación, pasos, pistas, solución y tres estrellas (completar, ciclos y líneas).
+- Plantas nuevas: hierba, arbustos, árboles, girasoles y cactus. Las lechugas y las calabazas se pueden pudrir.
+- Mecánicas nuevas: arar, medir, intercambiar, calabaza gigante, cactus ordenados y laberintos con tesoro.
+- El árbol pasa de 24 a 30 tecnologías y se añaden 24 logros y los sombreros de NEO.
+- Interfaz, mensajes de error y ayuda en español, inglés y francés; comandos en español y en inglés.
+- Cada ejecución empieza con la granja recién preparada.
+- Las partidas anteriores conservan tecnologías, puntos y color; la campaña empieza de nuevo.
+- Publicación automática en GitHub Pages.
+
+### 2.0: editor, árbol y sonido
+- La campaña pasa de 6 a 12 misiones y el árbol, de 12 a 24 tecnologías, con una rama para mejorar a NEO.
+- Editor bajo la granja, con colores, línea en ejecución y autocompletado de los comandos desbloqueados.
+- La velocidad se desbloquea en el árbol.
+- Explicación al desbloquear tecnologías, abrir ramas y completar misiones.
+- Efectos de sonido y crecimiento animado de los cultivos.
+- Intérprete reescrito: `elif`, `return`, parámetros, listas y errores más claros.
+
+### Correcciones iniciales
+- La brújula y el movimiento coinciden en la vista 3D.
+- `and`, `or` y `not` se comportan como en Python, y `#` se admite dentro de los textos.
+- Una partida guardada dañada ya no impide arrancar el juego.
 
 ## Inspiración
 
