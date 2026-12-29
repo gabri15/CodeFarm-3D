@@ -82,6 +82,21 @@ cloud: {
  nothing: 'Ainda nada.',
  since: 'Desde {0}'
 },
+privacy: {
+ title: 'Política de privacidade',
+ updated: 'Última atualização: {0}',
+ contact: 'Página de contacto do projeto',
+ summary: 'Em resumo: só guardamos o necessário para poderes jogar e continuar a tua partida noutro computador. Não pedimos dados sensíveis, não há publicidade e não vendemos nem cedemos os teus dados para fins comerciais.',
+ sections: [
+  ['O que guardamos se criares uma conta', ['O teu e-mail e o teu nome de jogador.', 'A tua palavra-passe, sempre cifrada: ninguém a consegue ler, nem quem administra o jogo.', 'Se entrares com o Google, o nome, o e-mail e o endereço da fotografia dessa conta. Não recebemos a tua palavra-passe do Google nem acesso às tuas mensagens ou ficheiros.', 'A tua partida: missões, estrelas, conquistas, compras, desafios e os programas que escreves.', 'O tempo que jogas em cada dia e a última vez que entraste.']],
+  ['O que não guardamos', ['Não pedimos morada, telefone, documento de identificação, dados de pagamento nem dados de saúde.', 'Não usamos publicidade, estatísticas de visitas nem cookies de seguimento.']],
+  ['Para que os usamos', ['Para entrares na tua conta e continuares a tua partida em qualquer computador.', 'Para que quem administra o jogo veja uma classificação e o progresso dos jogadores.']],
+  ['Quem os pode ver', ['Tu e os administradores do jogo. Os outros jogadores não veem os teus dados.', 'O Supabase, que guarda as contas e as partidas; o GitHub, que aloja o site e pode registar o teu endereço IP; e o Google, só se entrares com a tua conta Google. Cada um aplica a sua própria política de privacidade.']],
+  ['Se jogares sem conta', ['A tua partida fica no teu navegador e não chega à nossa base de dados. O navegador também recorda o idioma, o som e, se tiveres conta, a sessão.']],
+  ['Durante quanto tempo e como apagar', ['Guardamos os dados enquanto a tua conta existir. Podes pedir uma cópia, corrigi-los ou apagar a conta com todo o seu conteúdo.', 'Para apagares o que está no teu navegador, elimina os dados deste site nas definições.', 'Também podes reclamar junto da autoridade de proteção de dados do teu país.']],
+  ['Menores de idade', ['Se fores menor, pede autorização à tua mãe, ao teu pai, a quem tiver a tua tutela ou à escola antes de criares uma conta. Não precisas de usar o teu nome verdadeiro como nome de jogador.']],
+  ['Contacto', ['Para qualquer dúvida ou pedido, fala com quem administra o jogo ou usa a página de contacto do projeto. Essa página é pública: não escrevas nela dados pessoais.']]]
+},
 tour: { start: 'Começar', next: 'Seguinte', back: 'Anterior', skip: 'Saltar', finish: 'Vamos programar!', count: '{0} de {1}', steps: {
  welcome: ['Olá! Sou o NEO', 'Sou o teu robô agricultor e faço o que tu programares. Mostro-te o ecrã num minuto.'],
  farm: ['A tua quinta', 'Aqui vês como cumpro o teu programa. Arrasta para rodar a vista e usa os botões do canto para aproximar ou afastar.'],

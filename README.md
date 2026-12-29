@@ -353,6 +353,7 @@ flowchart TD
    config.js           Dirección y clave pública de Supabase
    cloud.js            Cuentas, sincronización y tiempo de juego
    admin.html/js/css   Panel de administración
+   privacy.html/js     Política de privacidad
    logic.js            Simulación de la granja y comandos de NEO
    progression.js      Árbol, estrellas, logros y partida guardada
    autocomplete.js     Catálogo de comandos y sugerencias
@@ -399,7 +400,7 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 - 🌳 **Tecnologías y logros:** añádelos en `src/progression.js` y descríbelos en `src/i18n/`.
 - 🧰 **Comandos:** impleméntalos en `src/logic.js`, ponles nombre en inglés en `src/i18n.js`, asígnalos a una tecnología en `unlocks` y añade su ficha en `src/autocomplete.js`.
 - 🌾 **Cultivos:** decláralos en `crops` (`src/logic.js`) y dibújalos en `src/world.js` y `src/fallback.js`.
-- 🌍 **Idiomas:** copia `src/i18n/en.js`, tradúcelo y añádelo a `src/i18n.js`, `src/index.html` y `src/admin.html`.
+- 🌍 **Idiomas:** copia `src/i18n/en.js`, tradúcelo y añádelo a `src/i18n.js`, `src/index.html`, `src/admin.html` y `src/privacy.html`.
 
 ## 🚀 Publicación automática
 
@@ -412,6 +413,7 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 ### 👤 3.4: cuentas y clasificación
 - Música de fondo original y relajante.
 - Idioma portugués.
+- Política de privacidad enlazada en la pantalla de entrada.
 - Si un programa usa una tecnología bloqueada, su nombre en la terminal lleva a ella en el árbol.
 - Visita guiada por la pantalla la primera vez que se entra. Se puede repetir desde la guía de comandos.
 - Registro y entrada con correo y contraseña o con Google.

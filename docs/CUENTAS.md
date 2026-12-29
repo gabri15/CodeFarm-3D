@@ -72,4 +72,5 @@ El correo y la contraseña los guarda Supabase, y la contraseña va cifrada con 
 
 - **Las trampas son posibles.** El juego se ejecuta en el navegador, así que alguien con conocimientos puede enviar una partida falsa. El servidor sí comprueba el tiempo jugado y la fecha de los retos. No uses la clasificación para poner notas.
 - **El plan gratuito se pausa** tras [una semana sin actividad](https://supabase.com/pricing). Se reactiva desde el panel de Supabase. Mientras tanto, se puede jugar sin cuenta.
+- **Política de privacidad:** está en `privacy.html` y sus textos, en el grupo `privacy` de `src/i18n/`. Si cambias lo que se guarda, actualízala.
 - **Datos personales:** se guardan correos y nombres. Si juegan menores o lo usas en un centro, consulta antes con quien lleve la protección de datos.

@@ -90,6 +90,9 @@
         else if (mode !== 'renew') links.append(link('toEnter', 'enter'));
         body.push(links);
         if (mode === 'join') body.push(el('p', 'muted privacy', t('privacy')));
+        const policy = el('a', 'textlink policy', I18n.t('privacy.title'));
+        Object.assign(policy, { href: 'privacy.html?lang=' + I18n.lang, target: '_blank', rel: 'noopener' });
+        body.push(policy);
         form.replaceChildren(...body);
         const first = form.querySelector('input');
         first.autofocus = true;

@@ -81,6 +81,21 @@ cloud: {
  nothing: 'Nothing yet.',
  since: 'Since {0}'
 },
+privacy: {
+ title: 'Privacy policy',
+ updated: 'Last updated: {0}',
+ contact: 'Project contact page',
+ summary: 'In short: we only keep what is needed for you to play and continue your game on another computer. We do not ask for sensitive data, there are no ads, and we never sell your data or share it for commercial purposes.',
+ sections: [
+  ['What we keep if you create an account', ['Your email address and player name.', 'Your password, always encrypted: nobody can read it, not even the people who run the game.', 'If you sign in with Google, the name, email and photo address of that account. We never receive your Google password or access to your messages or files.', 'Your game: missions, stars, achievements, purchases, challenges and the programs you write.', 'How long you play each day and the last time you came in.']],
+  ['What we do not keep', ['We do not ask for your address, phone number, ID, payment details or health data.', 'We use no advertising, visit statistics or tracking cookies.']],
+  ['What we use it for', ['So you can sign in and continue your game on any computer.', 'So the people who run the game can see a leaderboard and the players’ progress.']],
+  ['Who can see it', ['You and the game administrators. Other players cannot see your data.', 'Supabase, which stores accounts and games; GitHub, which hosts the site and may log your IP address; and Google, only if you sign in with your Google account. Each has its own privacy policy.']],
+  ['If you play without an account', ['Your game stays in your browser and never reaches our database. The browser also remembers your language, your sound setting and, if you have an account, your session.']],
+  ['How long, and how to delete it', ['We keep the data for as long as your account exists. You can ask for a copy, correct it, or delete the account with everything in it.', 'To delete what is in your browser, clear this site’s data in its settings.', 'You can also complain to the data protection authority in your country.']],
+  ['Children', ['If you are under age, ask a parent, guardian or your school for permission before creating an account. You do not need to use your real name as your player name.']],
+  ['Contact', ['For any question or request, talk to the people who run the game or use the project contact page. That page is public: do not write personal data on it.']]]
+},
 tour: { start: 'Start', next: 'Next', back: 'Back', skip: 'Skip', finish: 'Let’s code!', count: '{0} of {1}', steps: {
  welcome: ['Hi! I’m NEO', 'I’m your farming robot and I do whatever you program. Let me show you the screen in one minute.'],
  farm: ['Your farm', 'This is where you will see me carry out your program. Drag to turn the view and use the corner buttons to zoom in or out.'],
