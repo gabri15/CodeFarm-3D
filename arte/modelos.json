@@ -1,0 +1,21 @@
+{
+  "fondo": "Plain light grey background, soft even studio light, photorealistic product render, clean industrial design, no text, no logos, no numbers, nothing else in the image.",
+  "nota": "Cada pieza sale de una foto de referencia (image-to-image) y luego se pasa a 3D. La foto no se sube al repositorio.",
+  "piezas": {
+    "cuerpo": {
+      "peticion": "Isolated spare part from the reference quadruped robot: ONLY its torso, with all four legs completely removed. Sleek elongated aluminium grey body shell with a black inset strip along the top of the back, short head at the front with a glossy black vertical camera panel and, under the chin, a black ribbed dome LiDAR sensor. At each of the four corners there is only one short round silver motor housing, with nothing attached to it. Symmetrical, horizontal.",
+      "imagen": "01a2c25e-7709-7723-bb49-6fefb9192a8d",
+      "modelo": "01a2c262-64ab-72fa-a30e-e53fb4aacc1b"
+    },
+    "muslo": {
+      "peticion": "Isolated spare part from the reference quadruped robot: ONLY one upper leg (thigh link). At the top a large round silver motor disc, below it a smooth aluminium grey tapered teardrop shaped shell that narrows down to a small round knee joint at the bottom. Standing perfectly vertical, seen from the side, whole part visible, no foot, no lower leg, no body.",
+      "imagen": "01a2c25e-7764-7118-99ec-3750b7b7d0fe",
+      "modelo": "01a2c25f-dafe-77ca-8e7e-692c52be90f5"
+    },
+    "tibia": {
+      "peticion": "Isolated spare part from the reference quadruped robot: ONLY one lower leg (shin link). A slim, slightly curved aluminium grey rod, a small round knee joint at the top, getting thinner downwards and ending in a round black rubber foot. Standing perfectly vertical, seen from the side, whole part visible, no thigh, no body.",
+      "imagen": "01a2c25e-75ca-73cd-bcbc-36b61263d3e0",
+      "modelo": "01a2c25f-db0d-7700-a8f5-71e938594005"
+    }
+  }
+}

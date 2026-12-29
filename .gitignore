@@ -1,3 +1,8 @@
 node_modules/
+dist/
+public/pyodide/
+.claude/settings.local.json
 .DS_Store
 *.log
+# Originales de Meshy: pesan y llevan enlaces firmados. Se vuelven a bajar con los ID de arte/modelos.json
+arte/meshy/

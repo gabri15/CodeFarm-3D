@@ -1,13 +1,43 @@
 {
   "name": "codefarm-3d",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Videojuego educativo de programación y automatización agrícola 3D",
+  "type": "module",
+  "description": "Plataforma universitaria para aprender a programar automatizando una granja con Python",
   "scripts": {
-    "build": "node scripts/build.cjs",
-    "test": "node test.cjs"
+    "predev": "node scripts/copiar-pyodide.mjs",
+    "prebuild": "node scripts/copiar-pyodide.mjs",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "check": "tsc && npm test"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@fontsource/iosevka": "^6.0.1",
+    "@fontsource/iosevka-aile": "^6.0.1",
+    "@lezer/highlight": "^1.2.5",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@uiw/react-codemirror": "^4.25.18",
+    "pyodide": "^314.0.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }
