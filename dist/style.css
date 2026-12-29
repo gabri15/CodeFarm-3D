@@ -39,7 +39,7 @@ main{display:grid;grid-template-columns:252px minmax(0,1fr) 312px;min-height:cal
 
 /* Campaña */
 .size{font-size:12px;color:#b5cbb0;background:#2c4035;padding:3px 7px;border-radius:5px;margin-left:4px;letter-spacing:0}
-#missionList{display:grid;gap:5px}
+#missionList{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;overflow-y:auto;align-content:start;flex:1 1 200px;min-height:200px}
 .mission{display:flex;align-items:center;text-align:left;width:100%;gap:9px;background:#22342b;border-color:#30453a;padding:6px 8px;white-space:normal}
 .mission:disabled{opacity:.6}
 .mission.active{border-color:#b4d576;background:#304730}
@@ -49,7 +49,9 @@ main{display:grid;grid-template-columns:252px minmax(0,1fr) 312px;min-height:cal
 .mission b,.mission small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mission b{display:block;font-size:13px;line-height:1.25}
 .mission small{font-size:11px;color:#a9bbad;display:block;font-weight:500}
-.mission .marker{margin-left:auto;color:#b8d599;font-size:13px}
+.mission .marker{margin-left:auto;color:#f0cf6e;font-size:12px;white-space:nowrap}
+.chapter{color:var(--green);margin:8px 2px 0}
+.chapter:first-child{margin-top:0}
 .researchSide{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#24382c;border:1px solid #3c573f;border-radius:9px;padding:11px}
 .researchSide small{display:block;color:var(--muted);font-size:12px}
 .researchSide strong{display:block;color:var(--green);font-size:18px}
@@ -105,7 +107,10 @@ canvas{width:100%;height:100%;touch-action:none;display:block;outline:none}
 
 /* Misión */
 .missionCard{display:flex;flex-direction:column;gap:9px;background:#24382c;border:1px solid #47633f;border-radius:11px;padding:13px}
-#missionDesc{font-size:14px;color:#cfdccb}
+#missionSteps{margin:0;padding-left:20px;font-size:14px;color:#cfdccb;display:grid;gap:4px}
+#missionStars{list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted);display:grid;gap:2px}
+#missionStars .won{color:#f5d276}
+#missionCard .ghost,#explainBtn{font-size:13px}
 .objtop{display:flex;justify-content:space-between;font-size:13px;gap:5px;color:#c4d1c1}
 .objtop b{color:var(--green);white-space:nowrap}
 .progress{height:9px;background:#334138;border-radius:10px;margin-top:6px;overflow:hidden}
@@ -128,6 +133,11 @@ canvas{width:100%;height:100%;touch-action:none;display:block;outline:none}
 .stats small{display:block;font-size:11px;color:var(--muted)}
 .stats b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #paints{display:flex;gap:7px}
+select{font:inherit;font-size:14px;font-weight:600;color:inherit;background:#283b32;border:1px solid #415449;border-radius:8px;padding:8px}
+select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.quick code{font:12px var(--mono);padding:6px 8px;color:#d5eab0;border:1px dashed #415449;border-radius:8px}
+#hintText{display:grid;gap:8px}
+#hintText pre{margin:0;font:12px/1.5 var(--mono);color:#d8f0a4;overflow-x:auto}
 #paints button{width:34px;height:34px;padding:0;border:2px solid #0006;border-radius:50%}
 #paints button[aria-pressed=true]{outline:2px solid var(--green);outline-offset:2px}
 
@@ -146,9 +156,33 @@ dialog::backdrop{background:#06120dc0}
 .lessonIcon{width:72px;height:72px;margin:0 auto 12px;display:grid;place-items:center;border-radius:20px;background:var(--green);color:#1f3823;font-size:34px;font-weight:800}
 .lessonKind{color:var(--green);font-size:14px;font-weight:600}
 .lessonDialog h2{font-size:27px;margin:2px 0 12px}
-.lessonDialog p:not(.lessonKind){font-size:16px;line-height:1.5}
-.lessonBranch{background:#c7eb8322;border-radius:9px;padding:10px 12px;margin-bottom:12px}
-#lessonExample{text-align:left;background:var(--code-bg);border-radius:9px;padding:13px 15px;margin:16px 0 0;font:14px/1.55 var(--mono);color:#d8f0a4;overflow-x:auto}
+.lessonDialog p,.lessonDialog li{font-size:16px;line-height:1.5}
+#lessonBody{text-align:left;display:grid;gap:9px}
+#lessonBody>*{min-width:0}
+#lessonBody h3{color:var(--green);font-size:14px;margin-top:6px}
+#lessonBody ol{margin:0;padding-left:24px;display:grid;gap:4px}
+#lessonBody .story{color:#c5d6c0}
+#lessonBody .muted{font-size:14px}
+#lessonBody pre{background:var(--code-bg);border-radius:9px;padding:12px 15px;margin:0;font:14px/1.55 var(--mono);color:#d8f0a4;overflow-x:auto}
+#lessonBody .bigStars{font-size:52px;line-height:1;text-align:center;color:#f5d276;letter-spacing:8px}
+.lessonBranch{background:#c7eb8322;border-radius:9px;padding:10px 12px}
+.lessonCommands{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px;align-items:baseline}
+.lessonCommands dt{font:14px var(--mono);color:#d8f0a4}
+.lessonCommands dd{margin:0;color:#cfdccb}
+
+/* Logros */
+#trophies{width:min(760px,94vw);max-width:760px}
+#trophyList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px}
+.trophy,.toast{display:flex;gap:12px;align-items:center;background:#2b4433;border:1px solid #7d9d61;border-radius:11px;padding:11px 13px}
+.trophy>span,.toast>span{font-size:28px;line-height:1}
+.trophy p,.toast p{font-size:13px;line-height:1.4;color:#c5d6c0}
+.trophy.missing{background:#22312b;border:1px dashed #4b5e50}
+.trophy.missing>span{filter:grayscale(1);opacity:.45}
+#toasts .toast{cursor:pointer}
+#toasts{position:fixed;inset:auto 18px 18px auto;margin:0;padding:0;border:0;background:none;color:var(--cream);width:min(360px,calc(100vw - 36px));display:none;gap:9px}
+#toasts:popover-open{display:grid}
+.toast{background:#36543a;box-shadow:0 12px 34px #000a;animation:lesson .35s cubic-bezier(.2,1.4,.4,1)}
+.toast small{color:var(--green);font-weight:600;display:block}
 .lessonActions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px}
 #confirmNew h2{margin-bottom:8px}
 
@@ -174,6 +208,8 @@ dialog::backdrop{background:#06120dc0}
 .techBranch .techCard:before{content:"";position:absolute;width:2px;height:19px;top:-20px;left:50%;background:#506a49}
 .techCard.owned{background:linear-gradient(135deg,#405a36,#2e462e);border-color:#a9ca77}
 .techCard.affordable{border-color:#bed77b;box-shadow:0 0 0 1px #bdda7844}
+.techCard.wanted{border:2px solid #f0c75b}
+.wantedTag{position:absolute;top:-10px;right:10px;background:#f0c75b;color:#3b2d0c;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
 .techCard.locked{border-style:dashed;background:#22312b;color:#9eaf9e}
 .techTop{display:flex;align-items:center;gap:8px}
 .techIcon{display:grid;place-items:center;min-width:31px;height:31px;background:#415941;border-radius:7px;font-size:20px;color:#c7eb83;font-weight:700}
@@ -186,10 +222,6 @@ dialog::backdrop{background:#06120dc0}
 .techCard button{font-size:12px;padding:6px 9px;margin-top:auto;text-align:center}
 .techCard.locked button{opacity:.55}
 .treeFooter{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid #426046}
-.treeKey{font-size:12px}
-.unlockedKey{color:#c7eb83}
-.availKey{color:#d6bd7f}
-.lockedKey{color:#9ba99b}
 .treeFooter .primary{margin-left:auto}
 .techCard .ghost{color:#d9ecb8;border-color:#7f9a63}
 
@@ -199,7 +231,8 @@ dialog::backdrop{background:#06120dc0}
 main{display:flex;flex-direction:column}
 .info{display:contents}
 .sidebar{border:0;border-bottom:1px solid var(--line);padding:12px;gap:9px}
-#missionList{display:flex;overflow-x:auto;padding-bottom:4px}
+#missionList{display:flex;overflow-x:auto;padding-bottom:4px;min-height:0;flex:none}
+.chapter{display:none}
 .mission{width:auto;flex:none;max-width:190px}
 .researchSide{display:none}.saveNote{display:none}
 .missionCard{margin:12px 12px 0;order:1}
@@ -210,15 +243,20 @@ main{display:flex;flex-direction:column}
 }
 @media(max-width:600px){
 header{padding:8px 12px}
-.brand small,.researchBtn span,#helpBtn span{display:none}
-.brand b{font-size:18px}.logo{width:34px;height:34px;font-size:23px}
+.brand small,.researchBtn span,#helpBtn span,#trophyBtn b{display:none}
+#language{width:52px;padding:8px 4px}
+.brand>div:last-child{display:none}.logo{width:34px;height:34px;font-size:23px}
 .headright{gap:6px}
 .viewport{height:300px}
 .coding{min-height:380px}
 .controls{width:100%}.controls .primary{flex:1}
 .codehead h1{font-size:18px}
 .keys{display:none}
+.toast:not(:last-child){display:none}
 #suggestions span{display:none}
+.lessonDialog{padding:20px 16px}
+.lessonCommands{grid-template-columns:1fr;gap:2px}
+.lessonCommands dd{margin-bottom:6px}
 #suggestions div{grid-template-columns:1fr auto}
 #apiList div{grid-template-columns:1fr;gap:2px}
 .treeDialog{padding:14px}

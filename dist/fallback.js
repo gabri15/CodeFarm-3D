@@ -1,21 +1,156 @@
-/* CPU-rendered isometric fallback for browsers without WebGL. */
-window.FallbackView=class {
- constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');if(!this.ctx){const fresh=canvas.cloneNode();canvas.replaceWith(fresh);this.canvas=fresh;this.ctx=fresh.getContext('2d')}this.camera={alpha:-Math.PI/2.5,radius:15.7};this.farm=null;this.paint='#f4eedc';this.shown=new WeakMap();this.rx=0;this.rz=0;this.last=performance.now();this.drag=null;this.canvas.addEventListener('pointerdown',e=>{this.drag=e.clientX;this.canvas.setPointerCapture(e.pointerId)});this.canvas.addEventListener('pointermove',e=>{if(this.drag!==null){this.camera.alpha+=(e.clientX-this.drag)*.009;this.drag=e.clientX}});this.canvas.addEventListener('pointerup',()=>this.drag=null);this.canvas.addEventListener('pointercancel',()=>this.drag=null);this.canvas.addEventListener('wheel',e=>{e.preventDefault();this.camera.radius=Math.min(23,Math.max(7,this.camera.radius+e.deltaY*.012))},{passive:false});const frame=()=>{this.draw();requestAnimationFrame(frame)};requestAnimationFrame(frame)}
- update(f){this.farm=f}
- setPaint(hex){this.paint=hex}
- // Crecimiento mostrado (0 a 1): se acerca poco a poco al real.
- growth(plant,dt){let g=this.shown.get(plant)??0;g+=(plant.age/plant.max-g)*Math.min(1,dt*5);this.shown.set(plant,g);return g}
- // Ángulo horario del norte en pantalla, en radianes.
- get heading(){return this.camera.alpha+Math.PI/4}
- resetCamera(){this.camera.alpha=-Math.PI/2.5;this.camera.radius=15.7}
- draw(){if(!this.farm||!this.ctx)return;let f=this.farm,c=this.ctx,w=this.canvas.clientWidth,h=this.canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(this.canvas.width!==w*dpr||this.canvas.height!==h*dpr){this.canvas.width=w*dpr;this.canvas.height=h*dpr}c.setTransform(dpr,0,0,dpr,0,0);let bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#a8c9a1');bg.addColorStop(1,'#c7d7a8');c.fillStyle=bg;c.fillRect(0,0,w,h);
- let a=this.camera.alpha+Math.PI/4,co=Math.cos(a),si=Math.sin(a),s=Math.min(w/14,h/9)*15.7/this.camera.radius;
- const P=(x,z,y=0)=>{x-=3.5;z-=3.5;return [w*.5+(x*co-z*si)*s,h*.52+(x*si+z*co)*s*.54-y*s*.92]};const poly=(points,color)=>{c.fillStyle=color;c.beginPath();points.forEach((v,i)=>{i?c.lineTo(...v):c.moveTo(...v)});c.closePath();c.fill()};const quad=(x,z,ww,dd,y,color)=>poly([P(x,z,y),P(x+ww,z,y),P(x+ww,z+dd,y),P(x,z+dd,y)],color);
- const cube=(x,z,y,ww,dd,hh,top,side1,side2)=>{let b=[P(x,z,y),P(x+ww,z,y),P(x+ww,z+dd,y),P(x,z+dd,y)],t=[P(x,z,y+hh),P(x+ww,z,y+hh),P(x+ww,z+dd,y+hh),P(x,z+dd,y+hh)];let faces=[0,1,2,3].sort((i,j)=>(b[i][1]+b[(i+1)%4][1])-(b[j][1]+b[(j+1)%4][1]));for(let i of faces.slice(2))poly([b[i],b[(i+1)%4],t[(i+1)%4],t[i]],i%2?side1:side2);poly(t,top)};
- cube(-1.3,-1.3,-.6,10.6,10.6,.6,'#91b369','#5e804a','#729351');quad(-1.17,-1.17,10.34,10.34,.04,'#9cc079');
-let dt=Math.min(.05,(performance.now()-this.last)/1000);this.last=performance.now();let items=[];for(let z=0;z<8;z++)for(let x=0;x<8;x++){items.push({x,z,draw:()=>{cube(x-.47,z-.47,.04,.94,.94,.18,(x+z)%2?'#b18b5d':'#a17a51','#886441','#96724c');for(let k=-1;k<=1;k++)quad(x-.36,z+k*.23,.72,.035,.23,'#8e6847');let plant=f.cells[z*8+x];if(!plant)return;let g=this.growth(plant,dt),sway=Math.sin(performance.now()/650+x*1.7+z)*.035*g,height=.12+g*.53;for(let i=-1;i<=1;i++){let px=x+i*.24;const [cx,cy]=P(px,z,.23);c.strokeStyle='#356b41';c.lineWidth=Math.max(2,s*.045);c.beginPath();c.moveTo(cx,cy);let [tx,ty]=P(px+sway,z,.23+height);c.lineTo(tx,ty);c.stroke();let color=plant.age>=plant.max?{maiz:'#f0c75b',zanahoria:'#e98b45',calabaza:'#e2701f',lechuga:'#a5d163'}[plant.type]:'#72ad55';let rr=s*(.05+g*(plant.type==='calabaza'?.16:.11));poly([[tx,ty-rr],[tx+rr*.75,ty],[tx,ty+rr],[tx-rr*.75,ty]],color);poly([[cx,cy-height*s*.4],[cx-rr*1.1,cy-height*s*.6],[cx-rr*.25,cy-height*s*.2]],'#558d42');poly([[cx,cy-height*s*.42],[cx+rr*1.1,cy-height*s*.7],[cx+rr*.25,cy-height*s*.2]],'#70a54a')}}})}
- if(Math.abs(f.x-this.rx)>3||Math.abs(f.z-this.rz)>3){this.rx=f.x;this.rz=f.z}else{this.rx+=(f.x-this.rx)*Math.min(1,dt*10);this.rz+=(f.z-this.rz)*Math.min(1,dt*10)}
- items.push({x:this.rx,z:this.rz,draw:()=>{let x=this.rx,z=this.rz;cube(x-.34,z-.29,.23,.68,.58,.22,'#34564c','#213b39','#31534b');cube(x-.27,z-.23,.45,.54,.46,.39,this.paint,'#b8c5ac','#d4ddc4');cube(x-.28,z-.24,.88,.56,.48,.28,this.paint,'#a6bbad','#d5dec7');quad(x-.15,z-.15,.3,.18,1.17,'#73bc9b');let [cx,cy]=P(x,z,1.0);c.fillStyle='#153a45';c.fillRect(cx-s*.19,cy-s*.08,s*.38,s*.14);c.fillStyle='#7ed6bc';c.fillRect(cx-s*.12,cy-s*.045,s*.06,s*.055);c.fillRect(cx+s*.06,cy-s*.045,s*.06,s*.055)}});
- for(let [x,z] of [[-1,-1],[8,-1],[-1,8],[8,8]])items.push({x,z,draw:()=>{cube(x-.06,z-.06,.04,.12,.12,.68,'#b28b60','#665d41','#856948');let [cx,cy]=P(x,z,.9);poly([[cx,cy-s*.8],[cx+s*.5,cy+s*.12],[cx-s*.5,cy+s*.12]],'#528249');poly([[cx,cy-s*.5],[cx+s*.57,cy+s*.35],[cx-s*.57,cy+s*.35]],'#6c9b4e')}});
- items.sort((a,b)=>P(a.x,a.z)[1]-P(b.x,b.z)[1]).forEach(i=>i.draw());}
+/* Vista isométrica dibujada con canvas 2D para navegadores sin WebGL. */
+window.FallbackView = class {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    if (!this.ctx) { const fresh = canvas.cloneNode(); canvas.replaceWith(fresh); this.canvas = fresh; this.ctx = fresh.getContext('2d'); }
+    this.camera = { alpha: -Math.PI / 2.5, radius: 15.7 };
+    this.farm = null;
+    this.paint = '#f4eedc';
+    this.hat = 0;
+    this.shown = new WeakMap();
+    this.rx = this.rz = 0;
+    this.last = performance.now();
+    this.drag = null;
+    const c = this.canvas;
+    c.addEventListener('pointerdown', e => { this.drag = e.clientX; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', e => { if (this.drag !== null) { this.camera.alpha += (e.clientX - this.drag) * .009; this.drag = e.clientX; } });
+    for (const type of ['pointerup', 'pointercancel']) c.addEventListener(type, () => { this.drag = null; });
+    c.addEventListener('wheel', e => { e.preventDefault(); this.zoom(e.deltaY * .012); }, { passive: false });
+    const frame = () => { this.draw(); requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
+  }
+  update(f) { this.farm = f; this.giants = f.cells.some(c => c?.type === 'calabaza') ? f.giants() : []; }
+  setPaint(hex) { this.paint = hex; }
+  setHat(index) { this.hat = index; }
+  celebrate() { this.party = performance.now(); }
+  turn(angle) { this.camera.alpha += angle; }
+  zoom(amount) { this.camera.radius = Math.min(23, Math.max(7, this.camera.radius + amount)); }
+  // Ángulo horario del norte en pantalla, en radianes.
+  get heading() { return this.camera.alpha + Math.PI / 4; }
+  resetCamera() { this.camera.alpha = -Math.PI / 2.5; this.camera.radius = 15.7; }
+  // Crecimiento mostrado (0 a 1): se acerca poco a poco al real.
+  growth(plant, dt) {
+    let g = this.shown.get(plant) ?? 0;
+    g += (plant.age / plant.max - g) * Math.min(1, dt * 5);
+    this.shown.set(plant, g);
+    return g;
+  }
+
+  // --- Dibujo ---
+  point(x, z, y = 0) {
+    const { co, si, s, w, h } = this.frame;
+    const c = (this.farm.size - 1) / 2;
+    x -= c; z -= c;
+    return [w * .5 + (x * co - z * si) * s, h * .54 + (x * si + z * co) * s * .54 - y * s * .92];
+  }
+  poly(points, color) {
+    const c = this.ctx;
+    c.fillStyle = color;
+    c.beginPath();
+    points.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p));
+    c.closePath();
+    c.fill();
+  }
+  quad(x, z, dx, dz, y, color) { this.poly([this.point(x, z, y), this.point(x + dx, z, y), this.point(x + dx, z + dz, y), this.point(x, z + dz, y)], color); }
+  cube(x, z, y, dx, dz, dy, top, side1, side2) {
+    const ring = level => [this.point(x, z, level), this.point(x + dx, z, level), this.point(x + dx, z + dz, level), this.point(x, z + dz, level)];
+    const b = ring(y), t = ring(y + dy);
+    const faces = [0, 1, 2, 3].sort((i, j) => (b[i][1] + b[(i + 1) % 4][1]) - (b[j][1] + b[(j + 1) % 4][1]));
+    for (const i of faces.slice(2)) this.poly([b[i], b[(i + 1) % 4], t[(i + 1) % 4], t[i]], i % 2 ? side1 : side2);
+    this.poly(t, top);
+  }
+  blob([x, y], rx, ry, color) { const c = this.ctx; c.fillStyle = color; c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, Math.PI * 2); c.fill(); }
+  line(a, b, width, color) { const c = this.ctx; c.strokeStyle = color; c.lineWidth = width; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
+  plant(x, z, plant, dt) {
+    const { s } = this.frame;
+    const g = this.growth(plant, dt);
+    const sway = Math.sin(performance.now() / 650 + x * 1.7 + z) * .03 * g;
+    const at = (dx, y, k = 1) => this.point(x + dx + sway * k, z, .23 + y);
+    const ripe = plant.age >= plant.max;
+    const green = ['#558d42', '#70a54a'];
+    if (plant.rotten) { this.blob(at(0, .1), s * .28, s * .15, '#6e5a48'); this.blob(at(.1, .17), s * .14, s * .09, '#57483c'); return; }
+    switch (plant.type) {
+      case 'hierba': for (let i = -2; i <= 2; i++) this.line(at(i * .13, 0, 0), at(i * .17, (.18 + (i & 1) * .1) * g + .03), Math.max(2, s * .06), i % 2 ? '#8dbb52' : ripe ? '#cfbf5f' : '#6f9d45'); break;
+      case 'arbusto': this.blob(at(0, .2 * g), s * .3 * g, s * .27 * g, green[0]); this.blob(at(-.12, .3 * g), s * .17 * g, s * .16 * g, green[1]); if (ripe) for (const i of [-1, 0, 1]) this.blob(at(i * .15, .22 + (i & 1) * .1), s * .05, s * .05, '#d9556b'); break;
+      case 'arbol': this.line(at(0, 0, 0), at(0, .5 * g), s * .13, '#6b4426'); for (let k = 0; k < 3; k++) { const [cx, cy] = at(0, (.25 + k * .3) * g); const r = s * (.42 - k * .09) * g; this.poly([[cx, cy - r * 1.4], [cx + r, cy], [cx - r, cy]], green[k % 2]); } break;
+      case 'girasol': { const r = s * (.1 + plant.size * .008) * g; this.line(at(0, 0, 0), at(0, .75 * g), s * .06, green[0]); const [cx, cy] = at(0, .8 * g); if (g > .6) for (let k = 0; k < plant.size; k++) { const a = k * Math.PI * 2 / plant.size; this.blob([cx + Math.cos(a) * r * 1.3, cy + Math.sin(a) * r * 1.3], r * .4, r * .4, '#f0bd3f'); } this.blob([cx, cy], r, r, '#6b4426'); break; }
+      case 'cactus': { const h = (.22 + plant.size * .1) * g; this.line(at(0, .05, 0), at(0, h, .3), s * .24, '#4f9a63'); if (plant.size > 3) this.line(at(.12, h * .5, .2), at(.24, h * .8, .3), s * .1, '#66b277'); break; }
+      case 'tesoro': this.cube(x - .27, z - .2, .23, .54, .4, .32, '#c98a3f', '#8a5426', '#a8682f'); this.blob(at(0, .3, 0), s * .07, s * .07, '#f0bd3f'); break;
+      case 'calabaza': for (const i of [-1, 1]) this.blob(at(i * .2, .08), s * .15 * g, s * .08 * g, green[1]); if (g > .5) { this.blob(at(0, .16), s * .27 * g, s * .21 * g, '#e2701f'); this.blob(at(0, .16), s * .11 * g, s * .21 * g, '#ee8a3a'); this.line(at(0, .32), at(.04, .42), s * .05, '#35683d'); } break;
+      case 'lechuga': this.blob(at(0, .07), s * .32 * g, s * .16 * g, green[0]); this.blob(at(0, .13), s * .23 * g, s * .15 * g, green[1]); if (g > .7) this.blob(at(0, .18), s * .12, s * .1, '#bfe07c'); break;
+      default: for (const i of [-1, 0, 1]) {
+        const top = (plant.type === 'maiz' ? .85 : .38) * g;
+        this.line(at(i * .24, 0, 0), at(i * .24, top), Math.max(2, s * .05), green[0]);
+        for (const side of [-1, 1]) this.line(at(i * .24, top * .5), at(i * .24 + side * .13 * g, top * .85), s * .06, green[1]);
+        if (ripe) this.blob(at(i * .24, plant.type === 'maiz' ? .58 : .03), s * .07, s * (plant.type === 'maiz' ? .13 : .08), plant.type === 'maiz' ? '#f0c75b' : '#e98b45');
+      }
+    }
+    if (plant.size && g > .85) {
+      const c = this.ctx, [cx, cy] = at(0, plant.type === 'cactus' ? .5 + plant.size * .1 : 1.2);
+      this.blob([cx, cy], s * .19, s * .19, '#1d3028');
+      c.fillStyle = '#f5e9b8'; c.font = 'bold ' + Math.round(s * .23) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(plant.size, cx, cy);
+    }
+  }
+  robot(dt) {
+    const f = this.farm, { s } = this.frame;
+    if (Math.abs(f.x - this.rx) + Math.abs(f.z - this.rz) > 1.8) { this.rx = f.x; this.rz = f.z; }
+    else { this.rx += (f.x - this.rx) * Math.min(1, dt * 12); this.rz += (f.z - this.rz) * Math.min(1, dt * 12); }
+    const x = this.rx, z = this.rz;
+    return { x, z: z + .02, draw: () => {
+      const since = (performance.now() - (this.party || -9999)) / 1000;
+      const y = since < 1.3 ? Math.abs(Math.sin(since * 7)) * .35 : 0;
+      this.cube(x - .34, z - .29, .23 + y, .68, .58, .22, '#34564c', '#213b39', '#31534b');
+      this.cube(x - .27, z - .23, .45 + y, .54, .46, .39, this.paint, '#b8c5ac', '#d4ddc4');
+      this.cube(x - .28, z - .24, .88 + y, .56, .48, .28, this.paint, '#a6bbad', '#d5dec7');
+      const [cx, cy] = this.point(x, z, 1 + y);
+      const c = this.ctx;
+      c.fillStyle = '#153a45'; c.fillRect(cx - s * .19, cy - s * .08, s * .38, s * .14);
+      c.fillStyle = '#7ed6bc'; for (const e of [-.12, .06]) c.fillRect(cx + s * e, cy - s * .045, s * .06, s * .055);
+      if (!this.hat) return;
+      const color = ['#d9c46a', '#c9483d', '#f0bd3f', '#3f62a8'][this.hat - 1], [hx, hy] = this.point(x, z, 1.2 + y);
+      if (this.hat !== 3) this.blob([hx, hy], s * .4, s * .16, color);
+      this.poly(this.hat === 4 ? [[hx - s * .24, hy], [hx, hy - s * .65], [hx + s * .24, hy]] : this.hat === 3 ? [[hx - s * .25, hy], [hx - s * .28, hy - s * .3], [hx - s * .12, hy - s * .14], [hx, hy - s * .34], [hx + s * .12, hy - s * .14], [hx + s * .28, hy - s * .3], [hx + s * .25, hy]] : [[hx - s * .22, hy], [hx - s * .17, hy - s * .24], [hx + s * .17, hy - s * .24], [hx + s * .22, hy]], color);
+    } };
+  }
+  draw() {
+    const f = this.farm, c = this.ctx;
+    if (!f || !c) return;
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2), n = f.size;
+    if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(h * dpr)) { this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr); }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.lineCap = 'round';
+    const bg = c.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#a8c9a1'); bg.addColorStop(1, '#c7d7a8');
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
+    const a = this.heading;
+    this.frame = { w, h, co: Math.cos(a), si: Math.sin(a), s: Math.min(w / (n * 1.45 + 2.4), h / (n * .85 + 2.2)) * 15.7 / this.camera.radius };
+    const dt = Math.min(.05, (performance.now() - this.last) / 1000);
+    this.last = performance.now();
+    this.cube(-1.1, -1.1, -.6, n + 1.2, n + 1.2, .6, '#91b369', '#5e804a', '#729351');
+    f.cells.forEach((_, i) => {
+      const x = i % n, z = Math.floor(i / n), odd = (x + z) % 2;
+      if (!f.soil[i]) { this.quad(x - .47, z - .47, .94, .94, .2, odd ? '#7fae55' : '#8aba5e'); return; }
+      this.quad(x - .47, z - .47, .94, .94, .2, odd ? '#b18b5d' : '#a17a51');
+      for (let k = -1; k <= 1; k++) this.quad(x - .36, z + k * .23, .72, .035, .21, '#8e6847');
+    });
+    const items = [this.robot(dt)];
+    const covered = new Set();
+    for (const g of this.giants || []) {
+      for (let k = 0; k < g.n * g.n; k++) covered.add(f.index(g.x + k % g.n, g.z + Math.floor(k / g.n)));
+      const x = g.x + (g.n - 1) / 2, z = g.z + (g.n - 1) / 2;
+      items.push({ x, z, draw: () => { const p = this.point(x, z, g.n * .3), r = this.frame.s * g.n * .48; this.blob(p, r, r * .75, '#e2701f'); this.blob(p, r * .6, r * .75, '#ee8a3a'); this.blob(p, r * .2, r * .75, '#e2701f'); this.line([p[0], p[1] - r * .7], [p[0] + r * .1, p[1] - r * .95], r * .14, '#35683d'); } });
+    }
+    f.cells.forEach((plant, i) => { if (plant && !covered.has(i)) { const x = i % n, z = Math.floor(i / n); items.push({ x, z, draw: () => this.plant(x, z, plant, dt) }); } });
+    const hedge = (x, z, dx, dz) => items.push({ x: x + dx / 2, z: z + dz / 2, draw: () => this.cube(x, z, .2, dx, dz, .4, '#6b9c55', '#3f6834', '#4c7a3e') });
+    f.walls?.forEach((bits, i) => {
+      const x = i % n, z = Math.floor(i / n);
+      if (bits & 1) hedge(x - .56, z - .56, 1.12, .12);
+      if (bits & 8) hedge(x - .56, z - .56, .12, 1.12);
+      if (bits & 4 && z === n - 1) hedge(x - .56, z + .44, 1.12, .12);
+      if (bits & 2 && x === n - 1) hedge(x + .44, z - .56, .12, 1.12);
+    });
+    items.sort((p, q) => this.point(p.x, p.z)[1] - this.point(q.x, q.z)[1]).forEach(i => i.draw());
+  }
 };

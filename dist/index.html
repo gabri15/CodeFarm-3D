@@ -5,54 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#172c25">
 <title>CodeFarm 3D</title>
-<meta name="claude:search" content="Juego educativo en español para aprender a programar. Se escribe código en un subconjunto de Python para mover un robot agrícola por una parcela 3D de 8 × 8, con doce misiones, autocompletado, sonidos y un árbol de veinticuatro tecnologías. Interfaz verde oscura con el editor bajo la granja.">
+<meta name="description" content="Juego educativo gratuito para aprender a programar en Python cultivando una granja 3D: 25 misiones, árbol de tecnologías y logros. En español, inglés y francés.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">✳</div><div><b>CodeFarm<span> 3D</span></b><small>LABORATORIO DE PROGRAMACIÓN</small></div></div>
+  <div class="brand"><div class="logo">✳</div><div><b>CodeFarm<span> 3D</span></b><small data-t="tagline"></small></div></div>
   <div class="headright">
-    <button id="treeBtn" class="researchBtn">✳ <span>Árbol de progreso</span> <b id="headerRP">0 PI</b></button>
-    <button id="soundBtn" class="ghost" aria-pressed="true"></button>
-    <button id="helpBtn" class="ghost" aria-label="Guía de comandos">?<span> &nbsp;Guía de comandos</span></button>
+    <button id="treeBtn" class="researchBtn" data-label="tree">✳ <span data-t="tree"></span> <b id="headerRP"></b></button>
+    <button id="trophyBtn" class="ghost" data-label="trophies">🏆 <b id="trophyCount"></b></button>
+    <button id="helpBtn" class="ghost" data-label="guide">?<span> &nbsp;<span data-t="guide"></span></span></button>
+    <button id="soundBtn" class="ghost"></button>
+    <select id="language" data-label="language"></select>
   </div>
 </header>
 <main>
   <aside class="sidebar">
-    <h2>Campaña <span id="campaignCount" class="size"></span></h2>
+    <h2><span data-t="campaign"></span> <span id="campaignCount" class="size"></span></h2>
     <div id="missionList"></div>
     <div class="researchSide">
-      <div><small>Investigación</small><strong id="sideRP">0 PI</strong></div>
-      <div><small>Tecnologías</small><strong id="techCount"></strong></div>
-      <button id="treeSide" class="ghost">Ver árbol tecnológico</button>
+      <div><small data-t="research"></small><strong id="sideRP"></strong></div>
+      <div><small data-t="techs"></small><strong id="techCount"></strong></div>
+      <button id="treeSide" class="ghost" data-t="openTree"></button>
     </div>
-    <p class="muted saveNote">Tu progreso se guarda en este navegador.</p>
+    <p class="muted saveNote" data-t="saveNote"></p>
   </aside>
 
   <section class="workspace">
     <div class="viewport">
-      <canvas id="farm" tabindex="0" aria-label="Granja en tres dimensiones, arrastra para girar y usa la rueda para acercar"></canvas>
-      <div class="sceneBadge"><span class="led"></span> <span id="worldStatus">LISTO PARA EJECUTAR</span></div>
-      <div class="compass" id="compass"><b>N</b><div><i>O</i> &nbsp; ✦ &nbsp; <i>E</i></div><b>S</b></div>
+      <canvas id="farm" tabindex="0" data-label="farmLabel"></canvas>
+      <div class="sceneBadge"><span class="led"></span> <span id="worldStatus"></span></div>
+      <div class="compass" id="compass"><b></b><div><i></i> &nbsp; ✦ &nbsp; <i></i></div><b></b></div>
       <div class="worldtools">
-        <button id="rotateL" title="Girar a la izquierda" aria-label="Girar a la izquierda">↶</button>
-        <button id="rotateR" title="Girar a la derecha" aria-label="Girar a la derecha">↷</button>
-        <button id="zoomIn" title="Acercar" aria-label="Acercar">＋</button>
-        <button id="zoomOut" title="Alejar" aria-label="Alejar">−</button>
-        <button id="cameraReset" title="Restablecer cámara" aria-label="Restablecer cámara">⌂</button>
+        <button id="rotateL" data-label="turnLeft">↶</button>
+        <button id="rotateR" data-label="turnRight">↷</button>
+        <button id="zoomIn" data-label="zoomIn">＋</button>
+        <button id="zoomOut" data-label="zoomOut">−</button>
+        <button id="cameraReset" data-label="camera">⌂</button>
       </div>
       <div id="sceneError" hidden></div>
     </div>
 
     <div class="coding" id="coding">
       <div class="codehead">
-        <h1>Programa tu robot</h1>
-        <div id="speedRow" class="speedrow" hidden><label for="speed">Velocidad</label><input id="speed" type="range" min="1" max="4" value="3"><span id="speedText">1×</span></div>
+        <h1 data-t="editor"></h1>
+        <div id="speedRow" class="speedrow" hidden><label for="speed" data-t="speed"></label><input id="speed" type="range" min="1" max="4" value="3"><span id="speedText">1×</span></div>
         <div class="controls">
-          <button id="resetBtn" title="Reiniciar la granja">↻ <span>Reiniciar</span></button>
-          <button id="stepBtn" title="Ejecutar una acción">▸| <span>Paso</span></button>
-          <button id="pauseBtn" title="Pausar el programa">Ⅱ <span>Pausa</span></button>
-          <button id="runBtn" class="primary">▶ Ejecutar</button>
+          <button id="resetBtn" data-label="reset">↻ <span data-t="reset"></span></button>
+          <button id="stepBtn" data-label="step">▸| <span data-t="step"></span></button>
+          <button id="pauseBtn" data-label="pause">Ⅱ <span data-t="pause"></span></button>
+          <button id="runBtn" class="primary">▶ <span id="runLabel"></span></button>
         </div>
       </div>
       <div class="editor">
@@ -60,65 +62,74 @@
         <div class="codeArea">
           <div id="activeLine" hidden></div>
           <pre id="highlight" aria-hidden="true"></pre>
-          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Código Python" aria-autocomplete="list" aria-controls="suggestions"></textarea>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" data-label="editor" aria-autocomplete="list" aria-controls="suggestions"></textarea>
         </div>
-        <div id="suggestions" role="listbox" aria-label="Sugerencias" hidden></div>
+        <div id="suggestions" role="listbox" data-label="suggestions" hidden></div>
       </div>
-      <div class="editorFoot"><span id="lineStatus">Ln 1, Col 1</span><span class="keys">Ctrl + Espacio: ver todo · Tab: completar</span><button id="restoreBtn">Restaurar código inicial</button></div>
+      <div class="editorFoot"><span id="lineStatus"></span><span class="keys" data-t="keys"></span><button id="restoreBtn" data-t="restore"></button></div>
     </div>
   </section>
 
   <aside class="info">
     <section class="missionCard">
       <h2 id="missionTitle"></h2>
-      <p id="missionDesc"></p>
+      <ol id="missionSteps"></ol>
+      <button id="explainBtn" class="ghost" data-t="explain"></button>
       <div class="objective"><div class="objtop"><span id="objectiveLabel"></span><b id="objectiveCount"></b></div><div class="progress"><div id="objectiveBar"></div></div></div>
       <div id="missionExtra" class="missionExtra" hidden></div>
       <div id="missionLimit" class="missionExtra" hidden></div>
       <div id="missionFail" class="missionFail" role="status" hidden></div>
-      <button id="hintBtn" class="hint" aria-expanded="false">✦ &nbsp;Obtener una pista</button>
+      <ul id="missionStars"></ul>
+      <button id="hintBtn" class="hint"></button>
       <div id="hintText" class="hinttext" hidden></div>
-      <button id="nextBtn" class="primary next" hidden>Siguiente misión</button>
+      <button id="nextBtn" class="primary next" hidden></button>
     </section>
-    <div class="quick"><h3>Comandos de la misión</h3><div id="quickCommands"></div></div>
-    <div class="console"><div class="consoleHead"><b>Terminal</b><button id="clearBtn">Limpiar</button></div><div id="log" role="log" aria-live="polite" tabindex="0"></div></div>
+    <div class="quick"><h3 data-t="commands"></h3><div id="quickCommands"></div></div>
+    <div class="console"><div class="consoleHead"><b data-t="terminal"></b><button id="clearBtn" data-t="clear"></button></div><div id="log" role="log" aria-live="polite" tabindex="0"></div></div>
     <div class="stats">
-      <div><small>Posición</small><b id="position">(0, 0)</b></div>
-      <div><small>Recogido</small><b id="harvested">0</b></div>
-      <div><small>Ciclos</small><b id="ticks">0</b></div>
-      <div><small>Semillas</small><b id="planted">0</b></div>
+      <div><small data-t="place"></small><b id="position"></b></div>
+      <div><small data-t="collected"></small><b id="harvested"></b></div>
+      <div><small data-t="ticks"></small><b id="ticks"></b></div>
+      <div><small data-t="lines"></small><b id="lines"></b></div>
     </div>
-    <div id="paintRow" class="paintRow" hidden><h3>Color de NEO</h3><div id="paints"></div></div>
+    <div id="paintRow" class="paintRow" hidden><h3 data-t="color"></h3><div id="paints"></div></div>
+    <div id="hatRow" class="paintRow" hidden><h3><label for="hats" data-t="hat"></label></h3><select id="hats"></select></div>
   </aside>
 </main>
 
-<dialog id="guide"><div class="dialoghead"><h2>Guía de comandos</h2><button id="closeGuide" aria-label="Cerrar">×</button></div><p>Usa Python para programar las acciones del robot en una parcela de 8 × 8.</p><div id="apiList"></div><p class="muted">Las instrucciones se desbloquean en el árbol tecnológico. El intérprete admite un subconjunto de Python, sin importaciones ni bibliotecas externas.</p></dialog>
+<dialog id="guide"><div class="dialoghead"><h2 data-t="guide"></h2><button data-close data-label="close">×</button></div><p data-t="guideIntro"></p><div id="apiList"></div><p class="muted" data-t="guideNote"></p></dialog>
+
+<dialog id="trophies"><div class="dialoghead"><h2 data-t="trophies"></h2><button data-close data-label="close">×</button></div><div id="trophyList"></div></dialog>
 
 <dialog id="treeDialog" class="treeDialog">
   <div class="treeHeader">
-    <div><h2>Árbol de progreso</h2><p class="muted">Cada cultivo recogido otorga 1 punto de investigación (PI). Completar una misión por primera vez otorga otros 4 PI.</p></div>
-    <div class="treeBalance"><small>Disponibles</small><strong id="treeRP">0 PI</strong></div>
-    <button id="closeTree" aria-label="Cerrar árbol">×</button>
+    <div><h2 data-t="tree"></h2><p class="muted" data-t="treeIntro"></p></div>
+    <div class="treeBalance"><small data-t="available"></small><strong id="treeRP"></strong></div>
+    <button data-close data-label="close">×</button>
   </div>
   <div id="treeNotice" class="treeNotice" hidden></div>
   <div id="treeRoot" class="treeRoot"></div>
   <div class="treeBranches" id="treeBranches"></div>
-  <div class="treeFooter"><span class="treeKey unlockedKey">● Desbloqueado</span><span class="treeKey availKey">● Disponible</span><span class="treeKey lockedKey">● Bloqueado</span><button id="newGameBtn" class="ghost">Nueva partida</button><button id="closeTreeBottom" class="primary">Volver a la granja</button></div>
+  <div class="treeFooter"><button id="newGameBtn" class="ghost" data-t="newGame"></button><button class="primary" data-close data-t="back"></button></div>
 </dialog>
 
 <dialog id="lessonDialog" class="lessonDialog" aria-labelledby="lessonTitle">
   <div class="lessonIcon" id="lessonIcon"></div>
   <p class="lessonKind" id="lessonKind"></p>
   <h2 id="lessonTitle"></h2>
-  <p id="lessonBranch" class="lessonBranch" hidden></p>
-  <p id="lessonText"></p>
-  <pre id="lessonExample" hidden></pre>
-  <div class="lessonActions"><button id="lessonInsert" class="ghost" hidden>Añadir al editor</button><button id="lessonClose" class="primary">Entendido</button></div>
+  <div id="lessonBody"></div>
+  <div class="lessonActions"><button id="lessonInsert" class="ghost" data-t="insert" hidden></button><button id="lessonClose" class="primary"></button></div>
 </dialog>
 
-<dialog id="confirmNew"><h2>¿Empezar desde cero?</h2><p>Se borrarán los puntos, tecnologías, misiones y códigos de esta partida en este navegador.</p><div class="lessonActions"><button id="cancelNew" class="ghost">Cancelar</button><button id="acceptNew" class="primary">Borrar y empezar</button></div></dialog>
+<dialog id="confirmNew"><h2 data-t="confirmTitle"></h2><p data-t="confirmText"></p><div class="lessonActions"><button class="ghost" data-close data-t="cancel"></button><button id="acceptNew" class="primary" data-t="confirm"></button></div></dialog>
+
+<div id="toasts" popover="manual" role="status"></div>
 
 <script src="vendor/babylon.js"></script>
+<script src="i18n/es.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n.js"></script>
 <script src="interpreter.js"></script>
 <script src="missions.js"></script>
 <script src="logic.js"></script>

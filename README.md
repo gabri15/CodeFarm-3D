@@ -1,31 +1,44 @@
 # CodeFarm 3D
 
-Videojuego educativo original para navegador, de automatización agrícola mediante programación. Incorpora un entorno 3D con Babylon.js, doce misiones, un árbol de veinticuatro tecnologías, editor con autocompletado y efectos de sonido. La partida se guarda localmente.
+**▶ Jugar: https://gabri15.github.io/CodeFarm-3D/**
 
-## Código fuente y distribución
+Videojuego educativo para aprender a programar en Python cultivando una granja 3D. Escribes el código, NEO lo ejecuta.
 
-`src/` es la fuente editable del proyecto. `dist/` contiene la distribución generada a partir de `src/`.
+- **25 misiones** en cuatro capítulos, de la primera instrucción a ordenar cactus y salir de un laberinto. Cada una explica la idea, los pasos y lo aprendido, y tiene pistas y tres estrellas.
+- **30 tecnologías** en cuatro ramas. Cada función se explica, con un ejemplo, al desbloquearla.
+- **24 logros**, sonidos, colores y sombreros.
+- **Diez tipos de planta y objetos** con sus propias reglas: las lechugas se pudren, los árboles necesitan espacio y las calabazas se fusionan.
+- **Español, inglés y francés.** Los comandos funcionan en español (`recolectar()`) y en inglés (`harvest()`).
+
+La partida se guarda en el navegador.
+
+## Publicación automática
+
+Cada cambio en `main` pasa las pruebas y se publica en GitHub Pages con `.github/workflows/pages.yml`. Solo hay que activarlo una vez en **Settings → Pages → Source: GitHub Actions**. En una cuenta gratuita, el repositorio debe ser público. En las pull requests se ejecutan las pruebas, sin publicar.
+
+## Código fuente
+
+`src/` es la fuente editable. `dist/` se genera a partir de ella con `npm run build`.
 
 ```text
 src/
   index.html       Interfaz y punto de entrada
   style.css        Estilos adaptables
+  i18n.js          Idiomas y nombres de los comandos
+  i18n/            Textos: es.js, en.js y fr.js
   interpreter.js   Intérprete educativo de Python
-  missions.js      Las doce misiones: parcela, objetivo, pista y explicación
+  missions.js      Las 25 misiones: parcela, objetivo, código inicial y solución
   logic.js         Simulación de la granja y comandos del robot
-  progression.js   Árbol tecnológico, explicaciones y requisitos
+  progression.js   Árbol, estrellas, logros y partida guardada
   autocomplete.js  Catálogo de comandos y sugerencias
   editor.js        Editor: colores, línea en ejecución y sugerencias
   sound.js         Efectos sintetizados con Web Audio
-  world.js         Escena, crecimiento animado y partículas (Babylon.js)
+  world.js         Escena 3D (Babylon.js)
+  fallback.js      Vista 2D para navegadores sin WebGL
   app.js           Interfaz, ejecución y persistencia
-  fallback.js      Render isométrico para navegadores sin WebGL
   vendor/          Babylon.js y su licencia Apache-2.0
-scripts/
-  build.cjs        Generador de dist/
-test.cjs           Pruebas automáticas del código fuente
-package.json       Comandos de construcción y pruebas
-dist/              Distribución lista para ejecutar
+scripts/build.cjs  Generador de dist/
+test.cjs           Pruebas automáticas
 ```
 
 El proyecto utiliza HTML, CSS y JavaScript nativos, sin transpilar ni minificar el código propio. La biblioteca Babylon.js se distribuye con el proyecto. No se necesitan dependencias de npm para construirlo.
@@ -49,17 +62,18 @@ Abre http://localhost:8000. Para editar el juego, modifica `src/` y vuelve a eje
 npm test
 ```
 
-Las pruebas resuelven las doce misiones usando solo las tecnologías que exige cada una, y comprueban que los puntos obtenidos bastan sin repetir misiones. También cubren el lenguaje, los mensajes de error, el árbol, el autocompletado y las partidas dañadas.
+Las pruebas resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que exige cada una, y comprueban que los puntos bastan sin repetir misiones. También cubren los textos de cada idioma, las mecánicas, el lenguaje, el árbol, los logros, el autocompletado y las partidas dañadas.
 
 ## Ampliación
 
-- **Misiones:** añade un objeto en `src/missions.js` y sus tecnologías en `missionNeeds` (`src/progression.js`).
-- **Tecnologías:** añádelas en `src/progression.js`. `lesson` y `example` se muestran al desbloquearlas.
-- **Comandos:** impleméntalos en `src/logic.js`, asígnalos a una tecnología en `src/progression.js` y descríbelos en `src/autocomplete.js`; de ahí salen las sugerencias y la guía.
+- **Misiones:** añade un objeto en `src/missions.js`, con sus tecnologías en `needs`, y sus textos en `src/i18n/*.js`.
+- **Tecnologías y logros:** añádelos en `src/progression.js` y descríbelos en `src/i18n/*.js`.
+- **Comandos:** impleméntalos en `src/logic.js`, ponles nombre en inglés en `src/i18n.js`, asígnalos a una tecnología en `unlocks` y añade su ficha en `src/autocomplete.js`.
 - **Cultivos:** decláralos en `crops` (`src/logic.js`) y dibújalos en `src/world.js` y `src/fallback.js`.
+- **Idiomas:** copia `src/i18n/en.js`, tradúcelo y añádelo a `src/i18n.js` y a `src/index.html`. Las pruebas avisan si falta algún texto.
 
-El intérprete admite un subconjunto educativo de Python (no ejecuta CPython): `for`, `while`, `if/elif/else`, funciones con parámetros y `return`, variables locales y `global`, listas y operadores aritméticos y lógicos. No admite importaciones ni bibliotecas externas. El motor principal requiere WebGL, con modo compatible alternativo.
+El intérprete admite un subconjunto de Python (no ejecuta CPython): `for`, `while`, `if/elif/else`, funciones con parámetros y `return`, variables locales y `global`, listas y operadores aritméticos y lógicos. No admite importaciones.
 
-## Progresión
+## Inspiración
 
-Cada cultivo recogido aporta 1 punto de investigación y completar una misión por primera vez aporta 4. Las tecnologías se adquieren en cuatro ramas: automatización, agronomía, datos e ingeniería del robot. Al desbloquear una tecnología o completar una misión aparece una explicación. El control de velocidad es una mejora: «Motor ágil» lo activa hasta 2× y «Motor turbo» hasta 5×.
+Algunas mecánicas se inspiran en *The Farmer Was Replaced*. Los textos, el código y los gráficos son propios, y el proyecto no está relacionado con sus autores.

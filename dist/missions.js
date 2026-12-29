@@ -1,135 +1,115 @@
-/* Campaña: cada misión describe su parcela, su objetivo y sus condiciones.
-   field(x, z) devuelve el cultivo inicial de la casilla o null.
-   progress(farm), extra(farm) y fail(farm) son opcionales. */
+/* Campaña de 25 misiones. Los textos están en src/i18n/.
+   size: lado de la parcela · ground: 'grass' (césped) o 'soil' (tierra arada)
+   field(x, z, i): planta inicial · code y solution: programas en español
+   goals del nivel: target, progress(farm), extra(farm), fail(farm), limit
+   atEnd: el objetivo se evalúa al terminar el programa
+   par: [ciclos, líneas] para la segunda y la tercera estrella
+   needs: tecnologías que estrena la misión */
 (function (root) {
-  const types = ['maiz', 'zanahoria', 'lechuga'];
-  const mixed = (x, z) => (x * 3 + z * 5) % 4 !== 0 ? { type: types[(x + z) % 3], age: (x + z) % 4 === 0 ? 0 : 4 } : null;
-  const gpsPoints = [[1, 0], [6, 1], [3, 2], [0, 3], [7, 4], [4, 4], [2, 5], [5, 6], [0, 7], [7, 7]];
-  const capped = (farm, names, each) => names.reduce((sum, name) => sum + Math.min(each, farm.byType[name]), 0);
+  const grass = () => ({ type: 'hierba', ripe: true });
+  const count = type => farm => farm.byType[type];
+  const capped = (farm, list) => list.reduce((sum, [type, n]) => sum + Math.min(n, farm.byType[type]), 0);
+  const used = (...names) => farm => names.every(n => farm.used.has(n));
+  const points = [[1, 0], [6, 1], [3, 2], [0, 3], [7, 4], [4, 4], [2, 5], [5, 6], [0, 7], [7, 7]];
+  const text = JSON.stringify(points).replace(/,/g, ', ');
 
   const missions = [
-    {
-      title: 'La primera cosecha', topic: 'Secuencias', target: 4, label: 'Cultivos recogidos',
-      desc: 'Aprende a controlar a NEO. Recoge los cuatro cultivos maduros de la fila inicial, moviéndote hacia el este.',
-      code: '# Recoge el maíz de la primera fila\nrecolectar()\nmover(Este)\n# Continúa desde aquí...\n',
-      hint: 'En (0, 0) hay maíz maduro. Alterna recolectar() y mover(Este) hasta recoger cuatro cultivos.',
-      learned: 'Un programa es una secuencia: NEO cumple las instrucciones de arriba abajo, una por una. Cambiar el orden cambia el resultado.',
-      commands: ['mover(Este)', 'recolectar()'],
-      field: (x, z) => z === 0 && x < 4 ? { type: 'maiz', age: 4 } : z > 1 && (x + z * 2) % 7 === 0 ? { type: 'lechuga', age: 0 } : null
-    },
-    {
-      title: 'Siembra inteligente', topic: 'Bucles for', target: 8, label: 'Zanahorias recogidas',
-      desc: 'Siembra ocho zanahorias en la primera fila. Espera a que crezcan y vuelve a recogerlas. Utiliza un bucle para evitar repetir código.',
-      code: '# Siembra una fila de zanahorias\nfor i in range(8):\n    sembrar("zanahoria")\n    mover(Este)\n# Espera y vuelve a recolectar\n',
-      hint: 'El terreno se conecta por los bordes: al salir por el este vuelves a la primera casilla. Un cultivo tarda cuatro ciclos en madurar; usa esperar(4) antes de un segundo bucle.',
-      learned: 'Un bucle for repite un bloque un número conocido de veces. Has cambiado 16 líneas por 3.',
-      commands: ['for i in range(8):', 'sembrar("zanahoria")', 'mover(Este)', 'esperar(4)', 'recolectar()'],
-      progress: farm => farm.byType.zanahoria
-    },
-    {
-      title: 'Granja autónoma', topic: 'Condicionales y bucles', target: 16, label: 'Cultivos recogidos',
-      desc: 'Recorre toda la parcela y recoge al menos 16 cultivos maduros sin intentar recoger los que no estén listos.',
-      code: '# Examina cada casilla de la granja\nfor fila in range(8):\n    for columna in range(8):\n        if puede_recolectar():\n            recolectar()\n        mover(Este)\n    # Desplázate a la siguiente fila\n',
-      hint: 'Añade mover(Sur) con cuatro espacios de indentación tras el bucle interior. Así recorrerás las 64 casillas sin repetir fila.',
-      learned: 'Con if, NEO decide según lo que detecta. Un bucle dentro de otro permite recorrer filas y columnas.',
-      commands: ['if puede_recolectar():', 'puede_recolectar()', 'recolectar()', 'mover(Este)', 'mover(Sur)'],
-      field: mixed,
-      fail: farm => farm.fails > 0 ? 'Has intentado recoger donde no había un cultivo maduro' : ''
-    },
-    {
-      title: 'Invernadero eficiente', topic: 'Riego de precisión', target: 8, label: 'Lechugas recogidas',
-      desc: 'Planta y recoge ocho lechugas; usa regar() al menos cuatro veces sobre cultivos en crecimiento.',
-      code: '# Planta y riega cada lechuga\nfor i in range(8):\n    sembrar("lechuga")\n    # Riega el cultivo\n    mover(Este)\n# Recoge la fila madura\n',
-      hint: 'Después de sembrar añade regar(). Después de recorrer la fila, repite recolectar() y mover(Este) ocho veces.',
-      learned: 'Regar adelanta dos etapas de crecimiento. Aprovechar el tiempo en que los cultivos crecen también es optimizar.',
-      commands: ['sembrar("lechuga")', 'regar()', 'mover(Este)', 'recolectar()'],
-      progress: farm => farm.byType.lechuga,
-      extra: { label: 'Riegos válidos', text: farm => Math.min(farm.watered, 4) + ' / 4', ready: farm => farm.watered >= 4 }
-    },
-    {
-      title: 'Patrulla autónoma', topic: 'Variables y while', target: 12, label: 'Cultivos recogidos',
-      desc: 'Recoge doce cultivos en una patrulla usando un contador y un bucle while. Practica la lógica de parada.',
-      code: '# Cuenta los cultivos recogidos\nrecogidos = 0\nwhile recogidos < 12:\n    if puede_recolectar():\n        recolectar()\n        recogidos += 1\n    mover(Este)\n    # Cambia de fila cada vuelta\n',
-      hint: 'Usa if pos_x() == 0: después de mover(Este), y dentro ejecuta mover(Sur). Así no te quedarás en la primera fila.',
-      learned: 'Una variable recuerda un dato y while repite hasta que se cumple tu objetivo, aunque no sepas cuántas vueltas harán falta.',
-      commands: ['while recogidos < 12:', 'recogidos += 1', 'pos_x()', 'mover(Sur)'],
-      field: mixed,
-      extra: { label: 'while + variable', ready: farm => farm.used.has('while') && farm.used.has('assign') }
-    },
-    {
-      title: 'Rutinas de producción', topic: 'Funciones propias', target: 24, label: 'Cultivos recogidos',
-      desc: 'Crea una función para trabajar una fila completa y reutilízala. Recolecta 24 cultivos ejecutando al menos una rutina propia.',
-      code: '# Crea una rutina reutilizable\ndef trabajar_fila():\n    for i in range(8):\n        if puede_recolectar():\n            recolectar()\n        mover(Este)\n# Llama a la rutina y cambia de fila\n',
-      hint: 'Usa for fila in range(8): y dentro llama a trabajar_fila() y mover(Sur).',
-      learned: 'Una función da nombre a un trabajo. La escribes una vez y la usas siempre que la necesites.',
-      commands: ['def trabajar_fila():', 'trabajar_fila()', 'for fila in range(8):', 'mover(Sur)'],
-      field: mixed,
-      extra: { label: 'Rutina propia', ready: farm => farm.used.has('function-call') }
-    },
-    {
-      title: 'Cosecha selectiva', topic: 'Decisiones con elif', target: 20, label: 'Maíz y zanahorias',
-      desc: 'Llega un pedido de maíz y zanahorias. Recoge 20 en total, usa elif y no toques ninguna lechuga: están reservadas.',
-      code: '# Separa los cultivos por tipo\nfor fila in range(8):\n    for columna in range(8):\n        if cultivo() == "maiz":\n            recolectar()\n        # Añade aquí un elif para la zanahoria\n        mover(Este)\n    mover(Sur)\n',
-      hint: 'Añade elif cultivo() == "zanahoria": al mismo nivel que el if y, dentro, recolectar().',
-      learned: 'if, elif y else eligen un solo camino entre varios. Solo se ejecuta el primero cuya condición se cumple.',
-      commands: ['cultivo()', 'elif cultivo() == "zanahoria":', 'recolectar()'],
-      field: (x, z) => (x + z * 3) % 5 === 0 ? null : { type: types[(x * 2 + z) % 3], age: 4 },
-      progress: farm => farm.byType.maiz + farm.byType.zanahoria,
-      extra: { label: 'Uso de elif', ready: farm => farm.used.has('elif') },
-      fail: farm => farm.byType.lechuga > 0 ? 'Has recogido una lechuga reservada' : ''
-    },
-    {
-      title: 'Cuaderno de siembra', topic: 'Listas', target: 6, label: 'Variedades completas',
-      desc: 'Guarda en una lista el orden de siembra y recórrela con for. Recoge al menos dos cultivos de maíz, dos de zanahoria y dos de lechuga.',
-      code: '# El plan de siembra es una lista\nplan = ["maiz", "zanahoria", "lechuga"]\nfor semilla in plan:\n    sembrar(semilla)\n    mover(Este)\n# Amplía el plan, vuelve al inicio y recoge\n',
-      hint: 'Repite los tres nombres en la lista para tener seis semillas. Tras el bucle, mover(Este) dos veces te lleva de nuevo a la casilla 0; después recoge seis casillas.',
-      learned: 'Una lista guarda muchos datos en orden y for los recorre uno a uno. Cambiando la lista cambias todo el plan.',
-      commands: ['for semilla in plan:', 'sembrar(semilla)', 'len(plan)', 'plan.append("maiz")'],
-      progress: farm => capped(farm, types, 2),
-      extra: { label: 'Recorrer una lista', ready: farm => farm.used.has('list-loop') }
-    },
-    {
-      title: 'Taller de rutinas', topic: 'Funciones con parámetros', target: 16, label: 'Maíz y zanahorias',
-      desc: 'Escribe una función que reciba el tipo de semilla y plante una fila entera. Úsala para producir 8 de maíz y 8 zanahorias.',
-      code: '# La función recibe qué debe plantar\ndef plantar_fila(semilla):\n    for i in range(8):\n        sembrar(semilla)\n        mover(Este)\n\nplantar_fila("maiz")\nmover(Sur)\n# Planta zanahorias aquí y recoge las dos filas\n',
-      hint: 'Llama a plantar_fila("zanahoria"). Crea otra función cosechar_fila() y úsala en esta fila y, tras mover(Norte), en la primera.',
-      learned: 'Los parámetros hacen flexible una función: el mismo código sirve para maíz, zanahorias o lo que necesites.',
-      commands: ['def plantar_fila(semilla):', 'plantar_fila("zanahoria")', 'mover(Norte)', 'return'],
-      progress: farm => capped(farm, ['maiz', 'zanahoria'], 8),
-      extra: { label: 'Función con parámetro', ready: farm => farm.used.has('function-args') }
-    },
-    {
-      title: 'Calabazas gigantes', topic: 'Abono y planificación', target: 16, label: 'Calabazas recogidas',
-      desc: 'Las calabazas tardan ocho ciclos, pero una planta abonada da el doble. Consigue 16 calabazas en 60 ciclos como máximo.',
-      code: '# Planta y abona ocho calabazas\nfor i in range(8):\n    sembrar("calabaza")\n    # Abona aquí la planta\n    mover(Este)\n',
-      hint: 'Usa abonar() justo después de sembrar. Al terminar la fila, la primera calabaza ya estará madura: recorre otra vez las ocho casillas.',
-      learned: 'Has encadenado tareas para que el tiempo de una sea útil para la siguiente. Eso es planificar un proceso.',
-      commands: ['sembrar("calabaza")', 'abonar()', 'recolectar()', 'ciclo()'],
-      progress: farm => farm.byType.calabaza,
-      limit: 60
-    },
-    {
-      title: 'Ruta por satélite', topic: 'Coordenadas y listas', target: 10, label: 'Calabazas localizadas',
-      desc: 'Hay diez calabazas repartidas por la parcela. Usa ir_a(x, y) y la lista de coordenadas para recogerlas en 45 ciclos como máximo.',
-      code: '# Coordenadas [x, y] detectadas por el satélite\npuntos = ' + JSON.stringify(gpsPoints).replace(/,/g, ', ') + '\nfor punto in puntos:\n    # punto[0] es la x y punto[1] es la y\n    pass\n',
-      hint: 'Sustituye pass por ir_a(punto[0], punto[1]) y, debajo, recolectar().',
-      learned: 'Una lista puede contener otras listas. Con datos bien organizados, dos líneas de código resuelven toda la ruta.',
-      commands: ['ir_a(punto[0], punto[1])', 'recolectar()', 'ciclo()'],
-      field: (x, z) => gpsPoints.some(p => p[0] === x && p[1] === z) ? { type: 'calabaza', age: 8 } : null,
-      limit: 45
-    },
-    {
-      title: 'La granja maestra', topic: 'Proyecto final', target: 32, label: 'Pedido completado',
-      desc: 'El gran pedido: 8 de maíz, 8 zanahorias, 8 lechugas y 8 calabazas en 220 ciclos como máximo. Combina listas y funciones con parámetros.',
-      code: '# Proyecto final: tú diseñas la granja\nplan = ["maiz", "zanahoria", "lechuga", "calabaza"]\n\ndef plantar_fila(semilla):\n    for i in range(8):\n        sembrar(semilla)\n        mover(Este)\n    mover(Sur)\n\n# 1. Planta una fila de cada tipo\n# 2. Vuelve a la fila 0\n# 3. Recoge las cuatro filas\n',
-      hint: 'Recorre plan con for y llama a plantar_fila(semilla). Vuelve con ir_a(0, 0) y usa dos bucles for para recoger 4 filas de 8 casillas.',
-      learned: 'Has unido datos, decisiones, bucles y funciones en un proyecto completo. Así se construyen los programas de verdad.',
-      commands: ['for semilla in plan:', 'plantar_fila(semilla)', 'ir_a(0, 0)', 'inventario("maiz")'],
-      progress: farm => capped(farm, [...types, 'calabaza'], 8),
-      extra: { label: 'Lista + función con parámetro', ready: farm => farm.used.has('list-loop') && farm.used.has('function-args') },
-      limit: 220
-    }
+    // Capítulo 1: primeros pasos
+    { id: 'hello', chapter: 0, size: 3, ground: 'grass', field: grass, target: 1, needs: [], par: [1, 1], show: ['recolectar'],
+      code: '#{0}\n', solution: 'recolectar()' },
+    { id: 'walk', chapter: 0, size: 4, ground: 'grass', field: grass, target: 4, needs: [], par: [7, 7], show: ['mover', 'recolectar'],
+      code: '#{0}\nrecolectar()\nmover(Este)\n#{1}\n',
+      solution: 'recolectar()\nmover(Este)\nrecolectar()\nmover(Este)\nrecolectar()\nmover(Este)\nrecolectar()' },
+    { id: 'loop', chapter: 0, size: 6, ground: 'grass', field: grass, target: 6, needs: ['loops'], par: [12, 3], show: ['for', 'recolectar', 'mover'], extra: used('for'),
+      code: '#{0}\nfor i in range(6):\n    recolectar()\n    #{1}\n',
+      solution: 'for i in range(6):\n    recolectar()\n    mover(Este)' },
+    { id: 'meadow', chapter: 0, size: 4, ground: 'grass', field: grass, target: 16, needs: [], par: [36, 5], show: ['for', 'mover', 'recolectar'],
+      code: '#{0}\nfor columna in range(4):\n    recolectar()\n    mover(Este)\n#{1}\n',
+      solution: 'for fila in range(4):\n    for columna in range(4):\n        recolectar()\n        mover(Este)\n    mover(Sur)' },
+    { id: 'seeds', chapter: 0, size: 5, ground: 'grass', target: 5, needs: ['planting'], par: [20, 6], show: ['sembrar', 'esperar'], progress: count('arbusto'),
+      code: '#{0}\nfor i in range(5):\n    sembrar("arbusto")\n    mover(Este)\n#{1}\n',
+      solution: 'for i in range(5):\n    sembrar("arbusto")\n    mover(Este)\nfor i in range(5):\n    recolectar()\n    mover(Este)' },
+    { id: 'till', chapter: 0, size: 5, ground: 'grass', field: grass, target: 5, needs: ['tilling'], par: [26, 7], show: ['arar', 'sembrar'], progress: count('zanahoria'),
+      code: '#{0}\nfor i in range(5):\n    #{1}\n    sembrar("zanahoria")\n    mover(Este)\n#{2}\n',
+      solution: 'for i in range(5):\n    arar()\n    sembrar("zanahoria")\n    mover(Este)\nfor i in range(5):\n    recolectar()\n    mover(Este)' },
+
+    // Capítulo 2: decidir y contar
+    { id: 'ripe', chapter: 1, size: 5, ground: 'soil', target: 13, needs: ['conditional'], par: [44, 6], show: ['if', 'puede_recolectar'],
+      field: (x, z) => ({ type: 'maiz', ripe: (x + z) % 2 === 0, age: 1, dry: true }), fail: farm => farm.fails > 0,
+      code: 'for fila in range(5):\n    for columna in range(5):\n        #{0}\n        recolectar()\n        mover(Este)\n    mover(Sur)\n',
+      solution: 'for fila in range(5):\n    for columna in range(5):\n        if puede_recolectar():\n            recolectar()\n        mover(Este)\n    mover(Sur)' },
+    { id: 'water', chapter: 1, size: 6, ground: 'soil', target: 6, needs: ['irrigation'], par: [18, 4], show: ['regar'],
+      field: (x, z) => z === 0 ? { type: 'zanahoria', age: 3, dry: true } : null,
+      code: 'for i in range(6):\n    #{0}\n    recolectar()\n    mover(Este)\n',
+      solution: 'for i in range(6):\n    regar()\n    recolectar()\n    mover(Este)' },
+    { id: 'diagonal', chapter: 1, size: 5, ground: 'grass', target: 5, needs: ['sensors'], par: [36, 6], show: ['pos_x', 'pos_y'], atEnd: true,
+      progress: farm => farm.cells.filter((c, i) => c?.type === 'arbusto' && i % 5 === Math.floor(i / 5)).length,
+      fail: farm => farm.cells.some((c, i) => c?.type === 'arbusto' && i % 5 !== Math.floor(i / 5)),
+      code: 'for fila in range(5):\n    for columna in range(5):\n        if pos_x() == 0:\n            #{0}\n            sembrar("arbusto")\n        mover(Este)\n    mover(Sur)\n',
+      solution: 'for fila in range(5):\n    for columna in range(5):\n        if pos_x() == pos_y():\n            sembrar("arbusto")\n        mover(Este)\n    mover(Sur)' },
+    { id: 'count', chapter: 1, size: 5, ground: 'soil', target: 10, needs: ['variables'], par: [41, 8], show: ['='], atEnd: true,
+      field: () => ({ type: 'maiz', ripe: true }), fail: farm => farm.harvested > 10, extra: used('assign'),
+      code: 'recogidas = 0\nfor fila in range(5):\n    for columna in range(5):\n        #{0}\n        recolectar()\n        recogidas += 1\n        mover(Este)\n    mover(Sur)\n',
+      solution: 'recogidas = 0\nfor fila in range(5):\n    for columna in range(5):\n        if recogidas < 10:\n            recolectar()\n            recogidas += 1\n        mover(Este)\n    mover(Sur)' },
+    { id: 'until', chapter: 1, size: 5, ground: 'soil', target: 5, needs: ['while'], par: [21, 5], show: ['while', 'esperar'], extra: used('while'),
+      field: (x, z) => z === 0 ? { type: 'lechuga', age: 0, max: [4, 7, 10, 14, 18][x], fresh: 14 } : null, fail: farm => farm.spoiled > 0,
+      code: 'for i in range(5):\n    #{0}\n    recolectar()\n    mover(Este)\n',
+      solution: 'for i in range(5):\n    while not puede_recolectar():\n        esperar(1)\n    recolectar()\n    mover(Este)' },
+    { id: 'chess', chapter: 1, size: 4, ground: 'grass', target: 24, needs: ['math', 'trees'], par: [84, 9], show: ['%', 'sembrar'], limit: 100, progress: count('arbol'),
+      code: '#{0}\nfor fila in range(4):\n    for columna in range(4):\n        if (pos_x() + pos_y()) % 2 == 0:\n            sembrar("arbol")\n        mover(Este)\n    mover(Sur)\n#{1}\n',
+      solution: 'for vuelta in range(2):\n    for fila in range(4):\n        for columna in range(4):\n            if (pos_x() + pos_y()) % 2 == 0:\n                recolectar()\n                sembrar("arbol")\n            mover(Este)\n        mover(Sur)\n    esperar(4)' },
+
+    // Capítulo 3: organizar el trabajo
+    { id: 'function', chapter: 2, size: 6, ground: 'soil', target: 36, needs: ['functions'], par: [78, 7], show: ['def'], field: () => ({ type: 'maiz', ripe: true }), extra: used('function-call'),
+      code: 'def cosechar_fila():\n    for i in range(6):\n        recolectar()\n        mover(Este)\n\n#{0}\ncosechar_fila()\n',
+      solution: 'def cosechar_fila():\n    for i in range(6):\n        recolectar()\n        mover(Este)\nfor fila in range(6):\n    cosechar_fila()\n    mover(Sur)' },
+    { id: 'params', chapter: 2, size: 6, ground: 'soil', target: 12, needs: ['params'], par: [50, 14], show: ['def', 'return'], progress: farm => capped(farm, [['maiz', 6], ['zanahoria', 6]]), extra: used('function-args'),
+      code: 'def plantar_fila(semilla):\n    for i in range(6):\n        sembrar(semilla)\n        mover(Este)\n\nplantar_fila("maiz")\n#{0}\n',
+      solution: 'def plantar_fila(semilla):\n    for i in range(6):\n        sembrar(semilla)\n        mover(Este)\ndef cosechar_fila():\n    for i in range(6):\n        recolectar()\n        mover(Este)\nplantar_fila("maiz")\nmover(Sur)\nplantar_fila("zanahoria")\ncosechar_fila()\nmover(Norte)\ncosechar_fila()' },
+    { id: 'types', chapter: 2, size: 6, ground: 'soil', target: 24, needs: ['elif', 'soil'], par: [82, 9], show: ['cultivo', 'elif'],
+      field: (x, z) => [{ type: 'maiz', ripe: true }, { type: 'zanahoria', age: 3, dry: true }, { type: 'lechuga', ripe: true, fresh: 9999 }][(x + z * 2) % 3],
+      progress: farm => farm.byType.maiz + farm.byType.zanahoria, extra: used('elif'), fail: farm => farm.byType.lechuga > 0,
+      code: 'for fila in range(6):\n    for columna in range(6):\n        if cultivo() == "maiz":\n            recolectar()\n        #{0}\n        mover(Este)\n    mover(Sur)\n',
+      solution: 'for fila in range(6):\n    for columna in range(6):\n        if cultivo() == "maiz":\n            recolectar()\n        elif cultivo() == "zanahoria":\n            regar()\n            recolectar()\n        mover(Este)\n    mover(Sur)' },
+    { id: 'list', chapter: 2, size: 6, ground: 'soil', target: 6, needs: ['lists'], par: [24, 7], show: ['[ ]', 'append', 'len'], extra: used('list-loop'), progress: farm => capped(farm, [['maiz', 2], ['zanahoria', 2], ['lechuga', 2]]),
+      code: 'plan = ["maiz", "zanahoria", "lechuga"]\n#{0}\nfor semilla in plan:\n    sembrar(semilla)\n    mover(Este)\n#{1}\n',
+      solution: 'plan = ["maiz", "zanahoria", "lechuga", "maiz", "zanahoria", "lechuga"]\nfor semilla in plan:\n    sembrar(semilla)\n    mover(Este)\nfor i in range(6):\n    recolectar()\n    mover(Este)' },
+    { id: 'giant', chapter: 2, size: 3, ground: 'soil', target: 3, needs: ['pumpkin'], par: [90, 12], show: ['sembrar', 'cultivo'], progress: farm => farm.giant,
+      code: '#{0}\nfor fila in range(3):\n    for columna in range(3):\n        sembrar("calabaza")\n        mover(Este)\n    mover(Sur)\n#{1}\n',
+      solution: 'sanas = 0\nwhile sanas < 9:\n    sanas = 0\n    for fila in range(3):\n        for columna in range(3):\n            if puede_recolectar():\n                sanas += 1\n            else:\n                sembrar("calabaza")\n            mover(Este)\n        mover(Sur)\nrecolectar()' },
+    { id: 'compost', chapter: 2, size: 6, ground: 'soil', target: 12, needs: ['fertilizer'], par: [30, 7], show: ['abonar'], limit: 40, progress: count('maiz'),
+      code: 'for i in range(6):\n    sembrar("maiz")\n    #{0}\n    mover(Este)\n#{1}\n',
+      solution: 'for i in range(6):\n    sembrar("maiz")\n    abonar()\n    mover(Este)\nfor i in range(6):\n    recolectar()\n    mover(Este)' },
+
+    // Capítulo 4: algoritmos
+    { id: 'champion', chapter: 3, size: 6, ground: 'soil', target: 1, needs: ['measure'], par: [12, 10], show: ['medir'],
+      field: (x, z) => z === 0 ? { type: 'girasol', ripe: true, size: [9, 12, 8, 15, 11, 7][x] } : null,
+      progress: farm => farm.measured.includes(15) ? 1 : 0, fail: farm => farm.measured.some(n => n !== 15),
+      code: 'mejor = 0\nmejor_x = 0\nfor i in range(6):\n    if medir() > mejor:\n        #{0}\n        mejor = medir()\n    mover(Este)\n#{1}\n',
+      solution: 'mejor = 0\nmejor_x = 0\nfor i in range(6):\n    if medir() > mejor:\n        mejor = medir()\n        mejor_x = pos_x()\n    mover(Este)\nwhile pos_x() != mejor_x:\n    mover(Este)\nrecolectar()' },
+    { id: 'gps', chapter: 3, size: 8, ground: 'soil', target: 10, needs: ['gps'], par: [30, 4], show: ['ir_a'], limit: 45,
+      field: (x, z) => points.some(p => p[0] === x && p[1] === z) ? { type: 'maiz', ripe: true } : null,
+      code: '#{0}\npuntos = ' + text + '\nfor punto in puntos:\n    #{1}\n    pass\n',
+      solution: 'puntos = ' + text + '\nfor punto in puntos:\n    ir_a(punto[0], punto[1])\n    recolectar()' },
+    { id: 'order', chapter: 3, size: 6, ground: 'soil', target: 6, needs: [], par: [60, 5], show: ['medir', 'range'],
+      field: (x, z) => z === 0 ? { type: 'girasol', ripe: true, size: [10, 14, 7, 12, 15, 9][x] } : null, fail: farm => farm.measured.some((n, i, all) => i > 0 && n > all[i - 1]),
+      code: '#{0}\nfor petalos in range(15, 6, -1):\n    for i in range(6):\n        #{1}\n        mover(Este)\n',
+      solution: 'for petalos in range(15, 6, -1):\n    for i in range(6):\n        if medir() == petalos:\n            recolectar()\n        mover(Este)' },
+    { id: 'sort', chapter: 3, size: 6, ground: 'soil', target: 36, needs: ['cactus'], par: [55, 7], show: ['intercambiar', 'medir'],
+      field: (x, z) => z === 0 ? { type: 'cactus', ripe: true, size: [5, 2, 6, 1, 4, 3][x] } : null,
+      code: '#{0}\nfor i in range(5):\n    if medir() > medir(Este):\n        intercambiar(Este)\n    mover(Este)\n#{1}\n',
+      solution: 'for vuelta in range(5):\n    ir_a(0, 0)\n    for i in range(5):\n        if medir() > medir(Este):\n            intercambiar(Este)\n        mover(Este)\nrecolectar()' },
+    { id: 'corridor', chapter: 3, size: 5, ground: 'grass', maze: 'snake', target: 1, needs: ['maze'], par: [25, 10], show: ['puede_mover', 'mover'], progress: count('tesoro'),
+      code: 'while puede_mover(Este):\n    mover(Este)\nmover(Sur)\n#{0}\n',
+      solution: 'for vuelta in range(2):\n    while puede_mover(Este):\n        mover(Este)\n    mover(Sur)\n    while puede_mover(Oeste):\n        mover(Oeste)\n    mover(Sur)\nwhile puede_mover(Este):\n    mover(Este)\nrecolectar()' },
+    { id: 'maze', chapter: 3, size: 8, ground: 'grass', maze: 'random', target: 1, needs: [], par: [90, 8], show: ['puede_mover', 'cultivo'], progress: count('tesoro'),
+      code: '#{0}\ndirecciones = [Norte, Este, Sur, Oeste]\nd = 1\nwhile cultivo() != "tesoro":\n    #{1}\n    #{2}\n    mover(direcciones[d])\nrecolectar()\n',
+      solution: 'direcciones = [Norte, Este, Sur, Oeste]\nd = 1\nwhile cultivo() != "tesoro":\n    d = (d + 1) % 4\n    while not puede_mover(direcciones[d]):\n        d = (d - 1) % 4\n    mover(direcciones[d])\nrecolectar()' },
+    { id: 'master', chapter: 3, size: 8, ground: 'grass', field: grass, target: 28, needs: [], par: [164, 12], show: ['def', 'for', 'arar'], limit: 220, extra: used('list-loop', 'function-args'),
+      progress: farm => capped(farm, [['maiz', 8], ['zanahoria', 8], ['lechuga', 8], ['calabaza', 4]]),
+      code: 'plan = ["maiz", "zanahoria", "lechuga", "calabaza"]\n\ndef trabajar_fila(semilla):\n    #{0}\n    pass\n\n#{1}\n',
+      solution: 'plan = ["maiz", "zanahoria", "lechuga", "calabaza"]\ndef trabajar_fila(semilla):\n    for i in range(8):\n        arar()\n        sembrar(semilla)\n        mover(Este)\n    for i in range(8):\n        recolectar()\n        mover(Este)\n    mover(Sur)\nfor semilla in plan:\n    trabajar_fila(semilla)' }
   ];
-  root.Campaign = { missions };
+  root.Campaign = { missions, chapters: 4 };
   if (typeof module !== 'undefined') module.exports = root.Campaign;
 })(typeof window !== 'undefined' ? window : globalThis);

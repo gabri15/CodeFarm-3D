@@ -1,70 +1,98 @@
 /* Interfaz: une la simulación, el editor, los gráficos, el sonido y la partida guardada. */
 const { Farm, missions, parse, execute } = CodeFarm;
-const { Research, techs, branches, byId, missionNeeds, sanitizeSave } = Progression;
+const { Research, techs, branches, byId, missionNeeds, sanitizeSave, rewards, starsFor, starCount, countLines, achievements } = Progression;
 const $ = id => document.getElementById(id);
-const SAVE_KEY = 'codefarm-v1';
+const t = I18n.t;
+const ui = (key, ...values) => t('ui.' + key, ...values);
+const SAVE_KEY = 'codefarm-v2';
+const OLD_SAVE_KEY = 'codefarm-v1';
 const SOUND_KEY = 'codefarm-sound';
-const paints = [['Crema', '#f1e7ce'], ['Rojo', '#d8604f'], ['Azul', '#5a9bd0'], ['Amarillo', '#efc549'], ['Violeta', '#9a7fc4'], ['Verde', '#74b56a']];
-const speeds = [950, 600, 370, 180, 65];
+const LANGUAGE_KEY = 'codefarm-lang';
+const paints = ['#f1e7ce', '#d8604f', '#5a9bd0', '#efc549', '#9a7fc4', '#74b56a'];
+const speeds = [950, 600, 330, 170, 60];
 const speedLabels = ['0,4×', '0,6×', '1×', '2×', '5×'];
 const DEFAULT_SPEED = 3;
 
 function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
-let saved = null;
-try { saved = JSON.parse(read(SAVE_KEY)); } catch { /* partida ilegible */ }
-saved = sanitizeSave(saved, missions.length);
-let level = saved.level, unlocked = saved.unlocked, completed = new Set(saved.completed), codes = saved.codes, paint = saved.paint;
-let research = new Research(saved.research || {});
-// Partidas anteriores al árbol tecnológico.
-if (!saved.research) {
-  for (let i = 0; i <= unlocked; i++) for (const id of missionNeeds[i]) research.grant(id);
-  research.add(completed.size * 4);
-}
-let farm = new Farm(level, research.owned), iterator = null, timer = null, running = false, finished = false;
-let view = null, wasComplete = false, credited = 0, ripeCount = 0;
+function write(key, value) { try { localStorage.setItem(key, value); } catch { /* sin almacenamiento */ } }
+function readSave(key) { try { return JSON.parse(read(key)); } catch { return null; } }
+
+I18n.set(I18n.detect([new URLSearchParams(location.search).get('lang'), read(LANGUAGE_KEY), ...(navigator.languages || [])].filter(Boolean)));
+
+// Las partidas de la campaña anterior conservan la investigación y la pintura.
+const old = read(SAVE_KEY) === null ? readSave(OLD_SAVE_KEY) : null;
+const migrated = !!old?.research;
+const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint } : readSave(SAVE_KEY));
+let { level, unlocked, stars, codes, briefed, stats, paint, hat } = saved;
+let earned = new Set(saved.achievements);
+let research = new Research(saved.research);
+
+let farm = null, iterator = null, timer = null, running = false, finished = false;
+let view = null, wasComplete = false, credited = 0, counted = {}, ripeCount = 0, hintsShown = 0, pending = null;
 const lessons = [];
 const sound = new GameSound(read(SOUND_KEY) !== 'off');
 
-const needFor = i => missionNeeds[i].filter(id => !research.has(id));
+const text = (i, field) => t('missions.' + missions[i].id + '.' + field);
+const techName = id => t('tech.' + id + '.0');
+const completed = () => new Set(stars.flatMap((bits, i) => bits ? [i] : []));
+const needFor = i => research.pathTo(missionNeeds[i]);
+const starterCode = i => I18n.code(missions[i].code, text(i, 'c'));
 // Si faltan tecnologías para la misión guardada, vuelve a la última accesible.
 while (level > 0 && needFor(level).length) level--;
 
 const editor = new CodeEditor({
-  onChange: text => { stop(); iterator = null; finished = false; codes[level] = text; save(); update(); },
-  getContext: () => ({ owned: research.owned, recommended: missions[level].commands.flatMap(c => c.match(/[\p{L}_]\w*/gu)) })
+  onChange: value => { stop(); iterator = null; finished = false; codes[missions[level].id] = value; save(); update(); },
+  getContext: () => ({ owned: research.owned, recommended: missions[level].show })
 });
 
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ level, unlocked, completed: [...completed], codes, paint, research: research.json() })); } catch { /* sin almacenamiento */ } }
-function log(text, cls = '') {
-  const row = document.createElement('div');
-  row.textContent = '› ' + text;
-  if (cls) row.className = cls;
+function save() { write(SAVE_KEY, JSON.stringify({ level, unlocked, stars, codes, briefed, stats, achievements: [...earned], paint, hat, research: research.json() })); }
+function log(message, cls = '') {
+  const row = el('div', cls, '› ' + message);
   $('log').append(row);
   while ($('log').children.length > 90) $('log').firstChild.remove();
   $('log').scrollTop = $('log').scrollHeight;
 }
-function el(tag, className, text) {
+function el(tag, className, content) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
+  if (content !== undefined) node.textContent = content;
   return node;
 }
 
 // --- Explicaciones ---
+const starLine = bits => [1, 2, 4].map(b => bits & b ? '★' : '☆').join('');
+function commandTable(ids) {
+  const table = el('dl', 'lessonCommands');
+  for (const r of Autocomplete.reference().filter(r => ids.includes(r.id))) table.append(el('dt', '', r.label), el('dd', '', r.help));
+  return table;
+}
+function techLesson(id, fresh = true) {
+  const { tech, opensBranch, completesBranch } = research.lesson(id);
+  const branch = t('branch.' + tech.branch);
+  const body = [];
+  if (fresh && opensBranch) body.push(el('p', 'lessonBranch', ui('opens', branch[0], branch[2])));
+  if (fresh && completesBranch) body.push(el('p', 'lessonBranch', ui('completes', branch[0])));
+  body.push(el('p', '', t('tech.' + id + '.2')));
+  if (tech.unlocks.length) body.push(el('h3', '', ui('newCommands')), commandTable(tech.unlocks));
+  const example = I18n.code(tech.example);
+  if (example) body.push(el('h3', '', ui('example')), el('pre', '', example));
+  return { icon: tech.icon, kind: ui(fresh ? 'techUnlocked' : 'tech'), title: techName(id), body, example, tech: fresh };
+}
+function briefing(i) {
+  const steps = el('ol');
+  steps.append(...text(i, 'steps').map(s => el('li', '', s)));
+  const body = [el('p', 'story', text(i, 'story')), el('h3', '', ui('concept')), el('p', '', text(i, 'concept')), el('h3', '', ui('steps')), steps];
+  return { icon: i + 1, kind: text(i, 'topic'), title: text(i, 'title'), body, brief: true };
+}
+function completion(i, points, bits) {
+  const body = [el('p', 'bigStars', starLine(bits)), el('h3', '', ui('learned')), el('p', '', text(i, 'learned'))];
+  if (points) body.push(el('p', 'lessonBranch', ui('earned', points)));
+  const [ticks, lines] = missions[i].par;
+  const missing = [[2, ui('starFast', ticks)], [4, ui('starShort', lines)]].filter(([b]) => !(stars[i] & b));
+  if (missing.length) body.push(el('p', 'muted', ui('improve') + ' ☆ ' + missing.map(m => m[1]).join(' · ☆ ')));
+  return { icon: '✓', kind: i === missions.length - 1 ? ui('campaignDone') : ui('missionDone', i + 1), title: text(i, 'title'), body, mission: i };
+}
 function explain(lesson) { lessons.push(lesson); showLesson(); }
-function techLesson(id) {
-  const { tech, branch, opensBranch, completesBranch } = research.lesson(id);
-  return {
-    icon: tech.icon, kind: 'Tecnología desbloqueada', title: tech.name, text: tech.lesson, example: tech.example,
-    branch: opensBranch ? 'Abres la rama «' + branch.name + '». ' + branch.lesson : completesBranch ? '¡Rama «' + branch.name + '» completada! Ya dominas todas sus tecnologías.' : ''
-  };
-}
-function missionLesson(i, firstTime) {
-  return {
-    icon: '✓', kind: i === missions.length - 1 ? 'Campaña completada' : 'Misión ' + (i + 1) + ' completada', title: missions[i].title,
-    text: missions[i].learned, branch: firstTime ? 'Has ganado 4 PI extra para investigar en el árbol.' : '', mission: i
-  };
-}
 // Espera a que el programa termine para no tapar la granja.
 function showLesson() {
   if (running || !lessons.length || $('lessonDialog').open) return;
@@ -72,25 +100,70 @@ function showLesson() {
   $('lessonIcon').textContent = l.icon;
   $('lessonKind').textContent = l.kind;
   $('lessonTitle').textContent = l.title;
-  $('lessonBranch').hidden = !l.branch;
-  $('lessonBranch').textContent = l.branch;
-  $('lessonText').textContent = l.text;
-  $('lessonExample').hidden = !l.example;
-  $('lessonExample').textContent = l.example || '';
+  $('lessonBody').replaceChildren(...l.body);
   $('lessonInsert').hidden = !l.example;
-  const next = l.mission === level && l.mission < missions.length - 1;
-  $('lessonClose').textContent = !next ? 'Entendido' : needFor(level + 1).length ? 'Investigar siguiente misión' : 'Siguiente misión';
-  $('lessonClose').onclick = () => { $('lessonDialog').close(); if (next) loadLevel(level + 1); };
-  $('lessonDialog').showModal();
+  // Al terminar una misión, o al comprar lo último que faltaba, se pasa a la siguiente.
+  const ready = l.tech && pending !== null && !needFor(pending).length ? pending : null;
+  const next = l.mission === level && level < missions.length - 1 ? level + 1 : ready;
+  $('lessonClose').textContent = l.brief ? ui('start') : next === null ? ui('ok') : needFor(next).length ? ui('nextResearch') : ui('next');
+  $('lessonClose').onclick = () => {
+    $('lessonDialog').close();
+    if (next !== null) { if (ready !== null) $('treeDialog').close(); loadLevel(next); } else if (l.brief) $('code').focus();
+  };
+  openDialog('lessonDialog');
+  $('lessonDialog').scrollTop = 0;
 }
 $('lessonDialog').addEventListener('close', () => { lessons.shift(); showLesson(); });
 $('lessonInsert').onclick = () => {
   const { example } = lessons[0];
-  const text = editor.value.replace(/\s+$/, '');
+  const value = editor.value.replace(/\s+$/, '');
   $('lessonDialog').close();
   $('treeDialog').close();
-  editor.insert((text ? '\n\n' : '') + '# Ejemplo\n' + example + '\n', text.length, editor.value.length);
+  editor.insert((value ? '\n\n' : '') + '# ' + ui('example') + '\n' + example + '\n', value.length, editor.value.length);
 };
+function openDialog(id) { if (!$(id).open) $(id).showModal(); raiseToasts(); }
+
+// --- Logros ---
+function raiseToasts() {
+  const box = $('toasts');
+  if (!box.showPopover) return;
+  if (box.matches(':popover-open')) box.hidePopover();
+  if (box.children.length) box.showPopover();
+}
+function toast({ id, icon }) {
+  const [name, description] = t('achievement.' + id);
+  const row = el('div', 'toast');
+  const body = el('div');
+  body.append(el('small', '', ui('achievement')), el('b', '', name), el('p', '', description));
+  row.append(el('span', '', icon), body);
+  $('toasts').append(row);
+  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  raiseToasts();
+  const close = () => { row.remove(); if (!$('toasts').children.length) raiseToasts(); };
+  row.onclick = close;
+  setTimeout(close, 8000);
+}
+function checkAchievements(error = null) {
+  const state = { farm, stats, stars, completed: completed(), research, error };
+  const fresh = achievements.filter(a => !earned.has(a.id) && a.check(state));
+  if (!fresh.length) return;
+  for (const a of fresh) { earned.add(a.id); toast(a); log(ui('achievement') + ': ' + t('achievement.' + a.id + '.0'), 'logok'); }
+  sound.play('achievement');
+  drawTrophies();
+  save();
+}
+function drawTrophies() {
+  $('trophyCount').textContent = earned.size + '/' + achievements.length;
+  $('trophyList').replaceChildren(...achievements.map(a => {
+    const has = earned.has(a.id);
+    const row = el('div', 'trophy' + (has ? '' : ' missing'));
+    const [name, description] = t('achievement.' + a.id);
+    const body = el('div');
+    body.append(el('b', '', name), el('p', '', has ? description : '🔒'));
+    row.append(el('span', '', a.icon), body);
+    return row;
+  }));
+}
 
 // --- Árbol tecnológico ---
 function openTree(message = '') {
@@ -98,35 +171,39 @@ function openTree(message = '') {
   $('treeNotice').textContent = message;
   $('treeNotice').hidden = !message;
   drawTree();
-  if (!$('treeDialog').open) $('treeDialog').showModal();
+  openDialog('treeDialog');
 }
 function drawResearch() {
-  const value = research.points + ' PI';
-  for (const id of ['headerRP', 'sideRP', 'treeRP']) $(id).textContent = value;
+  for (const id of ['headerRP', 'sideRP', 'treeRP']) $(id).textContent = ui('rp', research.points);
   $('techCount').textContent = research.owned.size + '/' + techs.length;
 }
-function techCard(t) {
-  const missing = research.missing(t.id), has = research.has(t.id), can = research.canBuy(t.id);
-  const card = el('article', 'techCard ' + (has ? 'owned' : can ? 'affordable' : 'locked'));
+function techCard(tech, path) {
+  const { id, cost } = tech;
+  const missing = research.missing(id), has = research.has(id), can = research.canBuy(id), wanted = path.includes(id);
+  const card = el('article', 'techCard ' + (has ? 'owned' : can ? 'affordable' : 'locked') + (wanted ? ' wanted' : ''));
   const top = el('div', 'techTop');
-  top.append(el('span', 'techIcon', t.icon), el('b', '', t.name), el('span', 'techState', has ? '✓' : can ? 'Disponible' : '🔒'));
-  card.append(top, el('code', '', t.syntax), el('p', '', t.desc));
-  if (t.requires.length && !has) card.append(el('p', 'dependency', 'Requiere: ' + t.requires.map(id => byId[id].name).join(' + ')));
+  top.append(el('span', 'techIcon', tech.icon), el('b', '', techName(id)), el('span', 'techState', has ? '✓' : can ? '' : '🔒'));
+  if (wanted) card.append(el('span', 'wantedTag', ui('recommended')));
+  card.append(top, el('p', '', t('tech.' + id + '.1')));
+  const names = tech.unlocks.map(u => I18n.command(u)).filter(u => u !== 'def()');
+  if (names.length) card.append(el('code', '', names.join(' · ')));
+  if (missing.length) card.append(el('p', 'dependency', ui('needs', missing.map(techName).join(' + '))));
   const button = el('button', can ? 'primary' : '');
   if (has) {
     button.className = 'ghost';
-    button.textContent = 'Ver explicación';
-    button.onclick = () => explain({ ...techLesson(t.id), kind: 'Tecnología', branch: '' });
+    button.textContent = ui('explain');
+    button.onclick = () => explain(techLesson(id, false));
   } else {
     button.disabled = !can;
-    button.textContent = missing.length ? 'Bloqueado · ' + t.cost + ' PI' : can ? 'Investigar · ' + t.cost + ' PI' : 'Faltan ' + (t.cost - research.points) + ' PI';
+    button.textContent = missing.length ? ui('lockedCost', cost) : can ? ui('buy', cost) : ui('lack', cost - research.points);
     button.onclick = () => {
-      if (!research.buy(t.id)) return;
+      if (!research.buy(id)) return;
       sound.play('unlock');
-      log('Investigación completada: ' + t.name, 'logok');
+      log(ui('logTech', techName(id)), 'logok');
       $('treeNotice').hidden = true;
       save(); drawTree(); drawMissions(); drawGuide(); drawPerks(); update();
-      explain(techLesson(t.id));
+      explain(techLesson(id));
+      checkAchievements();
     };
   }
   card.append(button);
@@ -134,151 +211,206 @@ function techCard(t) {
 }
 function drawTree() {
   drawResearch();
-  $('treeRoot').replaceChildren(techCard(byId.core));
-  $('treeBranches').replaceChildren(...branches.map(branch => {
-    const list = techs.filter(t => t.branch === branch.id);
+  const path = needFor(pending ?? Math.min(unlocked, missions.length - 1));
+  $('treeRoot').replaceChildren(techCard(byId.core, path));
+  $('treeBranches').replaceChildren(...branches.map(({ id, icon }) => {
+    const list = techs.filter(tech => tech.branch === id);
+    const [name, description] = t('branch.' + id);
     const column = el('div', 'techBranch');
-    column.append(el('h3', '', branch.icon + '  ' + branch.name), el('p', '', branch.description + ' · ' + list.filter(t => research.has(t.id)).length + '/' + list.length), ...list.map(techCard));
+    column.append(el('h3', '', icon + '  ' + name), el('p', '', description + ' · ' + list.filter(tech => research.has(tech.id)).length + '/' + list.length), ...list.map(tech => techCard(tech, path)));
     return column;
   }));
 }
 $('treeBtn').onclick = $('treeSide').onclick = () => openTree();
-$('closeTree').onclick = $('closeTreeBottom').onclick = () => $('treeDialog').close();
-$('newGameBtn').onclick = () => $('confirmNew').showModal();
-$('cancelNew').onclick = () => $('confirmNew').close();
+$('trophyBtn').onclick = () => openDialog('trophies');
+$('helpBtn').onclick = () => openDialog('guide');
+for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close();
+$('newGameBtn').onclick = () => openDialog('confirmNew');
 $('acceptNew').onclick = () => {
   stop();
   research = new Research();
-  completed = new Set();
-  codes = {};
-  unlocked = 0;
-  paint = 0;
+  ({ unlocked, stars, codes, briefed, stats, paint, hat } = sanitizeSave(null));
+  earned = new Set();
+  pending = null;
   $('confirmNew').close();
   $('treeDialog').close();
   $('speed').value = DEFAULT_SPEED;
   drawPerks();
-  loadLevel(0);
   drawGuide();
-  log('Nueva partida iniciada.', 'logok');
+  drawTrophies();
+  loadLevel(0);
+  log(ui('logNew'), 'logok');
 };
 
-// --- Mejoras que cambian la interfaz: velocidad y pintura ---
+// --- Mejoras que cambian la interfaz: velocidad, pintura y sombrero ---
 const speedIndex = () => research.has('speed') ? Math.min(+$('speed').value, research.has('turbo') ? 5 : 4) : DEFAULT_SPEED;
+const speedText = () => { const label = speedLabels[speedIndex() - 1]; return I18n.lang === 'en' ? label.replace(',', '.') : label; };
 function drawPerks() {
   $('speedRow').hidden = !research.has('speed');
   $('speed').max = research.has('turbo') ? 5 : 4;
-  $('speedText').textContent = speedLabels[speedIndex() - 1];
+  $('speedText').textContent = speedText();
   $('paintRow').hidden = !research.has('paint');
-  $('paints').replaceChildren(...paints.map(([name, hex], i) => {
+  $('paints').replaceChildren(...paints.map((hex, i) => {
     const b = el('button');
     b.style.background = hex;
-    b.title = name;
-    b.setAttribute('aria-label', name);
+    b.title = t('paints.' + i);
+    b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', i === paint);
     b.onclick = () => { paint = i; save(); drawPerks(); };
     return b;
   }));
-  view?.setPaint(paints[research.has('paint') ? paint : 0][1]);
+  $('hatRow').hidden = !research.has('hats');
+  $('hats').replaceChildren(...t('hats').map((name, i) => new Option(name, i, false, i === hat)));
+  view?.setPaint(paints[research.has('paint') ? paint : 0]);
+  view?.setHat(research.has('hats') ? hat : 0);
 }
-$('speed').oninput = () => { $('speedText').textContent = speedLabels[speedIndex() - 1]; };
+$('speed').oninput = () => { $('speedText').textContent = speedText(); };
+$('hats').onchange = () => { hat = +$('hats').value; save(); drawPerks(); };
 
 // --- Misiones ---
 function drawMissions() {
-  $('campaignCount').textContent = completed.size + ' / ' + missions.length;
-  $('missionList').replaceChildren(...missions.map((m, i) => {
+  $('campaignCount').textContent = completed().size + '/' + missions.length + ' · ★ ' + stars.reduce((sum, bits) => sum + starCount(bits), 0);
+  const rows = [];
+  missions.forEach((m, i) => {
+    if (!i || missions[i - 1].chapter !== m.chapter) rows.push(el('h3', 'chapter', (m.chapter + 1) + '. ' + t('chapters.' + m.chapter)));
     const locked = i > unlocked || needFor(i).length > 0;
     const b = el('button', 'mission' + (i === level ? ' active' : '') + (i <= unlocked && locked ? ' techlocked' : ''));
     b.disabled = i > unlocked;
     if (i === level) b.setAttribute('aria-current', 'true');
-    const text = el('span');
-    text.append(el('b', '', m.title), el('small', '', m.topic));
-    b.append(el('span', 'num', i + 1), text, el('span', 'marker', completed.has(i) ? '✓' : locked ? '🔒' : i === level ? '●' : ''));
+    const label = el('span');
+    label.append(el('b', '', text(i, 'title')), el('small', '', text(i, 'topic')));
+    b.append(el('span', 'num', i + 1), label, el('span', 'marker', stars[i] ? starLine(stars[i]) : locked ? '🔒' : i === level ? '●' : ''));
     b.onclick = () => loadLevel(i);
-    return b;
-  }));
-  // En pantallas estrechas la lista se desplaza en horizontal.
-  const list = $('missionList'), current = list.children[level];
+    rows.push(b);
+  });
+  const list = $('missionList');
+  const { scrollTop } = list;
+  list.replaceChildren(...rows);
+  list.scrollTop = scrollTop;
+}
+function showCurrentMission() {
+  const list = $('missionList'), current = list.querySelector('.active');
   if (list.scrollWidth > list.clientWidth) list.scrollLeft = current.offsetLeft - list.offsetLeft - 40;
+  else list.scrollTop = current.offsetTop - list.offsetTop - list.clientHeight / 2;
 }
 function resetFarm() {
   stop();
   farm = new Farm(level, research.owned);
   credited = 0;
+  counted = {};
   iterator = null;
   finished = false;
   wasComplete = false;
   ripeCount = Infinity;
-  $('nextBtn').hidden = true;
   editor.setLine(null);
 }
 function loadLevel(i) {
   if (i > unlocked || i >= missions.length) return;
   const missing = needFor(i);
-  if (missing.length) { openTree('Para comenzar «' + missions[i].title + '», investiga: ' + missing.map(id => byId[id].name).join(', ') + '.'); return; }
+  if (missing.length) { pending = i; openTree(ui('needTech', text(i, 'title'), missing.map(techName).join(', '))); return; }
+  pending = null;
   level = i;
   resetFarm();
-  const m = missions[level];
-  $('missionTitle').textContent = (level + 1) + '. ' + m.title;
-  $('missionDesc').textContent = m.desc;
-  $('objectiveLabel').textContent = m.label;
-  $('hintText').textContent = m.hint;
-  showHint(false);
-  editor.value = codes[level] ?? m.code;
+  hintsShown = 0;
   $('log').replaceChildren();
-  log('NEO conectado. Edita el programa y ejecuta.');
-  $('quickCommands').replaceChildren(...m.commands.map(c => {
-    const b = el('button', '', c);
-    b.onclick = () => { if (!running) editor.insertCommand(c); };
-    return b;
-  }));
+  log(ui('connected'));
+  drawMission();
   drawMissions();
+  showCurrentMission();
   update();
+  if (!briefed.includes(i)) { briefed.push(i); explain(briefing(i)); }
   save();
 }
-function showHint(on) { $('hintText').hidden = !on; $('hintBtn').setAttribute('aria-expanded', on); }
+// Textos de la misión actual; también al cambiar de idioma.
+function drawMission() {
+  const m = missions[level];
+  editor.value = codes[m.id] ?? starterCode(level);
+  editor.showPosition();
+  $('missionTitle').textContent = (level + 1) + '. ' + text(level, 'title');
+  $('missionSteps').replaceChildren(...text(level, 'steps').map(s => el('li', '', s)));
+  $('objectiveLabel').textContent = text(level, 'goal');
+  const reference = Autocomplete.reference();
+  $('quickCommands').replaceChildren(...m.show.map(id => {
+    const item = reference.find(r => r.id === id);
+    const b = el(item.insert ? 'button' : 'code', '', item.label);
+    b.title = item.help;
+    if (item.insert) b.onclick = () => { if (!running) editor.insertItem(item); };
+    return b;
+  }));
+  drawHints();
+}
+function drawHints() {
+  const hints = text(level, 'hints');
+  const box = $('hintText');
+  box.hidden = !hintsShown;
+  box.replaceChildren(...hints.slice(0, hintsShown).map(h => el('p', '', h)));
+  if (hintsShown > hints.length) box.append(el('p', '', ui('solution')), el('pre', '', I18n.code(missions[level].solution)));
+  $('hintBtn').hidden = hintsShown > hints.length;
+  $('hintBtn').textContent = '✦  ' + ui(!hintsShown ? 'hint' : hintsShown < hints.length ? 'hintMore' : 'hintSolution');
+}
 
+// Suma lo recogido a la partida: 1 PI por cada 5 unidades, con tope por programa.
+function creditHarvest() {
+  for (const [type, n] of Object.entries(farm.byType)) {
+    const fresh = n - (counted[type] || 0);
+    if (!fresh) continue;
+    counted[type] = n;
+    stats.byType[type] = (stats.byType[type] || 0) + fresh;
+    stats.harvested += fresh;
+  }
+  const points = Math.min(rewards.harvestCap, Math.floor(farm.harvested / rewards.harvestPerPoint));
+  if (points > credited) { research.add(points - credited); credited = points; }
+}
+function completeMission() {
+  wasComplete = true;
+  const bits = starsFor(farm, editor.value);
+  const before = stars[level];
+  const newStars = starCount(before | bits) - starCount(before);
+  const points = (before ? 0 : rewards.mission) + newStars * rewards.star;
+  stars[level] = before | bits;
+  research.add(points);
+  unlocked = Math.max(unlocked, Math.min(missions.length - 1, level + 1));
+  log(ui('logMission'), 'logok');
+  sound.play('complete');
+  view?.celebrate();
+  drawMissions();
+  lessons.push(completion(level, points, bits));
+  save();
+}
 function update(event = null) {
   const m = missions[level];
-  if (farm.harvested > credited) { research.add(farm.harvested - credited); credited = farm.harvested; save(); }
+  creditHarvest();
+  if (farm.complete && !wasComplete) completeMission();
   $('position').textContent = '(' + farm.x + ', ' + farm.z + ')';
   $('harvested').textContent = farm.harvested;
   $('ticks').textContent = farm.ticks;
-  $('planted').textContent = farm.planted;
+  $('lines').textContent = countLines(editor.value);
   $('objectiveCount').textContent = Math.min(farm.progress, m.target) + ' / ' + m.target;
   $('objectiveBar').style.width = Math.min(100, farm.progress / m.target * 100) + '%';
   $('missionExtra').hidden = !m.extra;
-  if (m.extra) $('missionExtra').textContent = (farm.extraReady ? '✓ ' : '○ ') + m.extra.label + (m.extra.text ? ': ' + m.extra.text(farm) : '');
+  if (m.extra) $('missionExtra').textContent = (farm.extraReady ? '✓ ' : '○ ') + text(level, 'extra');
   $('missionLimit').hidden = !m.limit;
-  if (m.limit) $('missionLimit').textContent = 'Ciclos: ' + farm.ticks + ' de ' + m.limit + ' como máximo';
-  const failure = farm.failure;
-  $('missionFail').hidden = !failure || wasComplete;
-  $('missionFail').textContent = failure + '. Reinicia la granja (↻) para volver a intentarlo.';
-  $('objectiveBar').classList.toggle('failed', !!failure && !wasComplete);
-
-  if (farm.complete && !wasComplete) {
-    wasComplete = true;
-    const firstTime = !completed.has(level);
-    if (firstTime) { completed.add(level); research.add(4); log('Bonificación de misión: +4 PI', 'logok'); }
-    unlocked = Math.max(unlocked, Math.min(missions.length - 1, level + 1));
-    log(level === missions.length - 1 ? '¡Campaña completada!' : '¡Misión completada!', 'logok');
-    sound.play('complete');
-    drawMissions();
-    save();
-    lessons.push(missionLesson(level, firstTime));
-  }
-  $('nextBtn').hidden = !wasComplete || level === missions.length - 1;
-  if (!$('nextBtn').hidden) $('nextBtn').textContent = needFor(level + 1).length ? 'Investigar siguiente misión' : 'Siguiente misión';
+  if (m.limit) $('missionLimit').textContent = ui('limit', farm.ticks, m.limit);
+  const failure = !wasComplete && farm.failure;
+  $('missionFail').hidden = !failure;
+  if (failure) $('missionFail').textContent = (failure === 'time' ? ui('timeOver', m.limit) : text(level, 'rule')) + ' ' + ui('retry');
+  $('objectiveBar').classList.toggle('failed', !!failure);
+  $('missionStars').replaceChildren(...[[1, ui('starDone')], [2, ui('starFast', m.par[0])], [4, ui('starShort', m.par[1])]].map(([bit, label]) => el('li', stars[level] & bit ? 'won' : '', (stars[level] & bit ? '★ ' : '☆ ') + label)));
+  $('nextBtn').hidden = !stars[level] || level === missions.length - 1;
+  if (!$('nextBtn').hidden) $('nextBtn').textContent = ui(needFor(level + 1).length ? 'nextResearch' : 'next');
   drawResearch();
   view?.update(farm, event);
   const ripe = farm.cells.filter(c => c && c.age >= c.max).length;
   if (event && ripe > ripeCount) sound.play('ripe');
   ripeCount = ripe;
-  $('worldStatus').textContent = running ? 'EJECUTANDO PROGRAMA' : wasComplete ? 'MISIÓN COMPLETADA' : finished ? 'PROGRAMA FINALIZADO' : iterator ? 'EN PAUSA' : 'LISTO PARA EJECUTAR';
+  $('worldStatus').textContent = ui(running ? 'running' : wasComplete ? 'done' : finished ? 'finished' : iterator ? 'paused' : 'ready');
   $('coding').classList.toggle('running', running);
   $('runBtn').disabled = running;
+  $('runLabel').textContent = ui(iterator && !running ? 'resume' : 'run');
   $('pauseBtn').disabled = !running;
   $('stepBtn').disabled = running;
   editor.readOnly = running;
+  if (event) checkAchievements();
 }
 
 // --- Ejecución ---
@@ -289,14 +421,30 @@ function fail(e) {
   finished = true;
   log(e.message, 'logerr');
   sound.play('error');
-  const line = e.message.match(/^Línea (\d+)/);
   update();
-  if (line) editor.setLine(+line[1], true);
+  if (e.line) { editor.setLine(e.line, true); $('lineStatus').textContent = e.message; }
+  save();
+  checkAchievements(e.key || 'error');
   showLesson();
 }
+// Cada programa nuevo empieza con la granja recién preparada.
 function start() {
-  if (iterator && !finished) return true;
-  try { iterator = execute(research.validate(parse(editor.value)), farm); finished = false; return true; } catch (e) { fail(e); return false; }
+  if (iterator) return true;
+  resetFarm();
+  try { iterator = execute(research.validate(parse(editor.value)), farm); stats.runs++; return true; } catch (e) { fail(e); return false; }
+}
+function finish() {
+  stop();
+  iterator = null;
+  finished = true;
+  farm.ended = true;
+  editor.setLine(null);
+  editor.showPosition();
+  log(ui('logDone'));
+  update();
+  checkAchievements();
+  save();
+  setTimeout(showLesson, 700);
 }
 // Avanza hasta la siguiente acción visible del robot.
 function step() {
@@ -304,21 +452,13 @@ function step() {
   try {
     for (let i = 0; i < 80; i++) {
       const r = iterator.next();
-      if (r.done) {
-        stop();
-        iterator = null;
-        finished = true;
-        editor.setLine(null);
-        log('Programa finalizado.');
-        update();
-        setTimeout(showLesson, 700);
-        return false;
-      }
+      if (r.done) { finish(); return false; }
       editor.setLine(r.value.line);
-      $('lineStatus').textContent = 'Ejecutando línea ' + r.value.line;
+      $('lineStatus').textContent = ui('runningLine', r.value.line);
       if (r.value.action) {
         const { event } = farm;
-        log(event.type === 'print' ? farm.last : 'Ciclo ' + farm.ticks + ': ' + farm.last, event.type === 'print' ? 'logprint' : '');
+        const print = event.type === 'print';
+        log(print ? farm.last : ui('logCycle', farm.ticks, farm.last), print ? 'logprint' : '');
         sound.play(event.type);
         update(event);
         return true;
@@ -329,23 +469,23 @@ function step() {
   } catch (e) { fail(e); return false; }
 }
 function loop() { if (running && step() && running) timer = setTimeout(loop, speeds[speedIndex() - 1]); }
-$('runBtn').onclick = () => { if (!start()) return; running = true; update(); loop(); };
-$('pauseBtn').onclick = () => { stop(); update(); log('Programa en pausa.'); showLesson(); };
+$('runBtn').onclick = () => { if (running || !start()) return; running = true; update(); loop(); };
+$('pauseBtn').onclick = () => { stop(); update(); log(ui('logPaused')); showLesson(); };
 $('stepBtn').onclick = () => { step(); };
-$('resetBtn').onclick = () => { resetFarm(); log('Granja reiniciada.'); update(); };
-$('nextBtn').onclick = () => loadLevel(level + 1);
-$('hintBtn').onclick = () => showHint($('hintText').hidden);
+$('resetBtn').onclick = () => { resetFarm(); log(ui('logReset')); update(); showLesson(); };
+$('nextBtn').onclick = () => { if (running) stop(); loadLevel(level + 1); };
+$('explainBtn').onclick = () => { if (running) { stop(); update(); } explain(briefing(level)); };
+$('hintBtn').onclick = () => { hintsShown++; drawHints(); };
 $('clearBtn').onclick = () => $('log').replaceChildren();
-$('restoreBtn').onclick = () => { if (running) return; editor.value = missions[level].code; editor.changed(); log('Código inicial restaurado.'); };
+$('restoreBtn').onclick = () => { if (running) return; delete codes[missions[level].id]; resetFarm(); editor.value = starterCode(level); save(); update(); log(ui('logRestored')); };
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !document.querySelector('dialog[open]')) { e.preventDefault(); $('runBtn').click(); } });
 
 // --- Guía ---
-$('helpBtn').onclick = () => $('guide').showModal();
-$('closeGuide').onclick = () => $('guide').close();
 function drawGuide() {
-  $('apiList').replaceChildren(...Autocomplete.reference.map(r => {
+  $('apiList').replaceChildren(...Autocomplete.reference().map(r => {
     const has = research.has(r.tech);
     const row = el('div', has ? '' : 'apiLocked');
-    row.append(el('code', '', r.label), el('span', '', r.help + (has ? '' : ' Requiere: ' + byId[r.tech].name + '.')));
+    row.append(el('code', '', r.label), el('span', '', r.help + (has ? '' : ' ' + ui('needs', techName(r.tech)) + '.')));
     return row;
   }));
 }
@@ -353,24 +493,50 @@ function drawGuide() {
 // --- Sonido ---
 function drawSound() {
   $('soundBtn').textContent = sound.enabled ? '🔊' : '🔇';
-  $('soundBtn').title = sound.enabled ? 'Silenciar' : 'Activar sonido';
-  $('soundBtn').setAttribute('aria-label', 'Sonido');
-  $('soundBtn').setAttribute('aria-pressed', sound.enabled);
+  $('soundBtn').title = ui(sound.enabled ? 'mute' : 'unmute');
+  $('soundBtn').setAttribute('aria-label', $('soundBtn').title);
 }
-$('soundBtn').onclick = () => { sound.setEnabled(!sound.enabled); try { localStorage.setItem(SOUND_KEY, sound.enabled ? 'on' : 'off'); } catch { /* sin almacenamiento */ } drawSound(); };
+$('soundBtn').onclick = () => { sound.setEnabled(!sound.enabled); write(SOUND_KEY, sound.enabled ? 'on' : 'off'); drawSound(); };
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => sound.wake(), true);
 document.addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#runBtn,#stepBtn')) sound.play('click'); });
 
-// --- Escena ---
-try { view = new FarmView($('farm')); } catch (e) {
-  try { view = new FallbackView($('farm')); } catch (err) { $('sceneError').hidden = false; $('sceneError').textContent = 'No se ha podido iniciar el motor gráfico.'; }
+// --- Idioma ---
+function drawLanguage() {
+  document.documentElement.lang = I18n.lang;
+  for (const node of document.querySelectorAll('[data-t]')) node.textContent = ui(node.dataset.t);
+  for (const node of document.querySelectorAll('[data-label]')) {
+    const label = ui(node.dataset.label);
+    node.setAttribute('aria-label', label);
+    if (node.tagName === 'BUTTON') node.title = label;
+  }
+  const [north, east, south, west] = ui('compass').split(',');
+  [...$('compass').querySelectorAll('b,i')].forEach((node, i) => { node.textContent = [north, west, east, south][i]; });
+  drawSound();
+  drawGuide();
+  drawPerks();
+  drawTrophies();
 }
-const turn = angle => () => { if (view) view.camera.alpha += angle; };
-const zoom = amount => () => { if (view) view.camera.radius = Math.min(23, Math.max(7, view.camera.radius + amount)); };
-$('rotateL').onclick = turn(-Math.PI / 4);
-$('rotateR').onclick = turn(Math.PI / 4);
-$('zoomIn').onclick = zoom(-1.6);
-$('zoomOut').onclick = zoom(1.6);
+$('language').append(...Object.entries(I18n.languages).map(([code, name]) => new Option(name, code, false, code === I18n.lang)));
+$('language').onchange = () => {
+  I18n.set($('language').value);
+  write(LANGUAGE_KEY, I18n.lang);
+  resetFarm();
+  drawLanguage();
+  drawMission();
+  drawMissions();
+  $('log').replaceChildren();
+  log(ui('connected'));
+  update();
+};
+
+// --- Escena ---
+try { view = new FarmView($('farm')); } catch {
+  try { view = new FallbackView($('farm')); } catch { $('sceneError').hidden = false; $('sceneError').textContent = ui('noGraphics'); }
+}
+$('rotateL').onclick = () => view?.turn(-Math.PI / 4);
+$('rotateR').onclick = () => view?.turn(Math.PI / 4);
+$('zoomIn').onclick = () => view?.zoom(-1.6);
+$('zoomOut').onclick = () => view?.zoom(1.6);
 $('cameraReset').onclick = () => view?.resetCamera();
 // La brújula sigue el giro de la cámara.
 let heading = null;
@@ -379,8 +545,7 @@ function updateCompass() {
   requestAnimationFrame(updateCompass);
 }
 updateCompass();
-drawSound();
-drawGuide();
-drawPerks();
+drawLanguage();
 loadLevel(level);
-if (view instanceof FallbackView) log('Modo gráfico compatible activado (sin WebGL).');
+if (migrated) log(ui('migrated'), 'logok');
+if (view instanceof FallbackView) log(ui('compat'));
