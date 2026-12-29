@@ -4,6 +4,8 @@ const B = window.BABYLON;
 // La parcela se centra siempre en este punto, sea cual sea su tamaño.
 const CENTER = 3.5;
 const GROUND = .07;
+// Campo de visión de la cámara, en radianes.
+const FOV = .76;
 const HORIZON = '#cfe0e2';
 // Azar con semilla: el paisaje es siempre el mismo.
 function seeded(seed) { return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
@@ -30,7 +32,7 @@ window.FarmView = class {
     const cam = this.camera = new B.ArcRotateCamera('camera', -Math.PI / 2.5, Math.PI / 3.15, 12.4, new B.Vector3(CENTER, .35, CENTER), s);
     cam.attachControl(canvas, true);
     cam.lowerRadiusLimit = 5; cam.upperRadiusLimit = 16; cam.lowerBetaLimit = .25; cam.upperBetaLimit = 1.36;
-    cam.wheelPrecision = 40; cam.pinchPrecision = 75; cam.panningSensibility = 0; cam.inertia = .72; cam.fov = .76;
+    cam.wheelPrecision = 40; cam.pinchPrecision = 75; cam.panningSensibility = 0; cam.inertia = .72; cam.fov = FOV;
     const hemi = new B.HemisphericLight('sky', new B.Vector3(.2, 1, -.4), s);
     hemi.intensity = .9;
     const sun = new B.DirectionalLight('sun', new B.Vector3(-.6, -1, .65), s);
@@ -56,8 +58,14 @@ window.FarmView = class {
     this.buildRobot();
     this.buildParticles();
     this.engine.runRenderLoop(() => { this.animate(Math.min(.05, this.engine.getDeltaTime() / 1000)); s.render(); });
-    window.addEventListener('resize', () => this.engine.resize());
-    new ResizeObserver(() => this.engine.resize()).observe(canvas);
+    window.addEventListener('resize', () => this.resize());
+    new ResizeObserver(() => this.resize()).observe(canvas);
+  }
+  // En un panel estrecho se abre el campo de visión para que la granja quepa a lo ancho.
+  resize() {
+    this.engine.resize();
+    const aspect = this.engine.getRenderWidth() / this.engine.getRenderHeight();
+    if (aspect > 0) this.camera.fov = 2 * Math.atan(Math.tan(FOV / 2) * Math.max(1, 1.2 / aspect));
   }
 
   // --- Escenario ---

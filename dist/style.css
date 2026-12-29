@@ -58,6 +58,12 @@ main{display:grid;grid-template-columns:252px minmax(0,1fr) 312px;min-height:cal
 .researchSide button{grid-column:1/-1;font-size:13px}
 .saveNote{font-size:12px}
 
+/* El icono muestra la distribución a la que se cambia */
+#layoutBtn{display:flex;align-items:center;align-self:stretch}
+.layoutIcon{display:flex;gap:2px;width:20px;height:16px}
+.layoutIcon i{flex:1;border:2px solid currentColor;border-radius:3px}
+.side .layoutIcon{flex-direction:column}
+
 /* Granja */
 .viewport{height:clamp(270px,43vh,540px);position:relative;background:#b9d1ab;border:1px solid #45614b;border-radius:14px;overflow:hidden}
 canvas{width:100%;height:100%;touch-action:none;display:block;outline:none}
@@ -246,6 +252,16 @@ main{display:flex;flex-direction:column}
 .treeBranches{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
 .treeBranches:before,.techBranch:before,.treeRoot:after{display:none}
 }
+/* Granja y editor en paralelo, solo donde caben los dos */
+@media(min-width:1181px),(min-width:701px) and (max-width:1000px){
+.side .workspace{flex-direction:row}
+.side .viewport,.side .coding{flex:1 1 0;min-width:0;height:auto;min-height:460px}
+.side .controls{flex-wrap:wrap}
+}
+@media(min-width:1181px) and (max-width:1500px){.side main{grid-template-columns:200px minmax(0,1fr) 270px}}
+@media(max-width:1500px){.side .controls button:not(.primary) span,.side .keys{display:none}}
+@media(max-width:900px){.brand small,.researchBtn>span,#helpBtn span{display:none}}
+@media(max-width:700px),(min-width:1001px) and (max-width:1180px){#layoutBtn{display:none}}
 @media(max-width:600px){
 header{padding:8px 12px}
 .brand small,.researchBtn span,#helpBtn span,#trophyBtn b{display:none}

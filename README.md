@@ -22,6 +22,7 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 - 🌍 **3 idiomas** en la interfaz, la ayuda y los errores.
 - ⌨️ **Editor** con colores, autocompletado y línea en ejecución resaltada.
 - 🎃 **Cultivos con reglas propias**, laberintos y calabazas gigantes.
+- 🪟 **Distribución a elegir**: la granja encima del código o los dos en paralelo.
 - 🔊 **Sonidos** y crecimiento animado de las plantas.
 - 🎨 **Personalización** de NEO con colores y sombreros.
 - 💾 **Guardado automático** en el navegador, sin cuentas.
@@ -238,7 +239,7 @@ Los nombres en español y en inglés funcionan siempre, sea cual sea el idioma e
 | 🧊 | Babylon.js (WebGL) | Escena 3D, sombras y partículas |
 | 🖼️ | Canvas 2D | Vista alternativa sin WebGL |
 | 🔊 | Web Audio API | Sonidos sintetizados, sin archivos de audio |
-| 💾 | localStorage | Partida, idioma y sonido |
+| 💾 | localStorage | Partida, idioma, sonido y distribución |
 | 🟢 | Node.js 18 o posterior | Construcción y pruebas, sin dependencias de npm |
 | ⚙️ | GitHub Actions y GitHub Pages | Pruebas y publicación |
 

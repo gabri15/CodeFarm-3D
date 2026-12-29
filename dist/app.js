@@ -8,6 +8,7 @@ const SAVE_KEY = 'codefarm-v2';
 const OLD_SAVE_KEY = 'codefarm-v1';
 const SOUND_KEY = 'codefarm-sound';
 const LANGUAGE_KEY = 'codefarm-lang';
+const LAYOUT_KEY = 'codefarm-layout';
 const paints = ['#f1e7ce', '#d8604f', '#5a9bd0', '#efc549', '#9a7fc4', '#74b56a'];
 const speeds = [950, 600, 330, 170, 60];
 const speedLabels = ['0,4×', '0,6×', '1×', '2×', '5×'];
@@ -515,6 +516,16 @@ $('soundBtn').onclick = () => { sound.setEnabled(!sound.enabled); write(SOUND_KE
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => sound.wake(), true);
 document.addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#runBtn,#stepBtn')) sound.play('click'); });
 
+// --- Distribución ---
+// La granja y el editor van uno encima del otro o, con la clase "side", en paralelo.
+let sideBySide = read(LAYOUT_KEY) === 'side';
+function drawLayout() {
+  document.body.classList.toggle('side', sideBySide);
+  $('layoutBtn').title = ui(sideBySide ? 'layoutStacked' : 'layoutSide');
+  $('layoutBtn').setAttribute('aria-label', $('layoutBtn').title);
+}
+$('layoutBtn').onclick = () => { sideBySide = !sideBySide; write(LAYOUT_KEY, sideBySide ? 'side' : 'stacked'); drawLayout(); };
+
 // --- Idioma ---
 function drawLanguage() {
   document.documentElement.lang = I18n.lang;
@@ -527,6 +538,7 @@ function drawLanguage() {
   const [north, east, south, west] = ui('compass').split(',');
   [...$('compass').querySelectorAll('b,i')].forEach((node, i) => { node.textContent = [north, west, east, south][i]; });
   drawSound();
+  drawLayout();
   drawGuide();
   drawPerks();
   drawTrophies();
