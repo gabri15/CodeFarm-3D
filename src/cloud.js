@@ -284,11 +284,11 @@
   function drawAccount() {
     const button = document.getElementById('accountBtn');
     if (!button) return;
-    button.hidden = !enabled;
     button.replaceChildren(Cloud.user && status === 'error' ? '⚠️' : '👤', el('span', '', ' ' + (Cloud.user ? Cloud.name : t('noAccount'))));
     button.setAttribute('aria-label', I18n.t('ui.account') + ': ' + (Cloud.user ? Cloud.name : t('noAccount')));
     button.title = Cloud.user ? t('status_' + status) : t('noAccountText');
     const box = document.getElementById('accountBody');
+    if (!enabled) { box.replaceChildren(el('p', '', t('noAccountText'))); return; }
     if (!Cloud.user) { const b = el('button', 'primary', t('enterDo')); b.onclick = () => location.reload(); box.replaceChildren(el('p', '', t('noAccountText')), b); return; }
     const out = el('button', 'ghost', t('signOut')), parts = [el('p', '', Cloud.name + ' · ' + (Cloud.user.email || '')), el('p', status === 'error' ? 'gateNote bad' : 'muted', t('status_' + status)), el('p', 'muted', t('playedTime', Cloud.duration(total + meta.seconds)))];
     if (Cloud.admin) { const a = el('a', 'adminLink', '📊 ' + t('adminTitle')); a.href = 'admin.html'; parts.push(a); }

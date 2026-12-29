@@ -294,7 +294,7 @@ header{padding:8px 12px}
 #shopBtn span{display:none}
 .dailyCard{grid-template-columns:1fr auto;align-items:center}.dailyCard h2{grid-column:1/-1}
 .brand small,.researchBtn span,#helpBtn span,#trophyBtn b{display:none}
-#language{width:52px;padding:8px 4px}
+
 .brand>div:last-child{display:none}.logo{width:34px;height:34px;font-size:23px}
 .headright{gap:6px}
 .viewport{height:300px}
@@ -321,6 +321,8 @@ header{padding:8px 12px}
 
 /* Cuenta */
 .accountBtn{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.accountLanguage{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.accountLanguage select{margin-left:auto}
 .accountBody{display:grid;gap:12px;justify-items:start;margin-top:12px}
 .adminLink{color:var(--green);font-weight:600}
 .gate{width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto}

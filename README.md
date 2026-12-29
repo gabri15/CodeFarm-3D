@@ -300,7 +300,7 @@ Los nombres en español y en inglés funcionan siempre, sea cual sea el idioma e
 | 🇫🇷 Francés | ✅ | Inglés: `harvest()` |
 | 🇵🇹 Portugués | ✅ | Inglés: `harvest()` |
 
-🔎 El juego detecta el idioma del navegador. Se puede cambiar en la cabecera y se recuerda para la próxima vez.
+🔎 El juego detecta el idioma del navegador. Se puede cambiar al entrar o en la ventana de la cuenta (👤) y se recuerda para la próxima vez.
 
 ## 🔧 Tecnologías utilizadas
 
