@@ -22,3 +22,32 @@ const extraCodes=[
 ];
 extraCodes.forEach((code,i)=>{const f=new Farm(i+3);[...execute(research.validate(parse(code)),f)];assert.equal(f.complete,true);console.log('Misión',i+4,': OK')});
 const restored=new Research(research.json());assert.equal(restored.points,research.points);assert.equal(restored.owned.size,research.owned.size);console.log('Desbloqueos, requisitos y guardado: OK');
+
+// Regresiones del intérprete
+const run=(code,level=0)=>{const f=new Farm(level),env=Object.create(null);[...execute(parse(code),f,env)];return {f,env}};
+assert.equal(run('x = puede_recolectar() and recolectar()',2).f.fails,0);
+assert.equal(run('x = True or recolectar()',2).f.fails,0);
+assert.equal(run('x = True and recolectar()').f.harvested,1);
+assert.equal(run('x = False or recolectar()').f.harvested,1);
+assert.equal(run('x = False and recolectar() or recolectar()').f.harvested,1);
+assert.equal(run('x = False and (recolectar() or no_existe)').f.harvested,0);
+assert.throws(()=>run('x = False and (True'),/Falta \)/);
+console.log('Cortocircuito de and/or: OK');
+for(const [expr,value] of [['not 3 > 5',true],['not 1 == 2',true],['not False and False',false],['not True or True',true],['not not True',true],['not (3 > 5)',true]])assert.equal(run('x = '+expr).env.x,value,expr);
+console.log('Precedencia de not: OK');
+assert.equal(run('print("casilla #1") # comentario').f.last,'casilla #1');
+assert.equal(run("print('a # b')").f.last,'a # b');
+assert.equal(run('# solo comentario\nx = 1 # "texto"').env.x,1);
+console.log('Almohadillas en textos: OK');
+
+// Partidas guardadas dañadas
+const {sanitizeSave}=require('./src/progression.js');
+const blank={level:0,unlocked:0,completed:[],codes:{},research:null};
+for(const raw of [null,undefined,5,'x',[],{completed:5},{completed:{},codes:null},{level:'a',unlocked:{},research:[]}])assert.deepEqual(sanitizeSave(raw,6),blank);
+const good={level:2,unlocked:3,completed:[0,1],codes:{0:'pass'},research:{owned:['core','loops'],points:7}};
+assert.deepEqual(sanitizeSave(good,6),good);
+assert.deepEqual(sanitizeSave({...good,completed:5},6),{...good,completed:[]});
+assert.equal(sanitizeSave({level:99},6).level,5);
+assert.deepEqual(new Research({owned:5,points:'x'}).json(),{owned:['core'],points:0});
+assert.deepEqual(new Research({owned:['constructor','loops']}).json().owned,['core','loops']);
+console.log('Partidas guardadas dañadas: OK');

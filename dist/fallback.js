@@ -2,6 +2,8 @@
 window.FallbackView=class {
  constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');if(!this.ctx){const fresh=canvas.cloneNode();canvas.replaceWith(fresh);this.canvas=fresh;this.ctx=fresh.getContext('2d')}this.camera={alpha:-Math.PI/2.5,radius:15.7};this.farm=null;this.rx=0;this.rz=0;this.last=performance.now();this.drag=null;this.canvas.addEventListener('pointerdown',e=>{this.drag=e.clientX;this.canvas.setPointerCapture(e.pointerId)});this.canvas.addEventListener('pointermove',e=>{if(this.drag!==null){this.camera.alpha+=(e.clientX-this.drag)*.009;this.drag=e.clientX}});this.canvas.addEventListener('pointerup',()=>this.drag=null);this.canvas.addEventListener('pointercancel',()=>this.drag=null);this.canvas.addEventListener('wheel',e=>{e.preventDefault();this.camera.radius=Math.min(23,Math.max(7,this.camera.radius+e.deltaY*.012))},{passive:false});const frame=()=>{this.draw();requestAnimationFrame(frame)};requestAnimationFrame(frame)}
  update(f){this.farm=f}
+ // Ángulo horario del norte en pantalla, en radianes.
+ get heading(){return this.camera.alpha+Math.PI/4}
  resetCamera(){this.camera.alpha=-Math.PI/2.5;this.camera.radius=15.7}
  draw(){if(!this.farm||!this.ctx)return;let f=this.farm,c=this.ctx,w=this.canvas.clientWidth,h=this.canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(this.canvas.width!==w*dpr||this.canvas.height!==h*dpr){this.canvas.width=w*dpr;this.canvas.height=h*dpr}c.setTransform(dpr,0,0,dpr,0,0);let bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#a8c9a1');bg.addColorStop(1,'#c7d7a8');c.fillStyle=bg;c.fillRect(0,0,w,h);
  let a=this.camera.alpha+Math.PI/4,co=Math.cos(a),si=Math.sin(a),s=Math.min(w/14,h/9)*15.7/this.camera.radius;

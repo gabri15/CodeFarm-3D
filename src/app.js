@@ -1,11 +1,14 @@
 const {Farm,missions,parse,execute}=CodeFarm;
-const {Research,techs,branches,byId,missionNeeds}=Progression;
+const {Research,techs,branches,byId,missionNeeds,sanitizeSave}=Progression;
 const $=id=>document.getElementById(id);
-let saved={};try{saved=JSON.parse(localStorage.getItem('codefarm-v1')||'{}')}catch{}
-let level=Math.min(missions.length-1,Math.max(0,Number(saved.level)||0)),unlocked=Math.min(missions.length-1,Math.max(level,Number(saved.unlocked)||0)),completed=new Set(saved.completed||[]),codes=saved.codes||{},farm=new Farm(level),iterator=null,timer=null,running=false,finished=false,view=null,wasComplete=false,credited=0;
+let saved=null;try{saved=JSON.parse(localStorage.getItem('codefarm-v1'))}catch{}
+saved=sanitizeSave(saved,missions.length);
+let level=saved.level,unlocked=saved.unlocked,completed=new Set(saved.completed),codes=saved.codes,farm=new Farm(level),iterator=null,timer=null,running=false,finished=false,view=null,wasComplete=false,credited=0;
 let research=new Research(saved.research||{});
 if(!saved.research){for(let i=0;i<=unlocked;i++)for(let id of missionNeeds[i]||[])research.grant(id);research.add(completed.size*4);}
 function needFor(i){return (missionNeeds[i]||[]).filter(id=>!research.has(id))}
+// Si faltan tecnologías para la misión guardada, vuelve a la última accesible.
+while(level>0&&needFor(level).length)level--;
 function openTree(message=''){if(running){stop();update()}$('treeNotice').textContent=message;$('treeNotice').hidden=!message;drawTree();if(!$('treeDialog').open)$('treeDialog').showModal()}
 function drawResearch(){let value=research.points+' PI';$('headerRP').textContent=value;$('sideRP').textContent=value;$('treeRP').textContent=value;$('techCount').textContent=research.owned.size+'/'+techs.length}
 function drawTree(){drawResearch();const make=t=>{let b=document.createElement('article'),missing=research.missing(t.id),has=research.has(t.id),can=research.canBuy(t.id);b.className='techCard '+(has?'owned':can?'affordable':'locked');let top=document.createElement('div');top.className='techTop';let icon=document.createElement('span');icon.className='techIcon';icon.textContent=t.icon;let title=document.createElement('b');title.textContent=t.name;let state=document.createElement('span');state.className='techState';state.textContent=has?'✓ ACTIVO':can?'DISPONIBLE':'🔒';top.append(icon,title,state);let syntax=document.createElement('code');syntax.textContent=t.syntax;let desc=document.createElement('p');desc.textContent=t.desc;b.append(top,syntax,desc);if(t.requires.length){let dep=document.createElement('p');dep.className='dependency';dep.textContent='Requiere: '+t.requires.map(id=>byId[id].name).join(' + ');b.append(dep)}if(!has){let btn=document.createElement('button');btn.className=can?'primary':'';btn.disabled=!can;btn.textContent=missing.length?'Bloqueado · '+t.cost+' PI':research.points<t.cost?'Faltan '+(t.cost-research.points)+' PI':'Investigar · '+t.cost+' PI';btn.onclick=()=>{if(research.buy(t.id)){log('Investigación completada: '+t.name+' ('+t.syntax+')','logok');$('treeNotice').hidden=false;$('treeNotice').textContent='Desbloqueado: '+t.name+'. Ya puedes usar '+t.syntax+'.';save();drawTree();drawMissions();drawGuide();update()}};b.append(btn)}return b};
@@ -44,4 +47,6 @@ const api=[
 function drawGuide(){$('apiList').replaceChildren();for(let [id,a,b] of api){let row=document.createElement('div'),c=document.createElement('code'),d=document.createElement('span');row.className=research.has(id)?'':'apiLocked';c.textContent=a;d.textContent=b+(research.has(id)?'':' Requiere: '+byId[id].name+'.');row.append(c,d);$('apiList').append(row)}}drawGuide();
 try{view=new FarmView($('farm'))}catch(e){try{view=new FallbackView($('farm'));log('Modo gráfico compatible activado (sin WebGL).')}catch(err){$('sceneError').hidden=false;$('sceneError').textContent='No se ha podido iniciar el motor gráfico.'}}
 $('rotateL').onclick=()=>{if(view)view.camera.alpha-=Math.PI/4};$('rotateR').onclick=()=>{if(view)view.camera.alpha+=Math.PI/4};$('zoomIn').onclick=()=>{if(view)view.camera.radius=Math.max(7,view.camera.radius-1.6)};$('zoomOut').onclick=()=>{if(view)view.camera.radius=Math.min(23,view.camera.radius+1.6)};$('cameraReset').onclick=()=>view?.resetCamera();
+// La brújula sigue el giro de la cámara.
+let heading=null;function updateCompass(){if(view&&view.heading!==heading){heading=view.heading;$('compass').style.setProperty('--heading',heading+'rad')}requestAnimationFrame(updateCompass)}updateCompass();
 loadLevel(level);

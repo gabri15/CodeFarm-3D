@@ -18,7 +18,7 @@ const commands={mover:'core',move:'core',recolectar:'core',harvest:'core',sembra
 const byId=Object.fromEntries(techs.map(t=>[t.id,t]));
 const missionNeeds=[[],['loops','planting'],['conditional'],['irrigation'],['while','variables'],['functions']];
 class Research {
- constructor(saved={}){this.owned=new Set(['core',...(saved.owned||[]).filter(id=>byId[id])]);this.points=Math.max(0,Number(saved.points)||0);}
+ constructor(saved={}){this.owned=new Set(['core',...(Array.isArray(saved.owned)?saved.owned:[]).filter(id=>Object.hasOwn(byId,id))]);this.points=Number.isFinite(saved.points)?Math.max(0,saved.points):0;}
  has(id){return this.owned.has(id)}
  missing(id){return byId[id].requires.filter(x=>!this.has(x))}
  canBuy(id){const t=byId[id];return !!t&&!this.has(id)&&!this.missing(id).length&&this.points>=t.cost}
@@ -29,5 +29,19 @@ class Research {
  require(id,line){if(id&&!this.has(id))throw Error((line?'Línea '+line+': ':'')+'Tecnología bloqueada: '+byId[id].name+'. Desbloquéala en el árbol de progreso.')}
  validate(nodes){const walk=list=>{for(let n of list){let skill={for:'loops',if:'conditional',while:'while',assign:'variables',def:'functions',break:'diagnostics',continue:'diagnostics'}[n.kind];this.require(skill,n.line);if(n.expr){let clean=n.expr.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g,'""');for(let match of clean.matchAll(/\b([A-Za-z_]\w*)\s*\(/g))this.require(commands[match[1]],n.line);if(/(?:\/\/|%|\b(?:and|or|not)\b)/.test(clean))this.require('math',n.line)}if(n.body)walk(n.body);if(n.other)walk(n.other)}};walk(nodes);return nodes}
 }
-root.Progression={techs,branches,commands,byId,missionNeeds,Research};if(typeof module!=='undefined')module.exports=root.Progression;
+// Normaliza una partida guardada: conserva los campos válidos y descarta los dañados.
+function sanitizeSave(raw,total){
+ const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ const data=isObject(raw)?raw:{};
+ const index=v=>Number.isInteger(v)?Math.min(total-1,Math.max(0,v)):0;
+ const level=index(data.level);
+ return {
+  level,
+  unlocked:Math.max(level,index(data.unlocked)),
+  completed:(Array.isArray(data.completed)?data.completed:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<total),
+  codes:Object.fromEntries(Object.entries(isObject(data.codes)?data.codes:{}).filter(([,code])=>typeof code==='string')),
+  research:isObject(data.research)?data.research:null
+ };
+}
+root.Progression={sanitizeSave,techs,branches,commands,byId,missionNeeds,Research};if(typeof module!=='undefined')module.exports=root.Progression;
 })(typeof window!=='undefined'?window:globalThis);
