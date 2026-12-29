@@ -170,7 +170,7 @@ window.FallbackView = class {
     const { s } = this.frame, foot = this.point(x, z, .8 + y), [px, py] = this.point(x, z, 1.95 + y), now = performance.now() / 260;
     this.line(foot, [px, py], Math.max(2, s * .04), '#b9c2c0');
     if (!this.logo) { this.logo = new Image(); this.logo.src = FLAG_IMAGE; }
-    const image = id === 'esalab' ? this.logo : flagCanvas(id), wide = image.naturalWidth || image.width, tall = image.naturalHeight || image.height, width = s * (id === 'classic' ? .8 : 1.6), height = s * .4, steps = 24;
+    const image = id === 'esalab' ? this.logo : flagCanvas(id), wide = image.naturalWidth || image.width, tall = image.naturalHeight || image.height, width = s * Market.flagSpan(id) * .94, height = s * .4, steps = 24;
     // La tela se dibuja en franjas verticales, cada una un poco más arriba o abajo.
     if (image.complete !== false && wide) for (let k = 0; k < steps; k++) {
       const dy = Math.sin(now - k * .27) * s * .03 * Math.min(1, k / 8);

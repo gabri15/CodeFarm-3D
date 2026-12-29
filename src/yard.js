@@ -101,7 +101,7 @@ function flagButton(id) {
   const button = el('button', vip ? 'vip' : '');
   let picture;
   if (id === 'auto') picture = el('i', '', '🔄');
-  else { picture = el('canvas'); picture.width = 320; picture.height = 80; picture.getContext('2d').drawImage(flagCanvas(id), 0, 0, 320, 80); }
+  else { picture = el('canvas'); picture.width = 320; picture.height = 80; const wide = 320 * Math.min(1, Market.flagSpan(id) / 1.7); picture.getContext('2d').drawImage(flagCanvas(id), (320 - wide) / 2, 0, wide, 80); }
   let note = id === 'auto' ? t('flag.autoHint') : crop ? '✓ ' + t('crops.' + id) : vip ? '✓ ' + t('flag.vipHint') : '✓';
   if (locked) note = '🔒 ' + (vip ? t('flag.vipHow') + ' · ⭐ ' + starTotal() + '/' + missions.length * 3 + ' · 🔥 ' + Math.min(yard.best, Market.STREAK_GOAL) + '/' + Market.STREAK_GOAL : price(id, Math.min(stats.byType[id] || 0, Market.flags[id])) + ' / ' + Market.flags[id]);
   button.append(picture, el('span', '', t('flag.' + id)), el('small', '', note));
@@ -126,7 +126,7 @@ function drawShop() {
   $('shopFarm').replaceChildren(...Market.items.filter(i => i.group === 'farm').map(itemCard));
   $('shopNeo').replaceChildren(...Market.items.filter(i => i.group === 'neo').map(itemCard));
   $('shopSkins').replaceChildren(skinCard(false), skinCard(true));
-  $('shopFlags').replaceChildren(...['vip', 'classic', 'auto', ...Object.keys(Market.flags)].map(flagButton));
+  $('shopFlags').replaceChildren(...['vip', ...Market.freeFlags, 'auto', ...Object.keys(Market.flags)].map(flagButton));
 }
 function openShop() {
   if (running) { stop(); update(); }

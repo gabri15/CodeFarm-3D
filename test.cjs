@@ -220,6 +220,7 @@ assert.equal(yard.hasFlag('maiz'), false);
 yard.flag = 'auto';
 yard.harvested('maiz');
 assert.equal(yard.shownFlag, 'classic');
+for (const id of ['spain', 'france']) assert.equal(new Yard({ flag: id }, {}).flag, id);
 assert.equal(new Yard({ flag: 'esalab' }, store).flag, 'classic');
 assert.equal(new Yard({ flag: 'vip' }, store).flag, 'classic');
 yard.harvested('hierba');

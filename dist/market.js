@@ -20,6 +20,10 @@
   const itemById = Object.fromEntries(items.map(i => [i.id, i]));
   // Cantidad total recogida (aunque ya se haya gastado) que da cada bandera.
   const flags = { hierba: 20, arbusto: 5, zanahoria: 10, maiz: 25, lechuga: 5, arbol: 12, calabaza: 10, girasol: 3, cactus: 20, tesoro: 1 };
+  // Banderas que se pueden elegir desde el principio.
+  const freeFlags = ['classic', 'spain', 'france'];
+  // Largo de cada tela; el alto es siempre .43.
+  const flagSpan = id => id === 'classic' ? .8 : freeFlags.includes(id) ? .65 : 1.7;
   const STREAK_GOAL = 7;
 
   // Sitio de cada adorno respecto al centro de la parcela: [este, norte].
@@ -46,7 +50,7 @@
       this.last = Object.hasOwn(flags, data.last) ? data.last : '';
       // La VIP se guarda al conseguirla: no se pierde aunque se rompa la racha.
       this.vip = data.vip === true;
-      this.flag = data.flag === 'auto' || (data.flag === 'vip' && this.vip) || (Object.hasOwn(flags, data.flag) && this.hasFlag(data.flag)) ? data.flag : 'classic';
+      this.flag = data.flag === 'auto' || freeFlags.includes(data.flag) || (data.flag === 'vip' && this.vip) || (Object.hasOwn(flags, data.flag) && this.hasFlag(data.flag)) ? data.flag : 'classic';
       this.won = isDay(data.won) ? data.won : '';
       this.streak = this.won ? amount(data.streak) : 0;
       this.best = Math.max(this.streak, amount(data.best));
@@ -99,6 +103,6 @@
     }
   }
 
-  root.Market = { items, itemById, flags, cropIcons, spots, Yard, dayKey, STREAK_GOAL };
+  root.Market = { items, itemById, flags, freeFlags, flagSpan, cropIcons, spots, Yard, dayKey, STREAK_GOAL };
   if (isNode) module.exports = root.Market;
 })(typeof window !== 'undefined' ? window : globalThis);

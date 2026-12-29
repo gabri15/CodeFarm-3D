@@ -17,6 +17,18 @@
       c.fillRect(170, 94, 684, 68);
       return canvas;
     }
+    if (type === 'spain') {
+      // Tres franjas: la amarilla mide el doble que cada roja.
+      c.fillStyle = '#aa151b';
+      c.fillRect(0, 0, 1024, 256);
+      c.fillStyle = '#f1bf00';
+      c.fillRect(0, 64, 1024, 128);
+      return canvas;
+    }
+    if (type === 'france') {
+      ['#000091', '#ffffff', '#e1000f'].forEach((hex, i) => { c.fillStyle = hex; c.fillRect(i * 1024 / 3, 0, 1024 / 3 + 1, 256); });
+      return canvas;
+    }
     if (type === 'vip') {
       const gold = c.createLinearGradient(0, 0, 1024, 256);
       ['#fff3b0', '#f0b52e', '#fff0a0', '#d99a1c', '#ffe988'].forEach((hex, i) => gold.addColorStop(i / 4, hex));

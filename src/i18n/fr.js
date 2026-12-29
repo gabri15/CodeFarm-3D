@@ -70,6 +70,8 @@ flag: {
  auto: 'Dernière récolte',
  autoHint: 'Change tout seul selon ce que tu récoltes',
  classic: 'Original',
+ spain: 'Espagne',
+ france: 'France',
  vip: 'VIP',
  vipHint: 'La plus haute distinction',
  vipHow: 'Obtiens les 75 étoiles et gagne 7 défis du jour de suite',

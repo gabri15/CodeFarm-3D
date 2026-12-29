@@ -70,6 +70,8 @@ flag: {
  auto: 'Última cosecha',
  autoHint: 'Cambia sola según lo que recojas',
  classic: 'Original',
+ spain: 'España',
+ france: 'Francia',
  vip: 'VIP',
  vipHint: 'La máxima distinción',
  vipHow: 'Consigue las 75 estrellas y gana 7 retos diarios seguidos',

@@ -572,7 +572,7 @@ window.FarmView = class {
   setFlag(id) {
     this.flagId = id;
     this.flag.material = this.flagCloth(id);
-    this.flag.span = id === 'classic' ? .8 : 1.7;
+    this.flag.span = Market.flagSpan(id);
   }
 
   // Tela de cada bandera: la de ESALAB es una imagen y las demás se dibujan en flag.js.
@@ -612,7 +612,7 @@ window.FarmView = class {
     // Los límites no se recalculan en cada fotograma: siempre se dibuja.
     flag.alwaysSelectAsActiveMesh = true;
     flag.material = this.flagCloth(id);
-    flag.span = id === 'classic' ? .8 : 1.7;
+    flag.span = Market.flagSpan(id);
     this.shadow.addShadowCaster(flag);
     this.waveFlag(flag, 0, 0);
     return flag;

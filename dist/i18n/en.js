@@ -70,6 +70,8 @@ flag: {
  auto: 'Latest harvest',
  autoHint: 'Changes by itself with what you harvest',
  classic: 'Original',
+ spain: 'Spain',
+ france: 'France',
  vip: 'VIP',
  vipHint: 'The highest honor',
  vipHow: 'Get all 75 stars and win 7 daily challenges in a row',
