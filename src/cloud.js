@@ -293,7 +293,9 @@
     const out = el('button', 'ghost', t('signOut')), parts = [el('p', '', Cloud.name + ' · ' + (Cloud.user.email || '')), el('p', status === 'error' ? 'gateNote bad' : 'muted', t('status_' + status)), el('p', 'muted', t('playedTime', Cloud.duration(total + meta.seconds)))];
     if (Cloud.admin) { const a = el('a', 'adminLink', '📊 ' + t('adminTitle')); a.href = 'admin.html'; parts.push(a); }
     out.onclick = () => { out.disabled = true; Cloud.signOut(); };
-    box.replaceChildren(...parts, out);
+    box.replaceChildren(...parts);
+    // Cerrar sesión va al final, debajo del idioma.
+    document.getElementById('accountOut').replaceChildren(out);
   }
   Cloud.drawAccount = drawAccount;
 

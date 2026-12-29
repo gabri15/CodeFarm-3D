@@ -325,6 +325,8 @@ header{padding:8px 12px}
 .accountBtn{max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .accountLanguage{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .accountLanguage select{margin-left:auto}
+.accountOut:not(:empty){margin-top:16px}
+.accountOut button{width:100%;text-align:center}
 .accountBody{display:grid;gap:12px;justify-items:start;margin-top:12px}
 .adminLink{color:var(--green);font-weight:600}
 .gate{width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto}
