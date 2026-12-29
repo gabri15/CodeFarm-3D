@@ -110,6 +110,15 @@ assert.equal(run('mover(Norte)', index('maze')).farm.bumps, 1);
 assert.throws(() => run('ir_a(1, 1)', index('maze')), /GPS/);
 assert.throws(() => run('sembrar("cactus")', index('params'), new Set(['core', 'planting'])), /bloqueada/);
 assert.throws(() => run('ir_a(8, 0)', index('gps')), /0 a 7/);
+// recolectar() solo toca la casilla de NEO, salvo en calabazas fusionadas y cactus ordenados.
+for (const type of Object.keys(crops)) {
+  const farm = new Farm(index('params'));
+  farm.cells = farm.cells.map((_, i) => farm.create(type, { ripe: true, size: i % farm.size + 1 }));
+  const before = farm.cells.slice();
+  farm.recolectar();
+  const touched = farm.cells.filter((c, i) => c !== before[i]).length;
+  assert.equal(touched, { calabaza: farm.size ** 2, cactus: farm.size }[type] || 1, type);
+}
 console.log('Cultivos, laberintos y fusiones: OK');
 
 // --- Lenguaje ---

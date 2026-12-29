@@ -512,6 +512,8 @@ function start() {
     return false;
   }
   resetFarm();
+  // La vista parte de la granja nueva antes de la primera acción: así solo se mueve lo que toca NEO.
+  view?.update(farm);
   hush();
   try { iterator = execute(tools().validate(parse(editor.value)), farm); stats.runs++; return true; } catch (e) { fail(e); return false; }
 }

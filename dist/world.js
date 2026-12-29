@@ -952,6 +952,9 @@ window.FarmView = class {
   update(f, event = null) {
     const renewed = f.size !== this.size || f.walls !== this.walls;
     if (renewed) this.setSize(f);
+    // Al reiniciar la misma misión, las plantas aparecen ya crecidas en vez de rebrotar todas.
+    const restarted = this.farm && this.farm !== f && this.farm.mission === f.mission;
+    this.farm = f;
     this.target.copyFrom(this.at(f.x, f.z, .29));
     const jump = this.last && Math.abs(f.x - this.last.x) + Math.abs(f.z - this.last.z) > 1;
     // Al cruzar un borde o reiniciar, aparece directamente en su sitio.
@@ -990,6 +993,7 @@ window.FarmView = class {
       plant.root.setEnabled(!covered.has(i));
       const target = crop.rotten ? 1 : .1 + .9 * crop.age / crop.max;
       if (target !== plant.target) { if (plant.target) plant.pulse = 1; plant.target = target; }
+      if (restarted) { plant.growth = target; plant.drawn = false; }
       const ripe = f.ready(crop);
       if (ripe && !plant.ripe && plant.drawn && crop.type !== 'hierba') this.burst('gold', plant.root.position, 4, { spread: .45, up: 1.5, y: .4, size: .7 });
       plant.ripe = ripe;

@@ -20,7 +20,12 @@ window.FallbackView = class {
     const frame = () => { this.draw(); requestAnimationFrame(frame); };
     requestAnimationFrame(frame);
   }
-  update(f) { this.farm = f; this.giants = f.cells.some(c => c?.type === 'calabaza') ? f.giants() : []; }
+  update(f) {
+    // Al reiniciar la misma misión, las plantas aparecen ya crecidas en vez de rebrotar todas.
+    if (this.farm && this.farm !== f && this.farm.mission === f.mission) for (const plant of f.cells) if (plant) this.shown.set(plant, plant.age / plant.max);
+    this.farm = f;
+    this.giants = f.cells.some(c => c?.type === 'calabaza') ? f.giants() : [];
+  }
   setPaint(hex) { this.coat = hex; this.dress(); }
   setSkin(champion) { this.champion = champion; this.dress(); }
   dress() { this.paint = this.champion ? '#f3b62f' : this.coat; }
