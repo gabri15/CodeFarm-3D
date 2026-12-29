@@ -1,11 +1,11 @@
 const assert=require('node:assert/strict');
-const {Farm,parse,execute}=require('./dist/logic.js');
+const {Farm,parse,execute}=require('./src/logic.js');
 const codes=['for i in range(4):\n    recolectar()\n    mover(Este)','for i in range(8):\n    sembrar("zanahoria")\n    mover(Este)\nesperar(4)\nfor i in range(8):\n    recolectar()\n    mover(Este)','for fila in range(8):\n    for columna in range(8):\n        if puede_recolectar():\n            recolectar()\n        mover(Este)\n    mover(Sur)'];
 codes.forEach((code,i)=>{const f=new Farm(i);[...execute(parse(code),f)];assert.equal(f.complete,true);console.log('Misión',i+1,': OK')});
 assert.throws(()=>[...execute(parse('mover(Abajo)'),new Farm())],/Nombre desconocido/);
 assert.throws(()=>[...execute(parse('while True:\n    pass'),new Farm())],/Límite/);
 console.log('Validación de errores y límite: OK');
-const {Research,missionNeeds}=require('./dist/progression.js');
+const {Research,missionNeeds}=require('./src/progression.js');
 let research=new Research();
 assert.throws(()=>research.validate(parse('for i in range(4):\n    recolectar()')),/Tecnología bloqueada/);
 assert.throws(()=>research.validate(parse('if True:\n    recolectar()')),/bloqueada/);

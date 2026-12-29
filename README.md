@@ -1,35 +1,57 @@
 # CodeFarm 3D
-Prototipo educativo original para navegador, sin servidor ni registro. La partida guarda los programas, las misiones completadas y el nivel seleccionado en localStorage.
 
-## Arquitectura
-- `dist/logic.js`: modelo de parcela de 8 × 8, misiones, parser e intérprete cooperativo de un subconjunto de Python.
-- `dist/world.js`: escena Babylon.js, representación low-poly, cámara y modelos procedurales.
-- `dist/fallback.js`: proyección isométrica mediante Canvas 2D para dispositivos sin WebGL.
-- `dist/app.js`: editor, ejecución/pausa/paso, persistencia y coordinación de vistas.
-- `dist/index.html`, `dist/style.css`: interfaz adaptable.
-- `dist/vendor/babylon.js`: distribución oficial del motor Babylon.js, licencia Apache-2.0.
+Videojuego educativo original para navegador, de automatización agrícola mediante programación. Incorpora un entorno 3D con Babylon.js, seis misiones y doce tecnologías desbloqueables. La partida se guarda localmente.
 
-Para ampliar: añade una misión en `missions`, define las condiciones de inicio y éxito en Farm, añade comandos en Farm.call, y agrega modelos de cultivos en FarmView.makePlant. El modelo no depende de Babylon.js. El intérprete no ejecuta JS arbitrario; limita los pasos a 15.000 por ejecución.
-El prototipo no ejecuta CPython ni admite imports, clases o librerías; las rutinas propias sin parámetros se desbloquean mediante el árbol tecnológico. El render principal requiere WebGL.
+## Código fuente y distribución
 
-## Progresión
-`dist/progression.js` contiene las doce tecnologías, costes, dependencias, requisitos de misiones y verificación previa del AST. Cada cosecha aporta 1 PI y cada primera misión completada aporta 4 PI. El estado se conserva en localStorage; se migra el progreso de la primera versión. Las seis misiones practican secuencias, for, if, riego, while/variables y rutinas sin parámetros. Las tecnologías se adquieren manualmente; no basta con escribir la sintaxis bloqueada.
+`src/` es la fuente editable del proyecto. `dist/` contiene la distribución generada a partir de `src/`.
 
+```text
+src/
+  index.html       Interfaz y punto de entrada
+  style.css        Estilos adaptables
+  app.js           Editor, controles y persistencia
+  logic.js         Granja, misiones e intérprete educativo
+  progression.js   Árbol tecnológico y requisitos
+  world.js         Escena y modelos low-poly de Babylon.js
+  fallback.js      Render isométrico para navegadores sin WebGL
+  vendor/          Babylon.js y su licencia Apache-2.0
+scripts/
+  build.cjs        Generador de dist/
+test.cjs           Pruebas automáticas del código fuente
+package.json       Comandos de construcción y pruebas
+dist/              Distribución lista para ejecutar
+```
 
-## Ejecutar en local
+El proyecto utiliza HTML, CSS y JavaScript nativos, sin transpilar ni minificar el código propio. La biblioteca Babylon.js se distribuye con el proyecto. No se necesitan dependencias de npm para construirlo.
 
-Con Python 3 instalado, desde la raíz del repositorio:
+## Desarrollo y ejecución
+
+Requisitos: Node.js 18 o posterior y Python 3 (para el servidor local de ejemplo).
 
 ```bash
+git clone https://github.com/gabri15/CodeFarm-3D.git
+cd CodeFarm-3D
+npm run build
 python -m http.server 8000 --directory dist
 ```
 
-Abre http://localhost:8000 en el navegador. Babylon.js está incluido, por lo que no se requiere descargar dependencias ni compilar.
+Abre http://localhost:8000. Para editar el juego, modifica `src/` y vuelve a ejecutar `npm run build`. También se puede servir directamente `src/` durante el desarrollo.
 
-## Pruebas automáticas
-
-Con Node.js instalado, ejecuta desde la raíz:
+## Pruebas
 
 ```bash
-node test.cjs
+npm test
 ```
+
+Las pruebas ejercitan las seis misiones, los límites del intérprete, los desbloqueos y la persistencia del árbol tecnológico.
+
+## Ampliación
+
+Añade misiones en `src/logic.js`, nuevas tecnologías en `src/progression.js`, y representa nuevos cultivos en `src/world.js` y `src/fallback.js`. El modelo de simulación está separado del motor gráfico.
+
+El intérprete admite un subconjunto educativo de Python (no ejecuta CPython); las rutinas sin parámetros se desbloquean mediante el árbol tecnológico. No admite importaciones ni bibliotecas externas. El motor principal requiere WebGL, con modo compatible alternativo.
+
+## Progresión
+
+Cada cosecha aporta 1 punto de investigación y completar una misión por primera vez aporta 4 puntos. Las doce tecnologías se adquieren manualmente y desbloquean instrucciones y estructuras sintácticas. Las seis misiones practican secuencias, bucles, condicionales, riego, variables y rutinas reutilizables.
