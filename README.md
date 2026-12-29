@@ -26,7 +26,7 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 - 🛒 **Tienda** para gastar la cosecha en adornos, prendas y mascota, y 🚩 **banderas** que se ganan cultivando.
 - 📅 **Reto diario** con racha y un aspecto de campeón a los 7 días.
 - 🤖 **NEO con carácter:** saluda, celebra, se extraña y se duerme. También se personaliza con colores y sombreros.
-- 💾 **Guardado automático** en el navegador, sin cuentas.
+- 💾 **Guardado automático** en el navegador y, si se activan las cuentas, también en la nube.
 - 📱 **Diseño adaptable** y vista 2D si no hay WebGL.
 
 ## 🎯 Cómo se juega
@@ -233,6 +233,16 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 
 Hay 9 tipos de reto: el camino de maíz, columnas alternas, encargo de arbustos, plantas sedientas, jardín en cruz, pedido especial, solo los más grandes, cactus en fila, el laberinto de hoy.
 
+## 👤 Cuentas y clasificación
+
+Con [Supabase](https://supabase.com) configurado, cada jugador entra con correo y contraseña, o con Google, y sigue su partida en cualquier ordenador.
+
+- 💾 **Guardado automático:** cada pocos segundos, y también sin conexión. Si hay dos partidas distintas, el jugador elige cuál conservar.
+- 📊 **Panel de administración:** en `admin.html`, solo para administradores. Muestra la clasificación por estrellas, misiones, retos, racha, compras, logros y tiempo de juego, y el detalle de cada jugador.
+- 🔌 **Sin configurar,** el juego funciona sin cuentas y guarda la partida en el navegador.
+
+📘 Cómo activarlo: [docs/CUENTAS.md](docs/CUENTAS.md).
+
 ## 🌾 Cultivos
 
 |  | Planta | Ciclos hasta madurar | Particularidad |
@@ -299,6 +309,7 @@ Los nombres en español y en inglés funcionan siempre, sea cual sea el idioma e
 | 🖼️ | Canvas 2D | Vista alternativa sin WebGL |
 | 🔊 | Web Audio API | Sonidos sintetizados, sin archivos de audio |
 | 💾 | localStorage | Partida, idioma y sonido |
+| 👤 | Supabase (opcional) | Cuentas, partidas en la nube y clasificación |
 | 🟢 | Node.js 18 o posterior | Construcción y pruebas, sin dependencias de npm |
 | ⚙️ | GitHub Actions y GitHub Pages | Pruebas y publicación |
 
@@ -336,6 +347,9 @@ flowchart TD
    market.js           Tienda, banderas y racha
    daily.js            Generador del reto diario
    yard.js             Interfaz de la tienda, el reto y el bocadillo de NEO
+   config.js           Dirección y clave pública de Supabase
+   cloud.js            Cuentas, sincronización y tiempo de juego
+   admin.html/js/css   Panel de administración
    logic.js            Simulación de la granja y comandos de NEO
    progression.js      Árbol, estrellas, logros y partida guardada
    autocomplete.js     Catálogo de comandos y sugerencias
@@ -344,9 +358,11 @@ flowchart TD
    flag.js             Dibujos de las banderas
    world.js            Escena 3D
    fallback.js         Vista 2D
-   vendor/             Babylon.js y su licencia Apache-2.0
+   vendor/             Babylon.js (Apache-2.0) y el cliente de Supabase (MIT)
 📁 dist/               Distribución generada desde src/
 📁 scripts/build.cjs   Generador de dist/
+📁 supabase/schema.sql Tablas, permisos y funciones de las cuentas
+📁 docs/CUENTAS.md     Guía para activar las cuentas
 📁 .github/workflows/  Pruebas y publicación
 🧪 test.cjs            Pruebas automáticas
 ```
@@ -387,6 +403,11 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 📌 En una copia del repositorio, activa **Settings → Pages → Source: GitHub Actions**. Con una cuenta gratuita, el repositorio debe ser público.
 
 ## 📝 Historial de cambios
+
+### 👤 3.3: cuentas y clasificación
+- Registro y entrada con correo y contraseña o con Google.
+- La partida se guarda en la cuenta y se puede seguir en otro ordenador.
+- Panel de administración con clasificación, tiempo de juego, retos y compras.
 
 ### 🛒 3.2: tienda, reto diario y un NEO con carácter
 - Tienda con 11 artículos que se pagan con la cosecha.

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#172c25">
+<title>CodeFarm 3D · Admin</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">✳</div><div><b>CodeFarm<span> 3D</span></b><small data-c="adminTitle"></small></div></div>
+  <div class="headright"><a class="adminLink" href="./" data-c="toGame"></a><button id="outBtn" class="ghost" data-c="signOut" hidden></button></div>
+</header>
+<div class="board" id="board" hidden>
+  <div class="tiles" id="tiles"></div>
+  <div class="boardTools"><input id="search" type="search"><button id="refresh" data-c="refresh"></button></div>
+  <div class="tableWrap"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="muted" id="empty" hidden></p>
+  <p class="muted" data-c="boardNote"></p>
+</div>
+<p class="boardMessage" id="message" role="status"></p>
+<dialog id="player" class="playerDialog"><div class="dialoghead"><h2 id="playerName"></h2><button id="playerClose">×</button></div><div id="playerBody"></div></dialog>
+<script src="vendor/supabase.js"></script>
+<script src="i18n/es.js"></script>
+<script src="i18n/en.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n.js"></script>
+<script src="interpreter.js"></script>
+<script src="missions.js"></script>
+<script src="market.js"></script>
+<script src="logic.js"></script>
+<script src="progression.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

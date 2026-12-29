@@ -4,7 +4,8 @@ const { Research, techs, branches, byId, missionNeeds, sanitizeSave, rewards, st
 const $ = id => document.getElementById(id);
 const t = I18n.t;
 const ui = (key, ...values) => t('ui.' + key, ...values);
-const SAVE_KEY = 'codefarm-v2';
+// Cada cuenta tiene su propia copia en el navegador (cloud.js).
+const SAVE_KEY = Cloud.saveKey;
 const OLD_SAVE_KEY = 'codefarm-v1';
 const SOUND_KEY = 'codefarm-sound';
 const LANGUAGE_KEY = 'codefarm-lang';
@@ -20,7 +21,7 @@ function readSave(key) { try { return JSON.parse(read(key)); } catch { return nu
 I18n.set(I18n.detect([new URLSearchParams(location.search).get('lang'), read(LANGUAGE_KEY), ...(navigator.languages || [])].filter(Boolean)));
 
 // Las partidas de la campaña anterior conservan la investigación y la pintura.
-const old = read(SAVE_KEY) === null ? readSave(OLD_SAVE_KEY) : null;
+const old = !Cloud.user && read(SAVE_KEY) === null ? readSave(OLD_SAVE_KEY) : null;
 const migrated = !!old?.research;
 const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint } : readSave(SAVE_KEY));
 let { level, unlocked, stars, codes, briefed, stats, paint, hat } = saved;
@@ -51,7 +52,11 @@ const editor = new CodeEditor({
   getContext: () => ({ owned: research.owned, recommended: current().show })
 });
 
-function save() { write(SAVE_KEY, JSON.stringify({ level, unlocked, stars, codes, briefed, stats, achievements: [...earned], paint, hat, yard: yard.json(), research: research.json() })); }
+function save() {
+  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, stats, achievements: [...earned], paint, hat, yard: yard.json(), research: research.json() });
+  write(SAVE_KEY, text);
+  Cloud.saved(text);
+}
 function log(message, cls = '') {
   const row = el('div', cls, '› ' + message);
   $('log').append(row);
@@ -546,6 +551,8 @@ $('clearBtn').onclick = () => $('log').replaceChildren();
 $('restoreBtn').onclick = () => { if (running) return; delete codes[current().id]; resetFarm(); editor.value = startCode(); save(); update(); log(ui('logRestored')); };
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !document.querySelector('dialog[open]')) { e.preventDefault(); $('runBtn').click(); } });
 
+$('accountBtn').onclick = () => { Cloud.drawAccount(); openDialog('account'); };
+
 // --- Guía ---
 function drawGuide() {
   $('apiList').replaceChildren(...Autocomplete.reference().map(r => {
@@ -577,6 +584,8 @@ function drawLanguage() {
   }
   const [north, east, south, west] = ui('compass').split(',');
   [...$('compass').querySelectorAll('b,i')].forEach((node, i) => { node.textContent = [north, west, east, south][i]; });
+  if (Cloud.user) $('saveNote').textContent = t('cloud.saveNote');
+  Cloud.drawAccount();
   drawSound();
   drawGuide();
   drawPerks();

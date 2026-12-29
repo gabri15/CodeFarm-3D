@@ -17,6 +17,7 @@
     <button id="trophyBtn" class="ghost" data-label="trophies">🏆 <b id="trophyCount"></b></button>
     <button id="helpBtn" class="ghost" data-label="guide">?<span> &nbsp;<span data-t="guide"></span></span></button>
     <button id="soundBtn" class="ghost"></button>
+    <button id="accountBtn" class="ghost accountBtn" hidden></button>
     <select id="language" data-label="language"></select>
   </div>
 </header>
@@ -34,7 +35,7 @@
       <div><small data-t="techs"></small><strong id="techCount"></strong></div>
       <button id="treeSide" class="ghost" data-t="openTree"></button>
     </div>
-    <p class="muted saveNote" data-t="saveNote"></p>
+    <p id="saveNote" class="muted saveNote" data-t="saveNote"></p>
   </aside>
 
   <section class="workspace">
@@ -108,6 +109,8 @@
 
 <dialog id="trophies"><div class="dialoghead"><h2 data-t="trophies"></h2><button data-close data-label="close">×</button></div><div id="trophyList"></div></dialog>
 
+<dialog id="account"><div class="dialoghead"><h2 data-t="account"></h2><button data-close data-label="close">×</button></div><div id="accountBody" class="accountBody"></div></dialog>
+
 <dialog id="shop" class="shopDialog">
   <div class="dialoghead"><h2>🛒 <span data-t="shop"></span></h2><button data-close data-label="close">×</button></div>
   <p class="muted" data-t="shopIntro"></p>
@@ -160,6 +163,12 @@
 <script src="fallback.js"></script>
 <script src="editor.js"></script>
 <script src="yard.js"></script>
-<script src="app.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script>
+// app.js lee la partida al cargarse: espera a que la cuenta esté lista.
+Cloud.start(() => document.body.append(Object.assign(document.createElement('script'), { src: 'app.js' })));
+</script>
 </body>
 </html>
