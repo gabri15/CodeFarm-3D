@@ -84,6 +84,8 @@ window.GameSound = class {
       case 'print': this.tone(1100, { length: .04, volume: .1 }); break;
       case 'click': this.tone(620, { to: 760, length: .05, volume: .12 }); break;
       case 'unlock': this.melody([392, 523, 659, 784], .09, { length: .3, type: 'triangle', volume: .24 }); this.noise(4000, { at: .3, to: 7000, length: .4, volume: .05 }); break;
+      case 'buy': this.melody([784, 1047, 1319], .07, { length: .18, type: 'triangle', volume: .22 }); this.noise(5200, { at: .12, length: .12, volume: .07 }); break;
+      case 'pop': this.tone(480, { to: 720, length: .06, type: 'triangle', volume: .07 }); break;
       case 'complete': this.melody([523, 659, 784, 1047, 784, 1047], .12, { length: .34, type: 'triangle', volume: .26 }); this.tone(262, { length: .8, volume: .18 }); break;
     }
   }

@@ -26,6 +26,9 @@ const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint
 let { level, unlocked, stars, codes, briefed, stats, paint, hat } = saved;
 let earned = new Set(saved.achievements);
 let research = new Research(saved.research);
+let yard = new Market.Yard(saved.yard, stats.byType);
+// Reto diario en curso, o null en la campaña.
+let daily = null;
 
 let farm = null, iterator = null, timer = null, running = false, finished = false;
 let view = null, wasComplete = false, credited = 0, counted = {}, ripeCount = 0, hintsShown = 0, pending = null;
@@ -33,6 +36,9 @@ const lessons = [];
 const sound = new GameSound(read(SOUND_KEY) !== 'off');
 
 const text = (i, field) => t('missions.' + missions[i].id + '.' + field);
+const current = () => daily || missions[level];
+// Texto de lo que se está jugando.
+const here = field => daily ? dailyText(daily, field) : text(level, field);
 const techName = id => t('tech.' + id + '.0');
 const completed = () => new Set(stars.flatMap((bits, i) => bits ? [i] : []));
 const needFor = i => research.pathTo(missionNeeds[i]);
@@ -41,11 +47,11 @@ const starterCode = i => I18n.code(missions[i].code, text(i, 'c'));
 while (level > 0 && needFor(level).length) level--;
 
 const editor = new CodeEditor({
-  onChange: value => { stop(); iterator = null; finished = false; codes[missions[level].id] = value; save(); update(); },
-  getContext: () => ({ owned: research.owned, recommended: missions[level].show })
+  onChange: value => { stop(); iterator = null; finished = false; codes[current().id] = value; save(); update(); },
+  getContext: () => ({ owned: research.owned, recommended: current().show })
 });
 
-function save() { write(SAVE_KEY, JSON.stringify({ level, unlocked, stars, codes, briefed, stats, achievements: [...earned], paint, hat, research: research.json() })); }
+function save() { write(SAVE_KEY, JSON.stringify({ level, unlocked, stars, codes, briefed, stats, achievements: [...earned], paint, hat, yard: yard.json(), research: research.json() })); }
 function log(message, cls = '') {
   const row = el('div', cls, '› ' + message);
   $('log').append(row);
@@ -130,11 +136,11 @@ function raiseToasts() {
   if (box.matches(':popover-open')) box.hidePopover();
   if (box.children.length) box.showPopover();
 }
-function toast({ id, icon }) {
-  const [name, description] = t('achievement.' + id);
+function toast({ id, icon }) { showToast(icon, ui('achievement'), ...t('achievement.' + id)); }
+function showToast(icon, kind, name, description) {
   const row = el('div', 'toast');
   const body = el('div');
-  body.append(el('small', '', ui('achievement')), el('b', '', name), el('p', '', description));
+  body.append(el('small', '', kind), el('b', '', name), el('p', '', description));
   row.append(el('span', '', icon), body);
   $('toasts').append(row);
   while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
@@ -144,7 +150,7 @@ function toast({ id, icon }) {
   setTimeout(close, 8000);
 }
 function checkAchievements(error = null) {
-  const state = { farm, stats, stars, completed: completed(), research, error };
+  const state = { farm, stats, stars, completed: completed(), research, error, yard };
   const fresh = achievements.filter(a => !earned.has(a.id) && a.check(state));
   if (!fresh.length) return;
   for (const a of fresh) { earned.add(a.id); toast(a); log(ui('achievement') + ': ' + t('achievement.' + a.id + '.0'), 'logok'); }
@@ -229,6 +235,7 @@ function drawTree() {
   }));
 }
 $('treeBtn').onclick = $('treeSide').onclick = () => openTree();
+$('shopBtn').onclick = openShop;
 $('trophyBtn').onclick = () => openDialog('trophies');
 $('helpBtn').onclick = () => openDialog('guide');
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close();
@@ -237,6 +244,8 @@ $('acceptNew').onclick = () => {
   stop();
   research = new Research();
   ({ unlocked, stars, codes, briefed, stats, paint, hat } = sanitizeSave(null));
+  yard = new Market.Yard({}, stats.byType);
+  drawLook();
   earned = new Set();
   pending = null;
   $('confirmNew').close();
@@ -263,7 +272,8 @@ function drawPerks() {
     b.title = t('paints.' + i);
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', i === paint);
-    b.onclick = () => { paint = i; save(); drawPerks(); };
+    // Elegir un color vuelve al aspecto clásico.
+    b.onclick = () => { paint = i; yard.skin = false; save(); drawPerks(); drawLook(); };
     return b;
   }));
   $('hatRow').hidden = !research.has('hats');
@@ -281,12 +291,12 @@ function drawMissions() {
   missions.forEach((m, i) => {
     if (!i || missions[i - 1].chapter !== m.chapter) rows.push(el('h3', 'chapter', (m.chapter + 1) + '. ' + t('chapters.' + m.chapter)));
     const locked = i > unlocked || needFor(i).length > 0;
-    const b = el('button', 'mission' + (i === level ? ' active' : '') + (i <= unlocked && locked ? ' techlocked' : ''));
+    const b = el('button', 'mission' + (i === level && !daily ? ' active' : '') + (i <= unlocked && locked ? ' techlocked' : ''));
     b.disabled = i > unlocked;
-    if (i === level) b.setAttribute('aria-current', 'true');
+    if (i === level && !daily) b.setAttribute('aria-current', 'true');
     const label = el('span');
     label.append(el('b', '', text(i, 'title')), el('small', '', text(i, 'topic')));
-    b.append(el('span', 'num', i + 1), label, el('span', 'marker', stars[i] ? starLine(stars[i]) : locked ? '🔒' : i === level ? '●' : ''));
+    b.append(el('span', 'num', i + 1), label, el('span', 'marker', stars[i] ? starLine(stars[i]) : locked ? '🔒' : i === level && !daily ? '●' : ''));
     b.onclick = () => loadLevel(i);
     rows.push(b);
   });
@@ -297,12 +307,13 @@ function drawMissions() {
 }
 function showCurrentMission() {
   const list = $('missionList'), current = list.querySelector('.active');
+  if (!current) return;
   if (list.scrollWidth > list.clientWidth) list.scrollLeft = current.offsetLeft - list.offsetLeft - 40;
   else list.scrollTop = current.offsetTop - list.offsetTop - list.clientHeight / 2;
 }
 function resetFarm() {
   stop();
-  farm = new Farm(level, research.owned);
+  farm = new Farm(daily || level, research.owned);
   credited = 0;
   counted = {};
   iterator = null;
@@ -311,11 +322,28 @@ function resetFarm() {
   ripeCount = Infinity;
   editor.setLine(null);
 }
+// Entra en el reto de hoy, o vuelve a la campaña si ya se está jugando.
+function toggleDaily() {
+  if (daily) { loadLevel(level); return; }
+  daily = makeChallenge();
+  pending = null;
+  resetFarm();
+  hintsShown = 0;
+  $('log').replaceChildren();
+  drawMission();
+  drawMissions();
+  drawDaily();
+  update();
+  explain(dailyBriefing(daily));
+  save();
+}
+$('dailyBtn').onclick = toggleDaily;
 function loadLevel(i) {
   if (i > unlocked || i >= missions.length) return;
   const missing = needFor(i);
   if (missing.length) { pending = i; openTree(ui('needTech', text(i, 'title'), missing.map(techName).join(', '))); return; }
   pending = null;
+  daily = null;
   level = i;
   resetFarm();
   hintsShown = 0;
@@ -324,18 +352,20 @@ function loadLevel(i) {
   drawMission();
   drawMissions();
   showCurrentMission();
+  drawDaily();
   update();
   if (!briefed.includes(i)) { briefed.push(i); explain(briefing(i)); }
   save();
 }
 // Textos de la misión actual; también al cambiar de idioma.
+const startCode = () => daily ? I18n.code(daily.code, here('c')) : starterCode(level);
 function drawMission() {
-  const m = missions[level];
-  editor.value = codes[m.id] ?? starterCode(level);
+  const m = current();
+  editor.value = codes[m.id] ?? startCode();
   editor.showPosition();
-  $('missionTitle').textContent = (level + 1) + '. ' + text(level, 'title');
-  $('missionSteps').replaceChildren(...text(level, 'steps').map(s => el('li', '', s)));
-  $('objectiveLabel').textContent = text(level, 'goal');
+  $('missionTitle').textContent = (daily ? '📅 ' : (level + 1) + '. ') + here('title');
+  $('missionSteps').replaceChildren(...here('steps').map(s => el('li', '', s)));
+  $('objectiveLabel').textContent = here('goal');
   const reference = Autocomplete.reference();
   $('quickCommands').replaceChildren(...m.show.map(id => {
     const item = reference.find(r => r.id === id);
@@ -347,11 +377,11 @@ function drawMission() {
   drawHints();
 }
 function drawHints() {
-  const hints = text(level, 'hints');
+  const hints = here('hints');
   const box = $('hintText');
   box.hidden = !hintsShown;
   box.replaceChildren(...hints.slice(0, hintsShown).map(h => el('p', '', h)));
-  if (hintsShown > hints.length) box.append(el('p', '', ui('solution')), el('pre', '', I18n.code(missions[level].solution)));
+  if (hintsShown > hints.length) box.append(el('p', '', ui('solution')), el('pre', '', I18n.code(current().solution)));
   $('hintBtn').hidden = hintsShown > hints.length;
   $('hintBtn').textContent = '✦  ' + ui(!hintsShown ? 'hint' : hintsShown < hints.length ? 'hintMore' : 'hintSolution');
 }
@@ -364,12 +394,25 @@ function creditHarvest() {
     counted[type] = n;
     stats.byType[type] = (stats.byType[type] || 0) + fresh;
     stats.harvested += fresh;
+    const isNew = Object.hasOwn(Market.flags, type) && yard.hasFlag(type) && stats.byType[type] - fresh < Market.flags[type];
+    yard.harvested(type);
+    if (yard.flag === 'auto') view?.setFlag(yard.shownFlag);
+    if (isNew) flagToast(type);
   }
   const points = Math.min(rewards.harvestCap, Math.floor(farm.harvested / rewards.harvestPerPoint));
   if (points > credited) { research.add(points - credited); credited = points; }
 }
 function completeMission() {
   wasComplete = true;
+  if (daily) {
+    log(ui('dailyDone'), 'logok');
+    sound.play('complete');
+    view?.celebrate();
+    say('win', { force: true });
+    completeDaily();
+    save();
+    return;
+  }
   const bits = starsFor(farm, editor.value);
   const before = stars[level];
   const newStars = starCount(before | bits) - starCount(before);
@@ -380,12 +423,13 @@ function completeMission() {
   log(ui('logMission'), 'logok');
   sound.play('complete');
   view?.celebrate();
+  say('win', { force: true });
   drawMissions();
   lessons.push(completion(level, points, bits));
   save();
 }
 function update(event = null) {
-  const m = missions[level];
+  const m = current();
   creditHarvest();
   if (farm.complete && !wasComplete) completeMission();
   $('position').textContent = '(' + farm.x + ', ' + farm.z + ')';
@@ -395,15 +439,16 @@ function update(event = null) {
   $('objectiveCount').textContent = Math.min(farm.progress, m.target) + ' / ' + m.target;
   $('objectiveBar').style.width = Math.min(100, farm.progress / m.target * 100) + '%';
   $('missionExtra').hidden = !m.extra;
-  if (m.extra) $('missionExtra').textContent = (farm.extraReady ? '✓ ' : '○ ') + text(level, 'extra');
+  if (m.extra) $('missionExtra').textContent = (farm.extraReady ? '✓ ' : '○ ') + here('extra');
   $('missionLimit').hidden = !m.limit;
   if (m.limit) $('missionLimit').textContent = ui('limit', farm.ticks, m.limit);
   const failure = !wasComplete && farm.failure;
   $('missionFail').hidden = !failure;
-  if (failure) $('missionFail').textContent = (failure === 'time' ? ui('timeOver', m.limit) : text(level, 'rule')) + ' ' + ui('retry');
+  if (failure) $('missionFail').textContent = (failure === 'time' ? ui('timeOver', m.limit) : here('rule')) + ' ' + ui('retry');
   $('objectiveBar').classList.toggle('failed', !!failure);
-  $('missionStars').replaceChildren(...[[1, ui('starDone')], [2, ui('starFast', m.par[0])], [4, ui('starShort', m.par[1])]].map(([bit, label]) => el('li', stars[level] & bit ? 'won' : '', (stars[level] & bit ? '★ ' : '☆ ') + label)));
-  $('nextBtn').hidden = !stars[level] || level === missions.length - 1;
+  $('missionStars').hidden = !!daily;
+  if (!daily) $('missionStars').replaceChildren(...[[1, ui('starDone')], [2, ui('starFast', m.par[0])], [4, ui('starShort', m.par[1])]].map(([bit, label]) => el('li', stars[level] & bit ? 'won' : '', (stars[level] & bit ? '★ ' : '☆ ') + label)));
+  $('nextBtn').hidden = !!daily || !stars[level] || level === missions.length - 1;
   if (!$('nextBtn').hidden) $('nextBtn').textContent = ui(needFor(level + 1).length ? 'nextResearch' : 'next');
   drawResearch();
   view?.update(farm, event);
@@ -418,6 +463,7 @@ function update(event = null) {
   $('stepBtn').disabled = running;
   editor.readOnly = running;
   if (event) checkAchievements();
+  if (!wasComplete) react(event);
 }
 
 // --- Ejecución ---
@@ -429,6 +475,7 @@ function fail(e) {
   log(e.message, 'logerr');
   sound.play('error');
   update();
+  say('error', { mood: 'confused', seconds: 4, force: true });
   if (e.line) { editor.setLine(e.line, true); $('lineStatus').textContent = e.message; }
   save();
   checkAchievements(e.key || 'error');
@@ -442,10 +489,12 @@ function start() {
     log(ui('emptyProgram'), 'logerr');
     $('lineStatus').textContent = ui('emptyProgram');
     sound.play('error');
+    say('empty', { mood: 'confused', force: true });
     $('code').focus();
     return false;
   }
   resetFarm();
+  hush();
   try { iterator = execute(research.validate(parse(editor.value)), farm); stats.runs++; return true; } catch (e) { fail(e); return false; }
 }
 function finish() {
@@ -457,6 +506,7 @@ function finish() {
   editor.showPosition();
   log(ui('logDone'));
   update();
+  if (!wasComplete) say('finish', { force: true });
   checkAchievements();
   save();
   setTimeout(showLesson, 700);
@@ -484,15 +534,15 @@ function step() {
   } catch (e) { fail(e); return false; }
 }
 function loop() { if (running && step() && running) timer = setTimeout(loop, speeds[speedIndex() - 1]); }
-$('runBtn').onclick = () => { if (running || !start()) return; running = true; update(); loop(); };
+$('runBtn').onclick = () => { const fresh = !iterator; if (running || !start()) return; if (fresh) say('go', { seconds: 1.6 }); running = true; update(); loop(); };
 $('pauseBtn').onclick = () => { stop(); update(); log(ui('logPaused')); showLesson(); };
 $('stepBtn').onclick = () => { step(); };
 $('resetBtn').onclick = () => { resetFarm(); log(ui('logReset')); update(); showLesson(); };
 $('nextBtn').onclick = () => { if (running) stop(); loadLevel(level + 1); };
-$('explainBtn').onclick = () => { if (running) { stop(); update(); } explain(briefing(level)); };
+$('explainBtn').onclick = () => { if (running) { stop(); update(); } explain(daily ? dailyBriefing(daily) : briefing(level)); };
 $('hintBtn').onclick = () => { hintsShown++; drawHints(); };
 $('clearBtn').onclick = () => $('log').replaceChildren();
-$('restoreBtn').onclick = () => { if (running) return; delete codes[missions[level].id]; resetFarm(); editor.value = starterCode(level); save(); update(); log(ui('logRestored')); };
+$('restoreBtn').onclick = () => { if (running) return; delete codes[current().id]; resetFarm(); editor.value = startCode(); save(); update(); log(ui('logRestored')); };
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !document.querySelector('dialog[open]')) { e.preventDefault(); $('runBtn').click(); } });
 
 // --- Guía ---
@@ -512,7 +562,7 @@ function drawSound() {
   $('soundBtn').setAttribute('aria-label', $('soundBtn').title);
 }
 $('soundBtn').onclick = () => { sound.setEnabled(!sound.enabled); write(SOUND_KEY, sound.enabled ? 'on' : 'off'); drawSound(); };
-for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => sound.wake(), true);
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { sound.wake(); awake(); }, true);
 document.addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#runBtn,#stepBtn')) sound.play('click'); });
 
 // --- Idioma ---
@@ -539,6 +589,8 @@ $('language').onchange = () => {
   drawLanguage();
   drawMission();
   drawMissions();
+  drawDaily();
+  hush();
   $('log').replaceChildren();
   log(ui('connected'));
   update();
@@ -557,10 +609,16 @@ $('cameraReset').onclick = () => view?.resetCamera();
 let heading = null;
 function updateCompass() {
   if (view && view.heading !== heading) { heading = view.heading; $('compass').style.setProperty('--heading', heading + 'rad'); }
+  placeBubble();
   requestAnimationFrame(updateCompass);
 }
 updateCompass();
 drawLanguage();
 loadLevel(level);
+drawLook();
+say('hello', { mood: 'wave', seconds: 4 });
+setInterval(watchIdle, 1000);
+// El reto cambia a medianoche aunque la página siga abierta.
+setInterval(() => { if (!daily) drawDaily(); }, 60000);
 if (migrated) log(ui('migrated'), 'logok');
 if (view instanceof FallbackView) log(ui('compat'));

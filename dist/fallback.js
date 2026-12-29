@@ -21,7 +21,21 @@ window.FallbackView = class {
     requestAnimationFrame(frame);
   }
   update(f) { this.farm = f; this.giants = f.cells.some(c => c?.type === 'calabaza') ? f.giants() : []; }
-  setPaint(hex) { this.paint = hex; }
+  setPaint(hex) { this.coat = hex; this.dress(); }
+  setSkin(champion) { this.champion = champion; this.dress(); }
+  dress() { this.paint = this.champion ? '#f3b62f' : this.coat; }
+  setFlag(id) { this.cloth = id; }
+  setDecor(ids) { this.decor = ids; }
+  setMood(name, seconds = 0) { this.moodName = name; this.moodUntil = seconds ? performance.now() + seconds * 1000 : Infinity; }
+  headPoint() { return this.frame && this.farm ? this.point(this.rx, this.rz, 1.35) : null; }
+  emoji([x, y], icon, size) {
+    const c = this.ctx;
+    c.font = size + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = '#26372b';
+    c.fillText(icon, x, y);
+  }
   setHat(index) { this.hat = index; }
   celebrate() { this.party = performance.now(); }
   turn(angle) { this.camera.alpha += angle; }
@@ -115,12 +129,16 @@ window.FallbackView = class {
       const y = since < 1.3 ? Math.abs(Math.sin(since * 7)) * .35 : 0;
       this.flag(x + .2, z - .2, y);
       this.cube(x - .34, z - .29, .23 + y, .68, .58, .22, '#34564c', '#213b39', '#31534b');
-      this.cube(x - .27, z - .23, .45 + y, .54, .46, .39, this.paint, '#b8c5ac', '#d4ddc4');
-      this.cube(x - .28, z - .24, .88 + y, .56, .48, .28, this.paint, '#a6bbad', '#d5dec7');
+      this.cube(x - .27, z - .23, .45 + y, .54, .46, .39, this.paint, ...(this.champion ? ['#b9801a', '#dca024'] : ['#b8c5ac', '#d4ddc4']));
+      this.cube(x - .28, z - .24, .88 + y, .56, .48, .28, this.paint, ...(this.champion ? ['#b9801a', '#dca024'] : ['#a6bbad', '#d5dec7']));
       const [cx, cy] = this.point(x, z, 1 + y);
       const c = this.ctx;
       c.fillStyle = '#153a45'; c.fillRect(cx - s * .19, cy - s * .08, s * .38, s * .14);
-      c.fillStyle = '#7ed6bc'; for (const e of [-.12, .06]) c.fillRect(cx + s * e, cy - s * .045, s * .06, s * .055);
+      const asleep = this.moodName === 'sleep' && performance.now() < this.moodUntil, wears = id => this.decor?.includes(id);
+      c.fillStyle = '#7ed6bc'; for (const e of [-.12, .06]) c.fillRect(cx + s * e, cy - s * (asleep ? .02 : .045), s * .06, s * (asleep ? .015 : .055));
+      if (wears('glasses')) { c.fillStyle = '#11181c'; for (const e of [-.19, .02]) c.fillRect(cx + s * e, cy - s * .08, s * .17, s * .11); c.fillRect(cx - s * .05, cy - s * .06, s * .1, s * .025); }
+      if (wears('scarf')) { const [bx, by] = this.point(x, z, .86 + y); c.fillStyle = '#c9483d'; c.fillRect(bx - s * .3, by - s * .05, s * .6, s * .1); c.fillRect(bx + s * .08, by, s * .12, s * .3); }
+      if (this.champion) this.emoji(this.point(x, z, .5 + y), '⭐', s * .24);
       if (!this.hat) return;
       const color = ['#d9c46a', '#c9483d', '#f0bd3f', '#3f62a8'][this.hat - 1], [hx, hy] = this.point(x, z, 1.2 + y);
       if (this.hat !== 3) this.blob([hx, hy], s * .4, s * .16, color);
@@ -138,7 +156,9 @@ window.FallbackView = class {
       list.push({ kind, x: c + Math.sin(a) * d, z: c + Math.cos(a) * d, size: .8 + random() * .7 });
     }
     this.sceneryFor = n;
-    return this.sceneryList = list;
+    // Los pinos dejan sitio a los adornos de la tienda.
+    const places = Object.values(Market.spots(n));
+    return this.sceneryList = list.filter(p => p.kind !== 'pine' || !places.some(([e, north]) => { const dx = p.x - c - e, dz = p.z - c + north; return Math.abs(dx) < 1.9 && dz > -1 && dz < 3.2; }));
   }
   pine(x, z, size) {
     const { s } = this.frame;
@@ -150,11 +170,11 @@ window.FallbackView = class {
     const { s } = this.frame, foot = this.point(x, z, .8 + y), [px, py] = this.point(x, z, 1.95 + y), now = performance.now() / 260;
     this.line(foot, [px, py], Math.max(2, s * .04), '#b9c2c0');
     if (!this.flagImage) { this.flagImage = new Image(); this.flagImage.src = globalThis.FLAG_IMAGE; }
-    const image = this.flagImage, width = s * 1.6, height = s * .4, steps = 24;
+    const crop = this.cloth && this.cloth !== 'esalab', image = crop ? flagCanvas(this.cloth) : this.flagImage, ready = crop || (image.complete && image.naturalWidth), wide = crop ? image.width : image.naturalWidth, tall = crop ? image.height : image.naturalHeight, width = s * 1.6, height = s * .4, steps = 24;
     // El logotipo se dibuja en franjas verticales, cada una un poco más arriba o abajo.
-    if (image.complete && image.naturalWidth) for (let k = 0; k < steps; k++) {
+    if (ready) for (let k = 0; k < steps; k++) {
       const dy = Math.sin(now - k * .27) * s * .03 * Math.min(1, k / 8);
-      this.ctx.drawImage(image, image.naturalWidth * k / steps, 0, image.naturalWidth / steps, image.naturalHeight, px + width * k / steps, py + s * .04 + dy, width / steps + .6, height);
+      this.ctx.drawImage(image, wide * k / steps, 0, wide / steps, tall, px + width * k / steps, py + s * .04 + dy, width / steps + .6, height);
     }
     this.blob([px, py], s * .05, s * .05, '#f5d276');
   }
@@ -185,6 +205,15 @@ window.FallbackView = class {
     });
     const items = [this.robot(dt)];
     for (const { x, z, size, kind } of scenery) if (kind === 'pine') items.push({ x, z, draw: () => this.pine(x, z, size) });
+    // Adornos de la tienda: aquí se dibujan como figuras planas.
+    const middle = (n - 1) / 2, places = Market.spots(n);
+    for (const id of this.decor || []) {
+      if (id === 'chick') { this.px = (this.px ?? this.rx) + (this.rx - .55 - (this.px ?? this.rx)) * Math.min(1, dt * 6); this.pz = (this.pz ?? this.rz) + (this.rz + .3 - (this.pz ?? this.rz)) * Math.min(1, dt * 6); const x = this.px, z = this.pz; items.push({ x, z, draw: () => this.emoji(this.point(x, z, .2), '🐥', this.frame.s * .4) }); }
+      if (!places[id]) continue;
+      const { icon } = Market.itemById[id], big = { windmill: 1.5, statue: 1.1, flowers: .42, hens: .6, hives: .55 }[id] || .9;
+      const many = { flowers: Array.from({ length: n }, (_, k) => [k - middle, 0]), hens: [[0, 0], [.8, .3], [-.7, -.3]], sheep: [[0, 0], [-1, 1]], hives: [[0, 0], [.9, .2]] }[id] || [[0, 0]];
+      for (const [dx, dz] of many) { const x = middle + places[id][0] + dx, z = middle - places[id][1] - dz; items.push({ x, z, draw: () => { const p = this.point(x, z), size = this.frame.s * big; this.blob(p, size * .4, size * .16, '#3f5f2f55'); this.emoji(p, icon, size); } }); }
+    }
     const covered = new Set();
     for (const g of this.giants || []) {
       for (let k = 0; k < g.n * g.n; k++) covered.add(f.index(g.x + k % g.n, g.z + Math.floor(k / g.n)));

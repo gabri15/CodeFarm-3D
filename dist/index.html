@@ -13,6 +13,7 @@
   <div class="brand"><div class="logo">✳</div><div><b>CodeFarm<span> 3D</span></b><small data-t="tagline"></small></div></div>
   <div class="headright">
     <button id="treeBtn" class="researchBtn" data-label="tree">✳ <span data-t="tree"></span> <b id="headerRP"></b></button>
+    <button id="shopBtn" class="ghost" data-label="shop">🛒<span> &nbsp;<span data-t="shop"></span></span></button>
     <button id="trophyBtn" class="ghost" data-label="trophies">🏆 <b id="trophyCount"></b></button>
     <button id="helpBtn" class="ghost" data-label="guide">?<span> &nbsp;<span data-t="guide"></span></span></button>
     <button id="soundBtn" class="ghost"></button>
@@ -21,6 +22,11 @@
 </header>
 <main>
   <aside class="sidebar">
+    <section class="dailyCard" aria-labelledby="dailyTitle">
+      <h2 id="dailyTitle">📅 <span data-t="daily"></span></h2>
+      <div id="dailyDots" class="dailyDots" role="img"></div>
+      <button id="dailyBtn"></button>
+    </section>
     <h2><span data-t="campaign"></span> <span id="campaignCount" class="size"></span></h2>
     <div id="missionList"></div>
     <div class="researchSide">
@@ -43,6 +49,7 @@
         <button id="zoomOut" data-label="zoomOut">−</button>
         <button id="cameraReset" data-label="camera">⌂</button>
       </div>
+      <div id="bubble" class="bubble" aria-hidden="true" hidden></div>
       <div id="sceneError" hidden></div>
     </div>
 
@@ -101,6 +108,16 @@
 
 <dialog id="trophies"><div class="dialoghead"><h2 data-t="trophies"></h2><button data-close data-label="close">×</button></div><div id="trophyList"></div></dialog>
 
+<dialog id="shop" class="shopDialog">
+  <div class="dialoghead"><h2>🛒 <span data-t="shop"></span></h2><button data-close data-label="close">×</button></div>
+  <p class="muted" data-t="shopIntro"></p>
+  <h3 data-t="pantry"></h3><div id="pantry"></div>
+  <h3 data-t="forFarm"></h3><div id="shopFarm" class="shopGrid"></div>
+  <h3 data-t="forNeo"></h3><div id="shopNeo" class="shopGrid"></div>
+  <h3 data-t="skinTitle"></h3><div id="shopSkins" class="shopGrid"></div>
+  <h3 data-t="flagsTitle"></h3><p class="muted" data-t="flagsIntro"></p><div id="shopFlags" class="flagGrid"></div>
+</dialog>
+
 <dialog id="treeDialog" class="treeDialog">
   <div class="treeHeader">
     <div><h2 data-t="tree"></h2><p class="muted" data-t="treeIntro"></p></div>
@@ -132,6 +149,8 @@
 <script src="i18n.js"></script>
 <script src="interpreter.js"></script>
 <script src="missions.js"></script>
+<script src="market.js"></script>
+<script src="daily.js"></script>
 <script src="logic.js"></script>
 <script src="progression.js"></script>
 <script src="autocomplete.js"></script>
@@ -140,6 +159,7 @@
 <script src="world.js"></script>
 <script src="fallback.js"></script>
 <script src="editor.js"></script>
+<script src="yard.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

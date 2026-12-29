@@ -12,18 +12,20 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 
 ## 📚 Contenido
 
-[Características](#-características) · [Cómo se juega](#-cómo-se-juega) · [Misiones](#-misiones) · [Árbol de progreso](#-árbol-de-progreso) · [Logros](#-logros) · [Cultivos](#-cultivos) · [Comandos](#-comandos) · [Idiomas](#-idiomas) · [Tecnologías](#-tecnologías-utilizadas) · [Arquitectura](#-arquitectura) · [Desarrollo](#-desarrollo) · [Publicación](#-publicación-automática) · [Historial](#-historial-de-cambios)
+[Características](#-características) · [Cómo se juega](#-cómo-se-juega) · [Misiones](#-misiones) · [Árbol de progreso](#-árbol-de-progreso) · [Logros](#-logros) · [Tienda](#-tienda-y-banderas) · [Reto diario](#-reto-diario) · [Cultivos](#-cultivos) · [Comandos](#-comandos) · [Idiomas](#-idiomas) · [Tecnologías](#-tecnologías-utilizadas) · [Arquitectura](#-arquitectura) · [Desarrollo](#-desarrollo) · [Publicación](#-publicación-automática) · [Historial](#-historial-de-cambios)
 
 ## ✨ Características
 
 - 🗺️ **25 misiones** en 4 capítulos, con explicación, pasos, pistas y solución.
 - 🌳 **30 tecnologías** con funciones y mejoras, cada una con su explicación.
-- 🏆 **24 logros** y ⭐ **75 estrellas**.
+- 🏆 **29 logros** y ⭐ **75 estrellas**.
 - 🌍 **3 idiomas** en la interfaz, la ayuda y los errores.
 - ⌨️ **Editor** con colores, autocompletado y línea en ejecución resaltada.
 - 🎃 **Cultivos con reglas propias**, laberintos y calabazas gigantes.
 - 🔊 **Sonidos** y crecimiento animado de las plantas.
-- 🎨 **Personalización** de NEO con colores y sombreros.
+- 🛒 **Tienda** para gastar la cosecha en adornos, prendas y mascota, y 🚩 **banderas** que se ganan cultivando.
+- 📅 **Reto diario** con racha y un aspecto de campeón a los 7 días.
+- 🤖 **NEO con carácter:** saluda, celebra, se extraña y se duerme. También se personaliza con colores y sombreros.
 - 💾 **Guardado automático** en el navegador, sin cuentas.
 - 📱 **Diseño adaptable** y vista 2D si no hay WebGL.
 
@@ -172,6 +174,35 @@ for i in range(6):
 | 🧠 | **Sabelotodo** | Desbloquea las 30 tecnologías del árbol. |
 | 🌱 | **Raíces** | Completa la misión 6, «Manos a la tierra». |
 | 👑 | **Leyenda de la granja** | Completa las 25 misiones. |
+| 🛒 | **De compras** | Compra cualquier cosa en la tienda. |
+| 🏡 | **La granja más bonita** | Compra en la tienda todos los adornos para la granja. |
+| 🚩 | **Abanderado** | Consigue cinco banderas. En la tienda ves cuánto falta para cada una. |
+| 📅 | **Cita diaria** | Supera el reto diario. |
+| 🔥 | **Semana perfecta** | Supera el reto diario siete días seguidos. |
+
+## 🛒 Tienda y banderas
+
+La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden poner y quitar cuando se quiera.
+
+|  | Artículo | Precio | Descripción |
+| --- | --- | --- | --- |
+| 🌷 | **Macizos de flores** | 🌾 15 | Color alrededor de la valla. |
+| 🐔 | **Gallinas** | 🌾 10 · 🌽 12 | Tres gallinas que pasean y picotean. |
+| 👒 | **Espantapájaros** | 🌾 20 · 🥕 5 | Vigila el huerto con su sombrero de paja. |
+| 🪣 | **Pozo** | 🌿 5 · 🌳 9 | De piedra, con tejado y cubo. |
+| 🐑 | **Ovejas** | 🌾 25 · 🥬 4 | Dos ovejas que pastan junto a la parcela. |
+| 🐝 | **Colmenas** | 🌳 6 · 🌻 2 | Con abejas que revolotean. |
+| 🌬️ | **Molino de viento** | 🌳 15 · 🌽 40 | Sus aspas giran detrás del granero. |
+| 🏆 | **Calabaza de oro** | 🎃 27 · 🌵 20 | Un monumento para granjeros expertos. |
+| 🧣 | **Bufanda** | 🌾 12 | Roja y abrigada. |
+| 🕶️ | **Gafas de sol** | 🌿 5 · 🥕 8 | Para programar con estilo. |
+| 🐥 | **Pollito** | 🌽 20 · 🥕 5 | Sigue a NEO a todas partes. |
+
+🚩 **Banderas:** NEO empieza con la de [ESALAB](https://esalab.es) y consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
+
+## 📅 Reto diario
+
+Cada día hay un reto nuevo, generado a partir de la fecha y adaptado a las tecnologías del jugador. Ganarlo 7 días seguidos desbloquea el aspecto de **NEO campeón**: coraza dorada, aro de energía y estela de chispas. Si se salta un día, la racha vuelve a empezar. Hay 9 tipos de reto: el camino de maíz, columnas alternas, encargo de arbustos, plantas sedientas, jardín en cruz, pedido especial, solo los más grandes, cactus en fila, el laberinto de hoy.
 
 ## 🌾 Cultivos
 
@@ -273,12 +304,15 @@ flowchart TD
    i18n/               Textos: es.js, en.js y fr.js
    interpreter.js      Intérprete educativo de Python
    missions.js         Parcela, objetivo, código inicial y solución
+   market.js           Tienda, banderas y racha
+   daily.js            Generador del reto diario
+   yard.js             Interfaz de la tienda, el reto y el bocadillo de NEO
    logic.js            Simulación de la granja y comandos de NEO
    progression.js      Árbol, estrellas, logros y partida guardada
    autocomplete.js     Catálogo de comandos y sugerencias
    editor.js           Colores, línea en ejecución y sugerencias
    sound.js            Efectos de sonido
-   flag.js             Logotipo de la bandera
+   flag.js             Dibujos de las banderas
    world.js            Escena 3D
    fallback.js         Vista 2D
    vendor/             Babylon.js y su licencia Apache-2.0
@@ -324,6 +358,13 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 📌 En una copia del repositorio, activa **Settings → Pages → Source: GitHub Actions**. Con una cuenta gratuita, el repositorio debe ser público.
 
 ## 📝 Historial de cambios
+
+### 🛒 3.2: tienda, reto diario y un NEO con carácter
+- Tienda con 11 artículos que se pagan con la cosecha.
+- Banderas que se consiguen según lo recogido.
+- Reto diario con racha y aspecto de campeón a los 7 días seguidos.
+- NEO tiene brazos, saluda, se rasca la cabeza ante un error, comenta la jugada y se duerme si nadie lo usa.
+- 5 logros nuevos.
 
 ### 🚩 3.1: paisaje y bandera
 - NEO lleva un mástil con antena y una bandera que ondea con el logotipo de [ESALAB](https://esalab.es).

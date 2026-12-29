@@ -203,4 +203,72 @@ assert.equal(sanitizeSave({ level: 99 }).level, 24);
 assert.equal(sanitizeSave({ stars: [2, 9, -1, 1] }).stars.slice(0, 4).join(), '0,0,0,1');
 assert.deepEqual(new Research({ owned: ['constructor', 'loops'], points: 'x' }).json(), { owned: ['core', 'loops'], points: 0 });
 console.log('Partidas guardadas: OK');
+
+// --- Tienda, banderas y racha ---
+const { Yard, items: goods, flags: banners, cropIcons, dayKey } = require('./src/market.js');
+const store = { hierba: 30, maiz: 12 };
+const yard = new Yard({}, store);
+assert.equal(yard.buy('windmill'), false);
+assert.equal(yard.buy('hens'), true);
+assert.equal(yard.buy('hens'), false);
+assert.deepEqual([yard.stock('hierba'), yard.stock('maiz'), yard.placed.join()], [20, 0, 'hens']);
+yard.toggle('hens');
+assert.deepEqual([yard.placed.length, yard.has('hens')], [0, true]);
+// Gastar no quita banderas: cuentan lo recogido en total.
+assert.equal(yard.buy('flowers') && yard.hasFlag('hierba'), true);
+assert.equal(yard.hasFlag('maiz'), false);
+yard.flag = 'auto';
+yard.harvested('maiz');
+assert.equal(yard.shownFlag, 'esalab');
+yard.harvested('hierba');
+assert.equal(yard.shownFlag, 'hierba');
+assert.deepEqual(new Yard(JSON.parse(JSON.stringify(yard.json())), store).json(), yard.json());
+for (const raw of [null, 3, [], { spent: 4, items: 'x', placed: ['hens'], flag: 'cactus', won: 'ayer', streak: 9, skin: true }]) assert.deepEqual(new Yard(raw, store).json(), new Yard({}, store).json());
+for (const g of goods) assert.ok(Object.keys(g.cost).every(c => cropIcons[c] && banners[c]), g.id);
+const days = Array.from({ length: 12 }, (_, i) => dayKey(new Date(2026, 1, 24 + i, 23, 30)));
+const player = new Yard({}, {});
+days.slice(0, 6).forEach(d => assert.deepEqual(player.win(d), { counted: true, unlocked: false }));
+assert.equal(player.win(days[5]).counted, false);
+assert.equal(player.win(days[2]).counted, false);
+assert.equal(player.streakOn(days[6]), 6);
+assert.deepEqual(player.win(days[6]), { counted: true, unlocked: true });
+assert.deepEqual([player.streak, player.skin, player.streakOn(days[8])], [7, true, 0]);
+player.win(days[9]);
+assert.deepEqual([player.streak, player.best, player.champion], [1, 7, true]);
+const broken = new Yard({}, {});
+days.slice(0, 5).forEach(d => broken.win(d));
+broken.win(days[6]);
+assert.deepEqual([broken.streak, broken.champion], [1, false]);
+console.log('Tienda y racha: OK');
+
+// --- Reto diario: la solución funciona todos los días con lo que sabe el jugador ---
+const { challenge, templates } = require('./src/daily.js');
+const seenDaily = new Set();
+const level = (...list) => { const r = new Research(); list.forEach(id => r.grant(id)); return r; };
+const profiles = [level(), level('loops'), level('planting', 'irrigation'), level('soil', 'conditional'), ...templates.map(t => level(...t.needs, 'loops')), level(...ids)];
+for (let d = 0; d < 120; d++) for (const research of profiles) {
+  const day = dayKey(new Date(2026, 0, 1 + d));
+  const task = challenge(day, research.owned);
+  seenDaily.add(task.template);
+  const lang = d % 2 ? 'en' : 'es';
+  I18n.set(lang);
+  const f = new Farm(task, research.owned);
+  for (const _ of execute(research.validate(parse(I18n.code(task.solution))), f));
+  f.ended = true;
+  assert.ok(f.complete && task.target > 0, day + ' ' + task.template + ' ' + f.progress + '/' + task.target);
+  assert.ok(!new Farm(task, research.owned).complete);
+  assert.equal(challenge(day, level(...ids).owned, task.template).template, task.template);
+  assert.equal(JSON.stringify(challenge(day, research.owned)), JSON.stringify(task));
+}
+I18n.set('es');
+assert.equal(seenDaily.size, templates.length);
+for (const lang of ['es', 'en', 'fr']) {
+  I18n.set(lang);
+  for (const t of templates) for (const field of ['title', 'goal', 'idea']) assert.ok(I18n.t('daily.' + t.id + '.' + field).length > 5 && !I18n.t('daily.' + t.id + '.' + field).startsWith('daily.'), lang + t.id + field);
+  for (const t of templates) assert.ok(I18n.t('daily.' + t.id + '.steps').length === 3 && I18n.t('daily.' + t.id + '.hints').length === 2);
+  for (const g of goods) assert.equal(I18n.t('goods.' + g.id).length, 2);
+  for (const c of Object.keys(banners)) assert.equal(typeof I18n.t('flag.' + c), 'string');
+}
+I18n.set('es');
+console.log('Reto diario: OK');
 assert.ok(Object.keys(crops).every(c => I18n.names.crops[c]));

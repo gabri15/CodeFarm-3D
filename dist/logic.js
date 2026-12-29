@@ -60,12 +60,13 @@
   }
 
   class Farm {
+    // level: número de misión, o la propia misión en el reto diario.
     constructor(level = 0, perks = null) {
-      const mission = this.mission = missions[level];
+      const mission = this.mission = typeof level === 'object' ? level : missions[level];
       this.level = level;
       this.perks = perks;
       this.size = mission.size;
-      this.random = generator(level * 97 + 13);
+      this.random = generator(mission.seed ?? level * 97 + 13);
       Object.assign(this, { x: 0, z: 0, ticks: 0, harvested: 0, planted: 0, fails: 0, spoiled: 0, bumps: 0, giant: 0, sorted: 0, last: '', event: null, direction: 'Este', onTime: null, ended: false });
       this.byType = Object.fromEntries(Object.keys(crops).map(type => [type, 0]));
       this.sown = new Set();

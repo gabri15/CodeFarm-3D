@@ -4,6 +4,7 @@
   const I18n = isNode ? require('./i18n.js') : root.I18n;
   const { walk } = isNode ? require('./interpreter.js') : root.Interpreter;
   const { missions } = isNode ? require('./missions.js') : root.Campaign;
+  const { Yard, items, flags, STREAK_GOAL } = isNode ? require('./market.js') : root.Market;
 
   // unlocks: comandos e instrucciones que se explican al desbloquearla. example: programa de muestra.
   const techs = [
@@ -90,7 +91,12 @@
     { id: 'tech10', icon: '🔬', check: s => s.research.owned.size >= 10 },
     { id: 'techAll', icon: '🧠', check: s => s.research.owned.size >= techs.length },
     { id: 'chapter1', icon: '🌱', check: done('till') },
-    { id: 'campaign', icon: '👑', check: s => s.completed.size >= missions.length }
+    { id: 'campaign', icon: '👑', check: s => s.completed.size >= missions.length },
+    { id: 'shopper', icon: '🛒', check: s => !!s.yard?.items.length },
+    { id: 'decorator', icon: '🏡', check: s => !!s.yard && items.filter(i => i.group === 'farm').every(i => s.yard.has(i.id)) },
+    { id: 'flags', icon: '🚩', check: s => !!s.yard && Object.keys(flags).filter(f => s.yard.hasFlag(f)).length >= 5 },
+    { id: 'daily', icon: '📅', check: s => (s.yard?.best || 0) >= 1 },
+    { id: 'streak7', icon: '🔥', check: s => (s.yard?.best || 0) >= STREAK_GOAL }
   ];
 
   class Research {
@@ -165,6 +171,7 @@
     const best = stars.reduce((max, bits, i) => bits ? i + 1 : max, 0);
     const stats = isObject(data.stats) ? data.stats : {};
     const amount = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+    const byType = Object.fromEntries(Object.entries(isObject(stats.byType) ? stats.byType : {}).map(([k, v]) => [k, amount(v)]));
     return {
       level,
       unlocked: Math.max(level, index(data.unlocked), index(best)),
@@ -172,7 +179,8 @@
       codes: Object.fromEntries(Object.entries(isObject(data.codes) ? data.codes : {}).filter(([, code]) => typeof code === 'string')),
       briefed: list(data.briefed).filter(Number.isInteger),
       achievements: list(data.achievements).filter(id => achievements.some(a => a.id === id)),
-      stats: { runs: amount(stats.runs), harvested: amount(stats.harvested), byType: Object.fromEntries(Object.entries(isObject(stats.byType) ? stats.byType : {}).map(([k, v]) => [k, amount(v)])) },
+      stats: { runs: amount(stats.runs), harvested: amount(stats.harvested), byType },
+      yard: new Yard(data.yard, byType).json(),
       research: isObject(data.research) ? data.research : {},
       paint: Number.isInteger(data.paint) && data.paint >= 0 && data.paint < 6 ? data.paint : 0,
       hat: Number.isInteger(data.hat) && data.hat >= 0 && data.hat < 5 ? data.hat : 0

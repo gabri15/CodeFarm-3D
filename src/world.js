@@ -14,7 +14,7 @@ const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const easeOutBack = k => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
 const TAU = Math.PI * 2;
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const colors = { grass: '#95b46b', edge: '#5c8050', earth: '#775a43', soil: '#a48158', soil2: '#96734d', wet: '#6d4f36', rich: '#5f4a35', furrow: '#886442', wood: '#ceae7b', leaf: '#518746', leaf2: '#7cae50', lime: '#9cc95c', darkleaf: '#35683d', gold: '#f0bd3f', orange: '#e88235', pumpkin: '#e2701f', cream: '#f1e7ce', neo: '#f1e7ce', metal: '#223d39', teal: '#61b9a2', glass: '#183e4c', white: '#f2f1e0', yellow: '#f5d276', stone: '#5d6b62', roof: '#ae664e', drop: '#6fc3ea', lawn: '#7fae55', lawn2: '#8aba5e', mown: '#b9b377', mown2: '#c4bd82', wheat: '#d9c46a', hedge: '#4c7a3e', hedge2: '#5b8c49', cactus: '#4f9a63', cactus2: '#66b277', berry: '#d9556b', rot: '#6e5a48', rot2: '#57483c', brown: '#6b4426', chest: '#a8682f', red: '#c9483d', blue: '#3f62a8', barn: '#a5473a', trim: '#efe6d2', shingle: '#5b4a44', silo: '#b9c2c0', path: '#7f684a', water: '#2f6c86', shore: '#6d6446', reed: '#6f8c45' };
+const colors = { grass: '#95b46b', edge: '#5c8050', earth: '#775a43', soil: '#a48158', soil2: '#96734d', wet: '#6d4f36', rich: '#5f4a35', furrow: '#886442', wood: '#ceae7b', leaf: '#518746', leaf2: '#7cae50', lime: '#9cc95c', darkleaf: '#35683d', gold: '#f0bd3f', orange: '#e88235', pumpkin: '#e2701f', cream: '#f1e7ce', neo: '#f1e7ce', metal: '#223d39', teal: '#61b9a2', glass: '#183e4c', white: '#f2f1e0', yellow: '#f5d276', stone: '#5d6b62', roof: '#ae664e', drop: '#6fc3ea', lawn: '#7fae55', lawn2: '#8aba5e', mown: '#b9b377', mown2: '#c4bd82', wheat: '#d9c46a', hedge: '#4c7a3e', hedge2: '#5b8c49', cactus: '#4f9a63', cactus2: '#66b277', berry: '#d9556b', rot: '#6e5a48', rot2: '#57483c', brown: '#6b4426', chest: '#a8682f', red: '#c9483d', blue: '#3f62a8', barn: '#a5473a', botmetal: '#223d39', botteal: '#61b9a2', trim: '#efe6d2', shingle: '#5b4a44', silo: '#b9c2c0', lens: '#11181c', path: '#7f684a', water: '#2f6c86', shore: '#6d6446', reed: '#6f8c45' };
 
 window.FarmView = class {
   constructor(canvas) {
@@ -50,6 +50,7 @@ window.FarmView = class {
     this.flying = [];
     this.buildTextures();
     this.buildLandscape();
+    this.buildDecorModels();
     this.size = 0;
     this.cells = [];
     this.giants = new Map();
@@ -253,6 +254,7 @@ window.FarmView = class {
       this.land.dispose();
     }
     this.buildLand();
+    this.buildDecor();
     this.resetCamera();
   }
   buildLand() {
@@ -334,30 +336,41 @@ window.FarmView = class {
   buildRobot() {
     const s = this.scene;
     const r = this.robot = new B.TransformNode('NEO', s);
-    this.box('chassis', .74, .23, .65, 0, .2, 0, 'metal', r);
+    this.box('chassis', .74, .23, .65, 0, .2, 0, 'botmetal', r);
     for (const x of [-.37, .37]) {
-      this.cylinder('wheel', .31, .31, .16, x, .15, 0, 'metal', 12, r).rotation.z = Math.PI / 2;
-      this.cylinder('hub', .16, .16, .17, x, .15, 0, 'teal', 12, r).rotation.z = Math.PI / 2;
+      this.cylinder('wheel', .31, .31, .16, x, .15, 0, 'botmetal', 12, r).rotation.z = Math.PI / 2;
+      this.cylinder('hub', .16, .16, .17, x, .15, 0, 'botteal', 12, r).rotation.z = Math.PI / 2;
     }
     const torso = this.torso = new B.TransformNode('torso', s);
     torso.parent = r;
     this.box('body', .62, .39, .59, 0, .47, 0, 'neo', torso);
-    this.box('chest', .36, .18, .04, 0, .48, -.305, 'teal', torso);
-    this.box('neck', .23, .14, .23, 0, .72, 0, 'metal', torso);
+    this.box('chest', .36, .18, .04, 0, .48, -.305, 'botteal', torso);
+    this.box('neck', .23, .14, .23, 0, .72, 0, 'botmetal', torso);
     const head = this.head = new B.TransformNode('head', s);
     head.parent = torso;
     this.box('head', .58, .36, .48, 0, 0, 0, 'neo', head);
     this.box('visor', .47, .22, .055, 0, .01, -.25, 'glass', head);
-    this.eyes = [-.13, .13].map(x => this.box('eye', .055, .07, .015, x, .025, -.286, 'teal', head));
+    this.eyes = [-.13, .13].map(x => this.box('eye', .055, .07, .015, x, .025, -.286, 'botteal', head));
+    // Brazos articulados en el hombro: saludan, celebran y se rascan la cabeza.
+    this.arms = [-1, 1].map(side => {
+      const arm = new B.TransformNode('arm', s);
+      arm.parent = torso;
+      arm.position.set(side * .37, .6, 0);
+      this.sphere('shoulder', .15, 0, 0, 0, 'botmetal', arm);
+      this.box('sleeve', .09, .28, .1, side * .02, -.15, 0, 'neo', arm);
+      this.sphere('hand', .13, side * .02, -.32, 0, 'botteal', arm);
+      return arm;
+    });
     // Mástil a la espalda: antena con luz y bandera. No estorba a los sombreros.
     const mast = this.mast = new B.TransformNode('mast', s);
     mast.parent = torso;
     mast.position.set(.25, .5, .33);
-    this.box('mount', .13, .16, .1, 0, 0, -.02, 'metal', mast);
+    this.box('mount', .13, .16, .1, 0, 0, -.02, 'botmetal', mast);
     this.cylinder('pole', .045, .025, 1.25, 0, .62, 0, 'silo', 8, mast);
-    this.sphere('signal', .1, 0, 1.28, 0, 'yellow', mast);
+    this.signal = this.sphere('signal', .1, 0, 1.28, 0, 'yellow', mast);
     this.buildFlag(mast);
     this.buildHats();
+    this.buildExtras();
     this.target = new B.Vector3(0, .29, 0);
     this.party = 0;
     this.targetAngle = -Math.PI / 2;
@@ -380,7 +393,187 @@ window.FarmView = class {
     this.sphere('star', .12, 0, .3, -.2, 'yellow', wizard);
   }
   setHat(index) { this.hats.forEach((h, i) => h.setEnabled(i === index - 1)); }
-  setPaint(hex) { this.mats.neo.diffuseColor = B.Color3.FromHexString(hex); }
+  setPaint(hex) { this.paint = hex; this.dress(); }
+  setSkin(champion) { this.champion = champion; this.dress(); }
+  // Colores del robot: los elegidos o la coraza dorada de campeón.
+  dress() {
+    const gold = this.champion, set = (name, hex, glow, shine) => {
+      const m = this.mats[name];
+      m.diffuseColor = B.Color3.FromHexString(hex);
+      m.emissiveColor = B.Color3.FromHexString(glow);
+      m.specularColor = new B.Color3(shine, shine * .9, shine * .7);
+      m.specularPower = 40;
+    };
+    set('neo', gold ? '#f3b62f' : this.paint || colors.neo, gold ? '#3d2600' : '#000000', gold ? .7 : .05);
+    set('botmetal', gold ? '#3a2c63' : colors.botmetal, gold ? '#120a28' : '#000000', gold ? .4 : .05);
+    set('botteal', gold ? '#7ff2ff' : colors.botteal, gold ? '#2fb6d0' : '#000000', .05);
+    this.armor.setEnabled(!!gold);
+  }
+  buildExtras() {
+    const s = this.scene, group = (name, parent) => { const g = new B.TransformNode(name, s); g.parent = parent; g.setEnabled(false); return g; };
+    // Coraza de campeón: hombreras, aletas, estrella y aro de energía.
+    const armor = this.armor = group('armor', this.torso);
+    for (const side of [-1, 1]) {
+      this.sphere('pad', .27, side * .38, .66, 0, 'neo', armor).scaling.y = .7;
+      const fin = this.box('fin', .05, .34, .2, side * .2, .62, .36, 'neo', armor);
+      fin.rotation.set(-.5, 0, side * -.35);
+      this.cylinder('jet', .13, .17, .16, side * .17, .32, .34, 'botteal', 10, armor);
+    }
+    const star = B.MeshBuilder.CreateCylinder('star', { diameter: .2, height: .05, tessellation: 5 }, s);
+    this.mesh(star, 0, .48, -.34, 'yellow', armor).rotation.x = Math.PI / 2;
+    this.halo = B.MeshBuilder.CreateTorus('halo', { diameter: 1.15, thickness: .035, tessellation: 32 }, s);
+    this.mesh(this.halo, 0, .36, 0, 'botteal', armor, false);
+    // Prendas de la tienda.
+    this.wear = { scarf: group('scarf', this.torso), glasses: group('glasses', this.head) };
+    this.cylinder('wrap', .46, .4, .13, 0, .7, 0, 'red', 14, this.wear.scarf);
+    const tail = this.box('tail', .13, .34, .05, .14, .54, -.33, 'red', this.wear.scarf);
+    tail.rotation.z = .12;
+    this.box('fringe', .13, .05, .055, .162, .385, -.33, 'white', this.wear.scarf).rotation.z = .12;
+    for (const x of [-.13, .13]) this.box('lens', .2, .13, .03, x, .03, -.31, 'lens', this.wear.glasses);
+    this.box('bridge', .08, .03, .03, 0, .06, -.31, 'lens', this.wear.glasses);
+    for (const x of [-.3, .3]) this.box('temple', .02, .03, .3, x, .06, -.17, 'lens', this.wear.glasses);
+  }
+
+  // --- Adornos de la tienda ---
+  buildDecorModels() {
+    const M = B.MeshBuilder, s = this.scene, up = { updatable: true };
+    const box = (width, height, depth, turn = [0, 0, 0]) => { const b = M.CreateBox('part', { width, height, depth, ...up }, s); b.rotation.set(...turn); return b; };
+    const rod = (bottom, top, height, tessellation = 9, turn = [0, 0, 0]) => { const b = M.CreateCylinder('part', { diameterBottom: bottom, diameterTop: top, height, tessellation, ...up }, s); b.rotation.set(...turn); return b; };
+    const ball = (d, x = 1, y = 1, z = 1) => { const b = M.CreateIcoSphere('part', { radius: d / 2, subdivisions: 2, ...up }, s); b.scaling.set(x, y, z); b.bakeCurrentTransformIntoVertices(); return b; };
+    const wood = '#8a6242', dark = '#5b4a44', stone = '#9a9d95', H = Math.PI / 2;
+    const add = (name, parts) => { this.models[name] = this.merged(name, parts); };
+    // Los animales miran hacia el sur (-z).
+    const bird = (body, wing) => [[ball(.34, .8, .85, 1.1), body, 0, .27, 0], [ball(.17), body, 0, .47, -.13], [ball(.16, .4, .8, 1.2), wing, .14, .28, .02], [ball(.16, .4, .8, 1.2), wing, -.14, .28, .02], [rod(.07, 0, .1, 4, [-H, 0, 0]), '#e8962e', 0, .46, -.26], [box(.02, .13, .02), '#e8962e', .06, .07, 0], [box(.02, .13, .02), '#e8962e', -.06, .07, 0], [ball(.03), '#1c2321', .07, .5, -.19], [ball(.03), '#1c2321', -.07, .5, -.19]];
+    add('hen', [...bird('#f4efe2', '#d9cfb8'), [box(.03, .1, .13), '#cf3f35', 0, .58, -.12], [ball(.06), '#cf3f35', 0, .4, -.22], [ball(.18, .4, 1, .8), '#d9cfb8', 0, .38, .2]]);
+    add('chick', [...bird('#f8d549', '#eab92c')]);
+    add('sheep', [[ball(.75, .8, .75, 1.1), '#f3efe4', 0, .52, 0, .05], [ball(.3, .8, 1, 1), '#4a413c', 0, .68, -.46], [ball(.26, 1, .6, .8), '#f3efe4', 0, .82, -.4, .03], [ball(.12, 1.6, .5, .7), '#4a413c', .16, .72, -.4], [ball(.12, 1.6, .5, .7), '#4a413c', -.16, .72, -.4], ...[[-.16, -.2], [.16, -.2], [-.16, .22], [.16, .22]].map(([x, z]) => [rod(.07, .08, .3, 6), '#4a413c', x, .14, z])]);
+    add('scarecrow', [[rod(.08, .07, 1.5), wood, 0, .7, 0], [box(1.1, .07, .07), wood, 0, 1, 0], [box(.42, .5, .22), '#4b78a8', 0, .85, 0], [box(.3, .16, .17), '#4b78a8', .32, 1, 0], [box(.3, .16, .17), '#4b78a8', -.32, 1, 0], [ball(.32), '#e6cf9a', 0, 1.27, 0], [rod(.62, .62, .04, 14), '#d9b84f', 0, 1.4, 0], [rod(.34, .24, .2, 12), '#d9b84f', 0, 1.51, 0], [box(.43, .06, .23), '#d9b84f', 0, .64, 0], [ball(.05), '#1c2321', .07, 1.3, -.15], [ball(.05), '#1c2321', -.07, 1.3, -.15], ...[-1, 1].map(k => [rod(.02, .12, .18, 5, [0, 0, k * H]), '#e8d27a', k * .54, 1, 0])]);
+    add('well', [[rod(.95, .9, .5, 12), stone, 0, .24, 0, .03], [rod(.7, .7, .02, 12), '#2f6c86', 0, .5, 0], [box(.08, 1.1, .08), wood, .42, .85, 0], [box(.08, 1.1, .08), wood, -.42, .85, 0], [rod(.07, .07, .95, 8, [0, 0, H]), wood, 0, 1.15, 0], [box(.02, .3, .02), '#d9cfb8', 0, 1, 0], [rod(.16, .22, .2, 10), '#6d7a80', 0, .8, 0], [box(1.15, .06, .5, [.6, 0, 0]), '#a5473a', 0, 1.52, -.19], [box(1.15, .06, .5, [-.6, 0, 0]), '#a5473a', 0, 1.52, .19]]);
+    add('hive', [[box(.5, .08, .5), wood, 0, .2, 0], ...[[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]].map(([x, z]) => [box(.05, .2, .05), wood, x, .08, z]), [box(.42, .2, .42), '#f1e2b4', 0, .34, 0], [box(.42, .2, .42), '#e9c463', 0, .55, 0], [box(.5, .07, .5), dark, 0, .69, 0], [box(.18, .04, .03), '#1c2321', 0, .3, -.215]]);
+    add('statue', [[box(.9, .16, .9), stone, 0, .06, 0], [box(.62, .42, .62), '#b4b6ad', 0, .34, 0], ...Array.from({ length: 7 }, (_, k) => [ball(.42, 1, 1.15, 1), k % 2 ? '#ffd24a' : '#f0b52e', Math.sin(k * TAU / 7) * .18, .78, Math.cos(k * TAU / 7) * .18]), [rod(.09, .06, .2, 6, [0, 0, .25]), '#fbe08a', .01, 1.08, 0], [box(.3, .14, .02), '#f0b52e', 0, .36, -.32]]);
+    add('mill', [[rod(1.25, .8, 2.3, 8), '#efe6d2', 0, 1.1, 0], [rod(1.3, 1.24, .22, 8), stone, 0, .08, 0], [rod(.98, .1, .6, 8), '#a5473a', 0, 2.52, 0], [box(.36, .62, .06), wood, 0, .4, -.57], [box(.2, .24, .05), '#183e4c', 0, 1.45, -.48], [rod(.1, .1, .35, 8, [H, 0, 0]), dark, 0, 2.1, -.55]]);
+    add('sails', [[rod(.2, .2, .08, 8, [H, 0, 0]), dark, 0, 0, 0], ...[0, 1, 2, 3].flatMap(k => { const a = k * H, at = d => [Math.sin(a) * d, Math.cos(a) * d]; return [[box(.05, 1.25, .04, [0, 0, -a]), wood, ...at(.62), 0], [box(.3, .92, .02, [0, 0, -a]), '#f6f0df', Math.sin(a) * .74 + Math.cos(a) * .14, Math.cos(a) * .74 - Math.sin(a) * .14, .01]]; })]);
+    add('bee', [[ball(.07, 1, .9, 1.4), '#f0bd3f', 0, 0, 0], [box(.065, .06, .02), '#1c2321', 0, 0, .01], [ball(.06, 1.8, .2, .8), '#f4f8fa', 0, .04, 0]]);
+  }
+  prop(name, x, y, z, parent, scale = 1, turn = 0) {
+    const m = this.models[name].createInstance(name);
+    m.parent = parent;
+    m.position.set(x, y, z);
+    m.rotation.y = turn;
+    m.scaling.setAll(scale);
+    this.shadow.addShadowCaster(m);
+    return m;
+  }
+  setDecor(ids) {
+    // Al estrenar un adorno, la cámara se recoloca para que se vea.
+    const more = this.decorIds && ids.length > this.decorIds.length;
+    this.decorIds = ids;
+    for (const [id, node] of Object.entries(this.wear)) node.setEnabled(ids.includes(id));
+    if (!this.pet) { this.pet = this.prop('chick', 0, 0, 0, null, .72); this.pet.at = new B.Vector3(0, 0, 0); }
+    this.pet.setEnabled(ids.includes('chick'));
+    this.buildDecor();
+    if (more) this.resetCamera();
+  }
+  buildDecor() {
+    if (this.decor) { for (const m of this.decor.getChildMeshes()) this.shadow.removeShadowCaster(m); this.decor.dispose(); }
+    const root = this.decor = new B.TransformNode('decor', this.scene);
+    this.animals = [];
+    this.bees = [];
+    this.sails = null;
+    if (!this.size || !this.decorIds) return;
+    const places = Market.spots(this.size), half = this.size / 2 + .35;
+    const height = (x, z) => this.ground.getHeightAtCoordinates(x, z);
+    const put = (name, id, dx = 0, dz = 0, scale = 1, turn = 0) => { const x = CENTER + places[id][0] + dx, z = CENTER + places[id][1] + dz; return this.prop(name, x, height(x, z), z, root, scale, turn); };
+    const roam = (name, id, offsets, scale, range, speed) => offsets.forEach(([dx, dz], k) => { const mesh = put(name, id, dx, dz, scale, k * 2.1); this.animals.push({ mesh, home: mesh.position.clone(), goal: mesh.position.clone(), wait: 1 + k * 1.3, range, speed, phase: k * 2 }); });
+    for (const id of this.decorIds) {
+      if (id === 'flowers') for (let k = 0; k < Math.round(half * 9); k++) for (const side of [0, 1]) {
+        const q = -half + k * half * 2 / (half * 9 - 1), off = half + .2 + (k * 7 % 5) * .07;
+        // Delante y a la izquierda de la valla; las piedras y el camino quedan libres.
+        this.prop(k % 3 ? 'flower' : 'poppy', CENTER + (side ? -off : q), GROUND, CENTER + (side ? q : -off), root, 1.1 + k % 4 * .15, k);
+      }
+      else if (id === 'hens') roam('hen', id, [[0, 0], [.7, .3], [-.5, -.4]], 1.05, .9, .5);
+      else if (id === 'sheep') roam('sheep', id, [[0, 0], [-1.2, .3]], 1, .6, .28);
+      else if (id === 'scarecrow') put('scarecrow', id, 0, 0, 1, .25);
+      else if (id === 'well') put('well', id, 0, 0, 1, -.3);
+      else if (id === 'statue') put('statue', id, 0, 0, 1, .15);
+      else if (id === 'hives') {
+        const hives = [put('hive', id), put('hive', id, .75, .25, 1, .4)];
+        for (let k = 0; k < 6; k++) this.bees.push({ mesh: this.prop('bee', 0, 0, 0, root), home: hives[k % 2].position, phase: k * 1.7 });
+      } else if (id === 'windmill') {
+        const mill = put('mill', id, 0, 0, 1.15, .25);
+        this.sails = this.prop('sails', 0, 2.1, -.76, mill);
+      }
+    }
+    this.moveDecor(0);
+  }
+  moveDecor(dt) {
+    const still = this.calm;
+    if (this.sails && !still) this.sails.rotation.z -= dt * .9;
+    for (const a of this.animals) {
+      if (still) continue;
+      const m = a.mesh, dx = a.goal.x - m.position.x, dz = a.goal.z - m.position.z, d = Math.hypot(dx, dz);
+      if (d > .05) {
+        const step = Math.min(d, a.speed * dt), turn = Math.atan2(-dx, -dz) - m.rotation.y;
+        m.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 6);
+        m.position.x += dx / d * step;
+        m.position.z += dz / d * step;
+        m.position.y = a.home.y + Math.abs(Math.sin(this.time * 9 + a.phase)) * .03;
+        m.rotation.x = 0;
+      } else {
+        // Parados, picotean o pastan.
+        m.rotation.x = -Math.max(0, Math.sin(this.time * (a.speed * 9) + a.phase)) * .38;
+        if ((a.wait -= dt) <= 0) { a.wait = 2 + Math.random() * 4; const q = Math.random() * TAU, far = Math.random() * a.range; a.goal.set(a.home.x + Math.sin(q) * far, 0, a.home.z + Math.cos(q) * far * .7); }
+      }
+    }
+    for (const b of this.bees) { const t = (still ? 0 : this.time) + b.phase; b.mesh.position.set(b.home.x + Math.sin(t * 1.3) * .5, b.home.y + .75 + Math.sin(t * 2.7) * .2, b.home.z + Math.cos(t * 1.1) * .45); b.mesh.rotation.y = t * 1.3; }
+    const pet = this.pet;
+    if (!pet?.isEnabled()) return;
+    const r = this.robot.position, dx = r.x - pet.at.x, dz = r.z - pet.at.z, d = Math.hypot(dx, dz);
+    if (d > 2.6 || !d) pet.at.set(r.x - .5, 0, r.z - .35);
+    else if (d > .62) { const step = (d - .62) * Math.min(1, dt * 7) / d; pet.at.x += dx * step; pet.at.z += dz * step; }
+    const hop = d > .7 && !still ? Math.abs(Math.sin(this.time * 13)) * .12 : 0;
+    pet.position.set(pet.at.x, .27 + hop, pet.at.z);
+    pet.rotation.y = Math.atan2(-dx, -dz);
+  }
+
+  // --- Carácter de NEO ---
+  // confused, wave y sleep; con seconds a 0 dura hasta el siguiente cambio.
+  setMood(name, seconds = 0) { this.moodName = name; this.moodLeft = seconds || Infinity; }
+  moveMood(dt) {
+    this.moodLeft -= dt;
+    if (this.moodLeft <= 0) this.moodName = '';
+    const name = this.party > 0 ? 'party' : this.moodName, t = this.calm ? 0 : this.time, sway = Math.sin(t * 2) * .05;
+    // [brazo izquierdo, brazo derecho, giro de cabeza a un lado, cabeza hacia delante]
+    const pose = name === 'party' ? [-2.7 + Math.sin(t * 16) * .25, 2.7 - Math.sin(t * 16) * .25, 0, 0]
+      : name === 'confused' ? [-.1, 2.55 + Math.sin(t * 11) * .16, -.28, .05]
+      : name === 'wave' ? [-.1, 2.5 + Math.sin(t * 9) * .35, .12, 0]
+      : name === 'sleep' ? [-.05, .05, .16, -.28 + Math.sin(t * 1.4) * .04]
+      : this.acting > 0 ? [-.5, .5, 0, 0] : [-.12 - sway, .12 + sway, 0, 0];
+    const now = this.pose ||= [0, 0, 0, 0];
+    pose.forEach((v, k) => { now[k] += (v - now[k]) * Math.min(1, dt * 9); });
+    this.arms[0].rotation.z = now[0];
+    this.arms[1].rotation.z = now[1];
+    this.head.rotation.z = now[2];
+    this.head.rotation.x += now[3];
+    if (name === 'sleep') for (const eye of this.eyes) eye.scaling.y = .15;
+    this.signal.scaling.setAll(name === 'sleep' ? .7 : 1);
+  }
+  // Punto de la pantalla sobre la cabeza de NEO, para el bocadillo.
+  headPoint() {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, at = this.robot.position.add(new B.Vector3(0, 1.2, 0));
+    const p = B.Vector3.Project(at, B.Matrix.IdentityReadOnly, this.scene.getTransformMatrix(), this.camera.viewport.toGlobal(w, h));
+    return [p.x, p.y];
+  }
+  setFlag(id) {
+    const cloths = this.flagTextures ||= { esalab: this.flag.material.diffuseTexture };
+    if (!cloths[id]) {
+      const texture = cloths[id] = new B.DynamicTexture('flag-' + id, { width: 1024, height: 256 }, this.scene, true);
+      texture.getContext().drawImage(flagCanvas(id), 0, 0);
+      texture.update();
+      texture.anisotropicFilteringLevel = 16;
+    }
+    this.flag.material.diffuseTexture = cloths[id];
+  }
 
   // Bandera: una tela con el logotipo cuyos vértices se mueven en waveFlag.
   buildFlag(mast) {
@@ -695,9 +888,16 @@ window.FarmView = class {
     this.head.rotation.x = -squash * 1.6;
     const blink = this.time % 3.7 < .12 ? .15 : 1;
     for (const eye of this.eyes) eye.scaling.y = blink;
+    this.moveMood(dt);
+    this.moveDecor(dt);
     // La bandera ondea más deprisa cuando NEO se mueve y el mástil se cimbrea.
     const pace = Math.min(1, B.Vector3.Distance(this.target, r.position) * 2);
     this.wind = (this.wind || 0) + dt * (4 + pace * 9);
+    if (this.champion && !this.calm) {
+      this.halo.position.y = .36 + Math.sin(this.time * 2.2) * .1;
+      this.halo.rotation.set(Math.sin(this.time * 1.7) * .12, 0, Math.cos(this.time * 1.7) * .12);
+      if (Math.random() < dt * (3 + pace * 45)) this.burst('gold', r.position, 1, { up: .8, y: .25, spread: .5, size: .7 });
+    }
     this.waveFlag(this.calm ? 0 : 1);
     this.mast.rotation.x = this.calm ? 0 : pace * .16 + Math.sin(this.time * 2) * .015;
     if (!this.calm) for (const cloud of this.clouds) { cloud.position.x += dt * .35; if (cloud.position.x > 80) cloud.position.x = -75; }
@@ -789,6 +989,6 @@ window.FarmView = class {
   get heading() { return this.camera.alpha + Math.PI / 2; }
   turn(angle) { this.camera.alpha += angle; }
   zoom(amount) { this.camera.radius = clamp(this.camera.radius + amount, 5, 16); }
-  resetCamera() { this.camera.alpha = -Math.PI / 2.5; this.camera.beta = 1.08; this.camera.radius = 5 + this.size * .9; }
+  resetCamera() { this.camera.alpha = -Math.PI / 2.5; this.camera.beta = 1.08; this.camera.radius = 5 + this.size * .9 + (this.decorIds?.some(id => ['hens', 'well', 'statue'].includes(id)) ? 1.3 : 0); }
 };
 })();
