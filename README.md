@@ -119,7 +119,7 @@ for i in range(6):
 | **Calabazas** | Caprichosas, pero se fusionan. | 8 PI | Reconocer plantas |
 | **Abono** | `abonar` | 7 PI | Riego |
 | **Cactus** | `intercambiar` | 8 PI | Medir |
-| **Semillas selectas** | Mejora permanente. | 9 PI | Abono |
+| **Semillas selectas** | Todo lo sembrado madura un ciclo antes. | 9 PI | Abono |
 
 ### 📊 Datos y sensores
 
@@ -138,7 +138,7 @@ for i in range(6):
 | --- | --- | --- | --- |
 | **Motor ágil** | Muestra el control de velocidad. | 7 PI | Control básico |
 | **Taller de pintura** | Elige el color de NEO. | 3 PI | Control básico |
-| **Sombrerería** | Porque un robot elegante programa mejor. | 5 PI | Taller de pintura |
+| **Sombrerería** | Cuatro sombreros para NEO. | 5 PI | Taller de pintura |
 | **Motor turbo** | Velocidad 5×. | 10 PI | Motor ágil, Repetición |
 | **GPS** | `ir_a` | 8 PI | Posición |
 | **Radar** | `explorar` | 6 PI | GPS, Decisiones |
