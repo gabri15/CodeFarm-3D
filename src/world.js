@@ -283,7 +283,7 @@ window.FarmView = class {
         this.box('rail', .08, .075, half * 2, q, y, CENTER, 'wood', land, false);
       }
     }
-    this.buildBarn(land, hi + 1.75, CENTER + n * .2 + .4);
+    this.buildBarn(land, hi + 1.6, CENTER + n * .08 - .5);
     // Árboles cercanos: apoyados en el prado y con sombra.
     for (const [name, x, z, size] of [['pine', lo - 1.7, hi + 1.1, 1.25], ['oak', lo - 1.9, CENTER - 1.4, 1], ['oak', CENTER - .6, hi + 1.9, 1.15], ['pine', CENTER + 1.5, hi + 2.3, 1.4], ['shrub', lo - .9, lo - .6, .9], ['rock', lo - .8, CENTER + 1.3, .9], ['rock', CENTER + 1, lo - .8, .7], ['shrub', CENTER - 2, lo - 1, .7]]) this.place(name, x, z, size, x * 3 + z, land);
   }
@@ -309,6 +309,11 @@ window.FarmView = class {
     this.cylinder('silo', .95, .95, 2, 1.55, 1, .35, 'silo', 16, barn);
     this.sphere('dome', .97, 1.55, 2, .35, 'shingle', barn);
     for (const y of [.5, 1.05, 1.6]) this.cylinder('hoop', .99, .99, .05, 1.55, y, .35, 'metal', 16, barn);
+    // La bandera de ESALAB, en lo alto del tejado.
+    this.cylinder('flagpole', .07, .04, 1.1, 0, 2.3, -.75, 'silo', 8, barn);
+    this.sphere('finial', .13, 0, 2.88, -.75, 'gold', barn);
+    this.barnFlag = this.buildFlag(barn, 2.78, 'esalab');
+    this.barnFlag.position.z = -.75;
     // Camino desde la puerta: sigue el relieve hasta perderse en el bosque.
     const left = [], right = [], start = z - 1;
     for (let k = 0; k <= 60; k++) {
@@ -368,7 +373,7 @@ window.FarmView = class {
     this.box('mount', .13, .16, .1, 0, 0, -.02, 'botmetal', mast);
     this.cylinder('pole', .045, .025, 1.25, 0, .62, 0, 'silo', 8, mast);
     this.signal = this.sphere('signal', .1, 0, 1.28, 0, 'yellow', mast);
-    this.buildFlag(mast);
+    this.flag = this.buildFlag(mast, 1.2, 'classic');
     this.buildHats();
     this.buildExtras();
     this.target = new B.Vector3(0, .29, 0);
@@ -565,18 +570,32 @@ window.FarmView = class {
     return [p.x, p.y];
   }
   setFlag(id) {
-    const cloths = this.flagTextures ||= { esalab: this.flag.material.diffuseTexture };
-    if (!cloths[id]) {
-      const texture = cloths[id] = new B.DynamicTexture('flag-' + id, { width: 1024, height: 256 }, this.scene, true);
-      texture.getContext().drawImage(flagCanvas(id), 0, 0);
-      texture.update();
-      texture.anisotropicFilteringLevel = 16;
-    }
-    this.flag.material.diffuseTexture = cloths[id];
+    this.flagId = id;
+    this.flag.material = this.flagCloth(id);
+    this.flag.span = id === 'classic' ? .8 : 1.7;
   }
 
-  // Bandera: una tela con el logotipo cuyos vértices se mueven en waveFlag.
-  buildFlag(mast) {
+  // Tela de cada bandera: la de ESALAB es una imagen y las demás se dibujan en flag.js.
+  flagCloth(id) {
+    const cloths = this.cloths ||= {};
+    if (cloths[id]) return cloths[id];
+    let texture;
+    if (id === 'esalab') texture = new B.Texture(FLAG_IMAGE, this.scene);
+    else {
+      texture = new B.DynamicTexture('flag-' + id, { width: 1024, height: 256 }, this.scene, true);
+      texture.getContext().drawImage(flagCanvas(id), 0, 0);
+      texture.update();
+    }
+    texture.anisotropicFilteringLevel = 16;
+    const cloth = cloths[id] = new B.StandardMaterial('flag-' + id, this.scene);
+    cloth.diffuseTexture = texture;
+    cloth.emissiveColor = new B.Color3(.3, .3, .3);
+    cloth.specularColor = B.Color3.Black();
+    cloth.backFaceCulling = false;
+    return cloth;
+  }
+  // Bandera: una tela cuyos vértices se mueven en waveFlag.
+  buildFlag(parent, y, id) {
     const steps = this.flagSteps = 16, data = new B.VertexData();
     data.positions = new Array((steps + 1) * 6).fill(0);
     data.uvs = [];
@@ -586,35 +605,33 @@ window.FarmView = class {
       if (k < steps) data.indices.push(k * 2, k * 2 + 2, k * 2 + 1, k * 2 + 1, k * 2 + 2, k * 2 + 3);
     }
     data.normals = data.positions.map((_, i) => i % 3 === 2 ? -1 : 0);
-    const flag = this.flag = new B.Mesh('flag', this.scene);
+    const flag = new B.Mesh('flag', this.scene);
     data.applyToMesh(flag, true);
-    flag.parent = mast;
-    flag.position.y = 1.2;
+    flag.parent = parent;
+    flag.position.y = y;
     // Los límites no se recalculan en cada fotograma: siempre se dibuja.
     flag.alwaysSelectAsActiveMesh = true;
-    const cloth = flag.material = new B.StandardMaterial('flag', this.scene);
-    cloth.diffuseTexture = new B.Texture(globalThis.FLAG_IMAGE, this.scene);
-    cloth.diffuseTexture.anisotropicFilteringLevel = 16;
-    cloth.emissiveColor = new B.Color3(.3, .3, .3);
-    cloth.specularColor = B.Color3.Black();
-    cloth.backFaceCulling = false;
+    flag.material = this.flagCloth(id);
+    flag.span = id === 'classic' ? .8 : 1.7;
     this.shadow.addShadowCaster(flag);
-    this.waveFlag(0);
+    this.waveFlag(flag, 0, 0);
+    return flag;
   }
-  waveFlag(strength) {
-    const width = 1.7, height = .43, positions = [], normals = [];
+  // turned: giro de lo que sostiene la bandera.
+  waveFlag(flag, strength, turned) {
+    const width = flag.span, height = .43, positions = [], normals = [];
     for (let k = 0; k <= this.flagSteps; k++) {
-      const u = k / this.flagSteps, free = Math.min(1, u * 2.5) * strength, phase = (this.wind || 0) - u * 6.5;
+      const u = k / this.flagSteps, bend = 3.8 * width, free = Math.min(1, u * 2.5) * strength, phase = (this.wind || 0) - u * bend;
       const z = Math.sin(phase) * .07 * free, drop = Math.sin(phase * .5) * .025 * free;
       positions.push(u * width, drop, z, u * width, drop - height, z);
-      const slope = -Math.cos(phase) * .07 * 6.5 / width * free, length = Math.hypot(slope, 1);
+      const slope = -Math.cos(phase) * .27 * free, length = Math.hypot(slope, 1);
       for (let e = 0; e < 2; e++) normals.push(slope / length, 0, -1 / length);
     }
-    this.flag.updateVerticesData('position', positions);
-    this.flag.updateVerticesData('normal', normals);
-    // El viento la lleva hacia la derecha de la cámara para que el logotipo se lea aunque NEO gire.
+    flag.updateVerticesData('position', positions);
+    flag.updateVerticesData('normal', normals);
+    // El viento la lleva hacia la derecha de la cámara para que siempre se lea.
     const alpha = this.camera.alpha;
-    this.flag.rotation.y = Math.atan2(-Math.cos(alpha), -Math.sin(alpha)) + .15 - this.robot.rotation.y;
+    flag.rotation.y = Math.atan2(-Math.cos(alpha), -Math.sin(alpha)) + .15 - turned;
   }
   mesh(m, x, y, z, mat, parent, shadow = true) {
     if (parent) m.parent = parent;
@@ -898,7 +915,15 @@ window.FarmView = class {
       this.halo.rotation.set(Math.sin(this.time * 1.7) * .12, 0, Math.cos(this.time * 1.7) * .12);
       if (Math.random() < dt * (3 + pace * 45)) this.burst('gold', r.position, 1, { up: .8, y: .25, spread: .5, size: .7 });
     }
-    this.waveFlag(this.calm ? 0 : 1);
+    const breeze = this.calm ? 0 : 1;
+    this.waveFlag(this.flag, breeze, r.rotation.y);
+    if (this.barnFlag) this.waveFlag(this.barnFlag, breeze, 0);
+    // La bandera VIP destella.
+    if (this.flagId === 'vip') {
+      const glow = .36 + Math.sin(this.time * 3) * .1 * breeze;
+      this.flag.material.emissiveColor.set(glow, glow, glow);
+      if (breeze && Math.random() < dt * 5) { const a = this.flag.getAbsolutePosition(), q = Math.random() * 1.6, side = this.camera.alpha; this.burst('gold', new B.Vector3(a.x - Math.sin(side) * q, a.y - .2, a.z + Math.cos(side) * q), 1, { up: .5, y: 0, spread: .2, size: .6 }); }
+    }
     this.mast.rotation.x = this.calm ? 0 : pace * .16 + Math.sin(this.time * 2) * .015;
     if (!this.calm) for (const cloud of this.clouds) { cloud.position.x += dt * .35; if (cloud.position.x > 80) cloud.position.x = -75; }
 
@@ -989,6 +1014,6 @@ window.FarmView = class {
   get heading() { return this.camera.alpha + Math.PI / 2; }
   turn(angle) { this.camera.alpha += angle; }
   zoom(amount) { this.camera.radius = clamp(this.camera.radius + amount, 5, 16); }
-  resetCamera() { this.camera.alpha = -Math.PI / 2.5; this.camera.beta = 1.08; this.camera.radius = 5 + this.size * .9 + (this.decorIds?.some(id => ['hens', 'well', 'statue'].includes(id)) ? 1.3 : 0); }
+  resetCamera() { this.camera.alpha = -Math.PI / 2.5; this.camera.beta = 1.08; this.camera.radius = 5.9 + this.size * .9 + (this.decorIds?.some(id => ['hens', 'well', 'statue'].includes(id)) ? .6 : 0); }
 };
 })();

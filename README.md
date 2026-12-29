@@ -12,13 +12,13 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 
 ## 📚 Contenido
 
-[Características](#-características) · [Cómo se juega](#-cómo-se-juega) · [Misiones](#-misiones) · [Árbol de progreso](#-árbol-de-progreso) · [Logros](#-logros) · [Tienda](#-tienda-y-banderas) · [Reto diario](#-reto-diario) · [Cultivos](#-cultivos) · [Comandos](#-comandos) · [Idiomas](#-idiomas) · [Tecnologías](#-tecnologías-utilizadas) · [Arquitectura](#-arquitectura) · [Desarrollo](#-desarrollo) · [Publicación](#-publicación-automática) · [Historial](#-historial-de-cambios)
+[Características](#-características) · [Cómo se juega](#-cómo-se-juega) · [Misiones](#-misiones) · [Árbol de progreso](#-árbol-de-progreso) · [Logros](#-logros) · [Recompensas](#-recompensas) · [Tienda](#-tienda-y-banderas) · [Reto diario](#-reto-diario) · [Cultivos](#-cultivos) · [Comandos](#-comandos) · [Idiomas](#-idiomas) · [Tecnologías](#-tecnologías-utilizadas) · [Arquitectura](#-arquitectura) · [Desarrollo](#-desarrollo) · [Publicación](#-publicación-automática) · [Historial](#-historial-de-cambios)
 
 ## ✨ Características
 
 - 🗺️ **25 misiones** en 4 capítulos, con explicación, pasos, pistas y solución.
 - 🌳 **30 tecnologías** con funciones y mejoras, cada una con su explicación.
-- 🏆 **29 logros** y ⭐ **75 estrellas**.
+- 🏆 **30 logros** y ⭐ **75 estrellas**.
 - 🌍 **3 idiomas** en la interfaz, la ayuda y los errores.
 - ⌨️ **Editor** con colores, autocompletado y línea en ejecución resaltada.
 - 🎃 **Cultivos con reglas propias**, laberintos y calabazas gigantes.
@@ -179,6 +179,22 @@ for i in range(6):
 | 🚩 | **Abanderado** | Consigue cinco banderas. En la tienda ves cuánto falta para cada una. |
 | 📅 | **Cita diaria** | Supera el reto diario. |
 | 🔥 | **Semana perfecta** | Supera el reto diario siete días seguidos. |
+| 💎 | **Eres el mejor** | Consigue las 75 estrellas y supera el reto diario siete días seguidos. |
+
+## 🎁 Recompensas
+
+| Lo que haces | Lo que ganas |
+| --- | --- |
+| ✅ Completar una misión por primera vez | 8 puntos de investigación (PI) |
+| ⭐ Conseguir una estrella nueva (completar, ciclos o líneas) | 1 PI por estrella, hasta 75 estrellas |
+| 🌾 Cosechar | 1 PI por cada 5 unidades, hasta 5 PI por programa, y la cosecha va a la despensa |
+| 📅 Ganar el reto diario | 6 PI, una vez al día, y un día más de racha |
+| 🔥 Ganar 7 retos en 7 días seguidos | Aspecto de **NEO campeón**, para siempre |
+| 🚩 Reunir suficientes unidades de una cosecha | La bandera de esa cosecha |
+| 👑 Tener las 75 estrellas y haber logrado la racha de 7 días | La **bandera VIP**, para siempre |
+| 🏆 Cumplir la condición de un logro | El logro queda en tu colección |
+
+**¿En qué se gastan?** Los PI desbloquean tecnologías en el [árbol de progreso](#-árbol-de-progreso). La cosecha se gasta en la [tienda](#-tienda-y-banderas).
 
 ## 🛒 Tienda y banderas
 
@@ -198,11 +214,24 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 | 🕶️ | **Gafas de sol** | 🌿 5 · 🥕 8 | Para programar con estilo. |
 | 🐥 | **Pollito** | 🌽 20 · 🥕 5 | Sigue a NEO a todas partes. |
 
-🚩 **Banderas:** NEO empieza con la de [ESALAB](https://esalab.es) y consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
+🚩 **Banderas:** NEO empieza con la original, roja y blanca, y consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
+
+👑 **Bandera VIP:** la máxima distinción. Exige las 75 estrellas y ganar 7 retos diarios seguidos.
+
+🏠 La bandera de [ESALAB](https://esalab.es) ondea en el tejado del granero.
 
 ## 📅 Reto diario
 
-Cada día hay un reto nuevo, generado a partir de la fecha y adaptado a las tecnologías del jugador. Ganarlo 7 días seguidos desbloquea el aspecto de **NEO campeón**: coraza dorada, aro de energía y estela de chispas. Si se salta un día, la racha vuelve a empezar. Hay 9 tipos de reto: el camino de maíz, columnas alternas, encargo de arbustos, plantas sedientas, jardín en cruz, pedido especial, solo los más grandes, cactus en fila, el laberinto de hoy.
+1. 📅 Pulsa **Jugar el reto de hoy** en el panel izquierdo.
+2. 🧩 Lee la explicación y resuélvelo. Puedes pedir pistas y repetirlo las veces que quieras.
+3. 🔥 Al ganarlo sumas 6 PI y un día de racha. Repetirlo el mismo día no suma más.
+
+- **Es distinto cada día:** se genera con la fecha y cambia a medianoche. Dos jugadores con las mismas tecnologías reciben el mismo reto.
+- **Siempre se puede resolver:** solo usa tecnologías que el jugador ya tiene.
+- **Premio de los 7 días:** NEO estrena una coraza dorada con aro de energía y estela de chispas. Se puede cambiar en la tienda.
+- **Si se salta un día,** la racha vuelve a empezar, pero lo que ya se ha ganado no se pierde.
+
+Hay 9 tipos de reto: el camino de maíz, columnas alternas, encargo de arbustos, plantas sedientas, jardín en cruz, pedido especial, solo los más grandes, cactus en fila, el laberinto de hoy.
 
 ## 🌾 Cultivos
 
@@ -364,7 +393,8 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 - Banderas que se consiguen según lo recogido.
 - Reto diario con racha y aspecto de campeón a los 7 días seguidos.
 - NEO tiene brazos, saluda, se rasca la cabeza ante un error, comenta la jugada y se duerme si nadie lo usa.
-- 5 logros nuevos.
+- Bandera VIP para quien logra todas las estrellas y la semana perfecta. La de ESALAB pasa al granero.
+- 6 logros nuevos.
 
 ### 🚩 3.1: paisaje y bandera
 - NEO lleva un mástil con antena y una bandera que ondea con el logotipo de [ESALAB](https://esalab.es).

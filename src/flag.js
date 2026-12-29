@@ -9,7 +9,38 @@
     const canvas = cache[type] = document.createElement('canvas');
     canvas.width = 1024;
     canvas.height = 256;
-    const c = canvas.getContext('2d'), [cloth, trim] = cloths[type];
+    const c = canvas.getContext('2d');
+    if (type === 'classic') {
+      c.fillStyle = '#c9483d';
+      c.fillRect(0, 0, 1024, 256);
+      c.fillStyle = '#f2f1e0';
+      c.fillRect(170, 94, 684, 68);
+      return canvas;
+    }
+    if (type === 'vip') {
+      const gold = c.createLinearGradient(0, 0, 1024, 256);
+      ['#fff3b0', '#f0b52e', '#fff0a0', '#d99a1c', '#ffe988'].forEach((hex, i) => gold.addColorStop(i / 4, hex));
+      c.fillStyle = gold;
+      c.fillRect(0, 0, 1024, 256);
+      c.fillStyle = '#1b1038';
+      c.fillRect(20, 20, 984, 216);
+      c.strokeStyle = c.fillStyle = gold;
+      c.lineWidth = 5;
+      c.strokeRect(36, 36, 952, 184);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = '900 170px Georgia,"Times New Roman",serif';
+      c.fillText('VIP', 512, 138);
+      // Una corona a cada lado.
+      for (const x of [190, 834]) {
+        c.beginPath();
+        [[-80, 50], [-92, -34], [-44, 6], [0, -62], [44, 6], [92, -34], [80, 50]].forEach(([dx, dy], i) => i ? c.lineTo(x + dx, 128 + dy) : c.moveTo(x + dx, 128 + dy));
+        c.fill();
+        for (const [dx, dy] of [[-92, -40], [0, -68], [92, -40]]) { c.beginPath(); c.arc(x + dx, 128 + dy, 13, 0, 7); c.fill(); }
+      }
+      return canvas;
+    }
+    const [cloth, trim] = cloths[type];
     c.fillStyle = trim;
     c.fillRect(0, 0, 1024, 256);
     c.fillStyle = cloth;

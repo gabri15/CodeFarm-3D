@@ -96,7 +96,8 @@
     { id: 'decorator', icon: '🏡', check: s => !!s.yard && items.filter(i => i.group === 'farm').every(i => s.yard.has(i.id)) },
     { id: 'flags', icon: '🚩', check: s => !!s.yard && Object.keys(flags).filter(f => s.yard.hasFlag(f)).length >= 5 },
     { id: 'daily', icon: '📅', check: s => (s.yard?.best || 0) >= 1 },
-    { id: 'streak7', icon: '🔥', check: s => (s.yard?.best || 0) >= STREAK_GOAL }
+    { id: 'streak7', icon: '🔥', check: s => (s.yard?.best || 0) >= STREAK_GOAL },
+    { id: 'vip', icon: '💎', check: s => !!s.yard?.vip }
   ];
 
   class Research {

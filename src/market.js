@@ -44,7 +44,9 @@
       this.items = list(data.items);
       this.placed = list(data.placed).filter(id => this.items.includes(id));
       this.last = Object.hasOwn(flags, data.last) ? data.last : '';
-      this.flag = data.flag === 'auto' || (Object.hasOwn(flags, data.flag) && this.hasFlag(data.flag)) ? data.flag : 'esalab';
+      // La VIP se guarda al conseguirla: no se pierde aunque se rompa la racha.
+      this.vip = data.vip === true;
+      this.flag = data.flag === 'auto' || (data.flag === 'vip' && this.vip) || (Object.hasOwn(flags, data.flag) && this.hasFlag(data.flag)) ? data.flag : 'classic';
       this.won = isDay(data.won) ? data.won : '';
       this.streak = this.won ? amount(data.streak) : 0;
       this.best = Math.max(this.streak, amount(data.best));
@@ -54,7 +56,7 @@
       this.day = isDay(data.day) ? data.day : '';
       this.challenge = typeof data.challenge === 'string' ? data.challenge : '';
     }
-    json() { const { spent, items, placed, last, flag, won, streak, best, skin, day, challenge } = this; return { spent, items, placed, last, flag, won, streak, best, skin, day, challenge }; }
+    json() { const { spent, items, placed, last, flag, vip, won, streak, best, skin, day, challenge } = this; return { spent, items, placed, last, flag, vip, won, streak, best, skin, day, challenge }; }
 
     stock(type) { return (this.byType[type] || 0) - (this.spent[type] || 0); }
     has(id) { return this.items.includes(id); }
@@ -73,7 +75,14 @@
     }
     hasFlag(type) { return (this.byType[type] || 0) >= flags[type]; }
     // Bandera visible. En automático, la última cosecha cuya bandera ya se tiene.
-    get shownFlag() { return this.flag !== 'auto' ? this.flag : this.last || 'esalab'; }
+    get shownFlag() { return this.flag !== 'auto' ? this.flag : this.last || 'classic'; }
+    // Bandera VIP: todas las estrellas de la campaña y la semana perfecta.
+    earnVip(stars, all) {
+      if (this.vip || stars < all || !this.champion) return false;
+      this.vip = true;
+      this.flag = 'vip';
+      return true;
+    }
     harvested(type) { if (Object.hasOwn(flags, type) && this.hasFlag(type)) this.last = type; }
 
     // La racha sigue viva si se ganó hoy o ayer.

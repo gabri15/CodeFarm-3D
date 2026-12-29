@@ -157,7 +157,7 @@ window.FallbackView = class {
     }
     this.sceneryFor = n;
     // Los pinos dejan sitio a los adornos de la tienda.
-    const places = Object.values(Market.spots(n));
+    const places = [...Object.values(Market.spots(n)), [n / 2 + 1.6, n * .15 - 2.1]];
     return this.sceneryList = list.filter(p => p.kind !== 'pine' || !places.some(([e, north]) => { const dx = p.x - c - e, dz = p.z - c + north; return Math.abs(dx) < 1.9 && dz > -1 && dz < 3.2; }));
   }
   pine(x, z, size) {
@@ -166,17 +166,25 @@ window.FallbackView = class {
     this.line(this.point(x, z), this.point(x, z, .4 * size), s * .12 * size, '#6b4c33');
     for (let k = 0; k < 4; k++) { const [cx, cy] = this.point(x, z, (.35 + k * .36) * size), w = s * (.55 - k * .11) * size; this.poly([[cx, cy - w * 1.35], [cx + w, cy], [cx, cy + w * .22], [cx - w, cy]], ['#33603c', '#3b6b40', '#477a47', '#558a4c'][k]); }
   }
-  flag(x, z, y) {
+  flag(x, z, y, id = this.cloth || 'classic') {
     const { s } = this.frame, foot = this.point(x, z, .8 + y), [px, py] = this.point(x, z, 1.95 + y), now = performance.now() / 260;
     this.line(foot, [px, py], Math.max(2, s * .04), '#b9c2c0');
-    if (!this.flagImage) { this.flagImage = new Image(); this.flagImage.src = globalThis.FLAG_IMAGE; }
-    const crop = this.cloth && this.cloth !== 'esalab', image = crop ? flagCanvas(this.cloth) : this.flagImage, ready = crop || (image.complete && image.naturalWidth), wide = crop ? image.width : image.naturalWidth, tall = crop ? image.height : image.naturalHeight, width = s * 1.6, height = s * .4, steps = 24;
-    // El logotipo se dibuja en franjas verticales, cada una un poco más arriba o abajo.
-    if (ready) for (let k = 0; k < steps; k++) {
+    if (!this.logo) { this.logo = new Image(); this.logo.src = FLAG_IMAGE; }
+    const image = id === 'esalab' ? this.logo : flagCanvas(id), wide = image.naturalWidth || image.width, tall = image.naturalHeight || image.height, width = s * (id === 'classic' ? .8 : 1.6), height = s * .4, steps = 24;
+    // La tela se dibuja en franjas verticales, cada una un poco más arriba o abajo.
+    if (image.complete !== false && wide) for (let k = 0; k < steps; k++) {
       const dy = Math.sin(now - k * .27) * s * .03 * Math.min(1, k / 8);
       this.ctx.drawImage(image, wide * k / steps, 0, wide / steps, tall, px + width * k / steps, py + s * .04 + dy, width / steps + .6, height);
     }
     this.blob([px, py], s * .05, s * .05, '#f5d276');
+  }
+  // Granero con la bandera de ESALAB en el tejado.
+  barn(x, z) {
+    this.flag(x, z, 1, 'esalab');
+    this.cube(x - .85, z - .85, 0, 1.7, 1.7, 1.15, '#8e3a30', '#93402f', '#a5473a');
+    const p = (dx, dz, y) => this.point(x + dx, z + dz, y), slopes = [-1, 1].map(k => ({ y: this.point(x + k, z)[1], shape: [p(k * 1, -1, 1.1), p(k * 1, 1, 1.1), p(0, 1, 1.85), p(0, -1, 1.85)] })), gables = [-1, 1].map(k => ({ y: this.point(x, z + k)[1], shape: [p(-.85, k * .85, 1.15), p(.85, k * .85, 1.15), p(0, k * .85, 1.8)] }));
+    for (const g of gables) this.poly(g.shape, '#a5473a');
+    slopes.sort((a, b) => a.y - b.y).forEach((side, k) => this.poly(side.shape, k ? '#5b4a44' : '#4a3b36'));
   }
   draw() {
     const f = this.farm, c = this.ctx;
@@ -189,7 +197,7 @@ window.FallbackView = class {
     bg.addColorStop(0, '#9cb765'); bg.addColorStop(1, '#7da350');
     c.fillStyle = bg; c.fillRect(0, 0, w, h);
     const a = this.heading;
-    this.frame = { w, h, co: Math.cos(a), si: Math.sin(a), s: Math.min(w / (n * 1.45 + 2.4), h / (n * .85 + 2.2)) * 15.7 / this.camera.radius };
+    this.frame = { w, h, co: Math.cos(a), si: Math.sin(a), s: Math.min(w / (n * 1.45 + 2.4), h / (n * .75 + 3.4)) * 15.7 / this.camera.radius };
     const dt = Math.min(.05, (performance.now() - this.last) / 1000);
     this.last = performance.now();
     const scenery = this.scenery(n);
@@ -205,6 +213,8 @@ window.FallbackView = class {
     });
     const items = [this.robot(dt)];
     for (const { x, z, size, kind } of scenery) if (kind === 'pine') items.push({ x, z, draw: () => this.pine(x, z, size) });
+    const bx = n + .8, bz = n * .35 + 1.6;
+    items.push({ x: bx, z: bz, draw: () => this.barn(bx, bz) });
     // Adornos de la tienda: aquí se dibujan como figuras planas.
     const middle = (n - 1) / 2, places = Market.spots(n);
     for (const id of this.decor || []) {

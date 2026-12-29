@@ -261,6 +261,9 @@ dialog::backdrop{background:#06120dc0}
 .flagGrid button[aria-pressed=true]{outline:2px solid var(--green)}
 .flagGrid canvas,.flagGrid img,.flagGrid i{width:100%;height:auto;aspect-ratio:4;border-radius:4px;display:grid;place-items:center;font-style:normal}
 .flagGrid i{background:#1b2c22;font-size:17px}
+.flagGrid .vip{grid-column:1/-1;border:2px solid #f0c75b;background:linear-gradient(135deg,#3a2c63,#1d1536);justify-items:center;font-size:15px}
+.flagGrid .vip canvas{max-width:340px}
+.flagGrid .vip small{color:#e6d9ff}
 .flagGrid small{font-weight:500;color:#b5c6b3}
 .flagGrid :disabled{opacity:1}
 .flagGrid :disabled canvas{filter:grayscale(1);opacity:.35}

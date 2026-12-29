@@ -97,17 +97,27 @@ function skinCard(champion) {
   return card;
 }
 function flagButton(id) {
-  const crop = Object.hasOwn(Market.flags, id), locked = crop && !yard.hasFlag(id);
-  const button = el('button');
+  const crop = Object.hasOwn(Market.flags, id), vip = id === 'vip', locked = vip ? !yard.vip : crop && !yard.hasFlag(id);
+  const button = el('button', vip ? 'vip' : '');
   let picture;
-  if (crop) { picture = el('canvas'); picture.width = 320; picture.height = 80; picture.getContext('2d').drawImage(flagCanvas(id), 0, 0, 320, 80); }
-  else if (id === 'esalab') { picture = el('img'); picture.src = FLAG_IMAGE; picture.alt = ''; }
-  else picture = el('i', '', '🔄');
-  button.append(picture, el('span', '', t('flag.' + id)), el('small', '', locked ? '🔒 ' + price(id, Math.min(stats.byType[id] || 0, Market.flags[id])) + ' / ' + Market.flags[id] : crop ? '✓ ' + t('crops.' + id) : id === 'auto' ? t('flag.autoHint') : '✓'));
+  if (id === 'auto') picture = el('i', '', '🔄');
+  else { picture = el('canvas'); picture.width = 320; picture.height = 80; picture.getContext('2d').drawImage(flagCanvas(id), 0, 0, 320, 80); }
+  let note = id === 'auto' ? t('flag.autoHint') : crop ? '✓ ' + t('crops.' + id) : vip ? '✓ ' + t('flag.vipHint') : '✓';
+  if (locked) note = '🔒 ' + (vip ? t('flag.vipHow') + ' · ⭐ ' + starTotal() + '/' + missions.length * 3 + ' · 🔥 ' + Math.min(yard.best, Market.STREAK_GOAL) + '/' + Market.STREAK_GOAL : price(id, Math.min(stats.byType[id] || 0, Market.flags[id])) + ' / ' + Market.flags[id]);
+  button.append(picture, el('span', '', t('flag.' + id)), el('small', '', note));
   button.disabled = locked;
   button.setAttribute('aria-pressed', yard.flag === id);
   button.onclick = () => { yard.flag = id; save(); drawShop(); drawLook(); };
   return button;
+}
+const starTotal = () => stars.reduce((sum, bits) => sum + starCount(bits), 0);
+// La VIP llega sola en cuanto se cumplen las dos condiciones, y NEO la estrena.
+function checkVip() {
+  if (!yard.earnVip(starTotal(), missions.length * 3)) return;
+  showToast('👑', ui('newFlag'), t('flag.vip'), t('flag.vipHint'));
+  log(ui('newFlag') + ': ' + t('flag.vip'), 'logok');
+  drawLook();
+  say('flag', { mood: 'wave', force: true });
 }
 function drawShop() {
   const stock = Object.keys(Market.cropIcons).filter(type => yard.stock(type) > 0);
@@ -116,7 +126,7 @@ function drawShop() {
   $('shopFarm').replaceChildren(...Market.items.filter(i => i.group === 'farm').map(itemCard));
   $('shopNeo').replaceChildren(...Market.items.filter(i => i.group === 'neo').map(itemCard));
   $('shopSkins').replaceChildren(skinCard(false), skinCard(true));
-  $('shopFlags').replaceChildren(...['esalab', 'auto', ...Object.keys(Market.flags)].map(flagButton));
+  $('shopFlags').replaceChildren(...['vip', 'classic', 'auto', ...Object.keys(Market.flags)].map(flagButton));
 }
 function openShop() {
   if (running) { stop(); update(); }

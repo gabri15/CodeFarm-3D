@@ -150,6 +150,7 @@ function showToast(icon, kind, name, description) {
   setTimeout(close, 8000);
 }
 function checkAchievements(error = null) {
+  checkVip();
   const state = { farm, stats, stars, completed: completed(), research, error, yard };
   const fresh = achievements.filter(a => !earned.has(a.id) && a.check(state));
   if (!fresh.length) return;
@@ -616,6 +617,7 @@ updateCompass();
 drawLanguage();
 loadLevel(level);
 drawLook();
+checkAchievements();
 say('hello', { mood: 'wave', seconds: 4 });
 setInterval(watchIdle, 1000);
 // El reto cambia a medianoche aunque la página siga abierta.
