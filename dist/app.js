@@ -157,10 +157,17 @@ function drawTrophies() {
   $('trophyList').replaceChildren(...achievements.map(a => {
     const has = earned.has(a.id);
     const row = el('div', 'trophy' + (has ? '' : ' missing'));
-    const [name, description] = t('achievement.' + a.id);
+    const [name, description, how] = t('achievement.' + a.id);
     const body = el('div');
-    body.append(el('b', '', name), el('p', '', has ? description : '🔒'));
+    body.append(el('b', '', name), el('p', has ? '' : 'how', has ? description : how));
     row.append(el('span', '', a.icon), body);
+    if (!has) {
+      // La pista aparece al pasar el ratón, con el teclado o al tocar el candado.
+      const lock = el('button', 'lock', '🔒');
+      lock.setAttribute('aria-label', ui('howTo') + ': ' + how);
+      row.onclick = () => row.classList.toggle('open');
+      row.append(lock);
+    }
     return row;
   }));
 }

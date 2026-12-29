@@ -146,32 +146,32 @@ for i in range(6):
 
 ## 🏆 Logros
 
-|  | Logro | Descripción |
+|  | Logro | Cómo se consigue |
 | --- | --- | --- |
-| 👋 | **Hola, mundo** | Has ejecutado tu primer programa. Todos los programadores empezaron así. |
-| 🩹 | **Errar es humano** | Tu programa ha dado un error. El mensaje dice la línea y el motivo: leerlo con calma es media solución. |
-| 🌀 | **Bucle infinito** | Tu programa no terminaba nunca y NEO lo ha parado. Revisa qué debería cambiar dentro del bucle. |
-| 🌿 | **Jardinero** | Has plantado un arbusto. Crece sobre césped y da madera. |
-| 🥕 | **¿Qué hay de nuevo?** | Has plantado una zanahoria. Necesita tierra arada. |
-| 🌳 | **Guardabosques** | Has plantado un árbol. Da el triple, pero necesita espacio. |
-| 🎃 | **Noche de calabazas** | Has plantado una calabaza. Una de cada cuatro se pudre. |
-| 🌻 | **Mirando al sol** | Has recogido un girasol. Sus pétalos se miden con un sensor. |
-| 🥀 | **Huele raro** | Se te ha podrido una planta. Las lechugas no esperan y las calabazas son caprichosas. |
-| 🏆 | **Récord de la feria** | Has recogido una calabaza gigante. Cuanto mayor es el cuadrado, más multiplica. |
-| 🌵 | **Todo en orden** | Has recogido una fila entera de cactus ordenados. |
-| 🧱 | **¡Ay!** | NEO se ha chocado con un muro. Puedes comprobar el paso antes de moverte. |
-| 🗝️ | **Hilo de Ariadna** | Has resuelto el gran laberinto con un algoritmo. |
-| 🧩 | **Inventor** | Has usado una función creada por ti. |
-| 🌾 | **Pajar lleno** | Has recogido 50 de hierba. |
-| 🧺 | **Cesta llena** | Has recogido 100 unidades en total. |
-| 🚜 | **Agricultura a gran escala** | Has recogido 500 unidades en total. |
-| ⭐ | **Trabajo redondo** | Has conseguido las tres estrellas de una misión: completa, rápida y breve. |
-| 🌟 | **Constelación** | Has reunido 30 estrellas. |
-| 💫 | **Galaxia** | Tienes todas las estrellas. No hay programa que se te resista. |
-| 🔬 | **Investigador** | Has desbloqueado 10 tecnologías. |
-| 🧠 | **Sabelotodo** | Has completado el árbol tecnológico. |
-| 🌱 | **Raíces** | Has terminado el primer capítulo. |
-| 👑 | **Leyenda de la granja** | Has completado las 25 misiones. |
+| 👋 | **Hola, mundo** | Escribe cualquier programa y pulsa Ejecutar. |
+| 🩹 | **Errar es humano** | Ejecuta un programa que tenga un error. |
+| 🌀 | **Bucle infinito** | Ejecuta un bucle while que no termine nunca. |
+| 🌿 | **Jardinero** | Desbloquea «Siembra» y planta un arbusto. |
+| 🥕 | **¿Qué hay de nuevo?** | Desbloquea «Arado», ara una casilla y siembra una zanahoria. |
+| 🌳 | **Guardabosques** | Desbloquea «Árboles» y planta uno. |
+| 🎃 | **Noche de calabazas** | Desbloquea «Calabazas» y siembra una en tierra arada. |
+| 🌻 | **Mirando al sol** | Recoge un girasol maduro. Los hay en la misión 19. |
+| 🥀 | **Huele raro** | Deja madura una lechuga demasiado tiempo o siembra calabazas hasta que una salga mala. |
+| 🏆 | **Récord de la feria** | Consigue un cuadrado de 3×3 calabazas sanas y recógelo. |
+| 🌵 | **Todo en orden** | Ordena seis cactus de menor a mayor y recoge uno. Prueba en la misión 22. |
+| 🧱 | **¡Ay!** | Intenta atravesar un muro en un laberinto. |
+| 🗝️ | **Hilo de Ariadna** | Completa la misión 24, «El gran laberinto». |
+| 🧩 | **Inventor** | Crea una función con def y llámala. |
+| 🌾 | **Pajar lleno** | Recoge 50 de hierba en total, sumando todos tus programas. |
+| 🧺 | **Cesta llena** | Recoge 100 unidades en total, de cualquier planta. |
+| 🚜 | **Agricultura a gran escala** | Recoge 500 unidades en total, de cualquier planta. |
+| ⭐ | **Trabajo redondo** | Completa una misión sin pasarte de los ciclos ni de las líneas indicados. |
+| 🌟 | **Constelación** | Reúne 30 estrellas entre todas las misiones. |
+| 💫 | **Galaxia** | Consigue las tres estrellas en las 25 misiones. |
+| 🔬 | **Investigador** | Ten 10 tecnologías en el árbol de progreso. |
+| 🧠 | **Sabelotodo** | Desbloquea las 30 tecnologías del árbol. |
+| 🌱 | **Raíces** | Completa la misión 6, «Manos a la tierra». |
+| 👑 | **Leyenda de la granja** | Completa las 25 misiones. |
 
 ## 🌾 Cultivos
 
@@ -323,6 +323,11 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 📌 En una copia del repositorio, activa **Settings → Pages → Source: GitHub Actions**. Con una cuenta gratuita, el repositorio debe ser público.
 
 ## 📝 Historial de cambios
+
+### 🚩 3.1: paisaje y bandera
+- NEO lleva un mástil con antena y una bandera que ondea.
+- La plataforma flotante es ahora un valle con relieve, bosque, camino, estanque, granero y silo.
+- Los logros pendientes explican cómo conseguirlos al pasar el ratón, tocarlos o usar el teclado.
 
 ### 🚀 3.0: campaña de 25 misiones
 - La campaña pasa de 12 a 25 misiones, con explicación, pasos, pistas, solución y tres estrellas (completar, ciclos y líneas).

@@ -177,6 +177,11 @@ dialog::backdrop{background:#06120dc0}
 .trophy>span,.toast>span{font-size:28px;line-height:1}
 .trophy p,.toast p{font-size:13px;line-height:1.4;color:#c5d6c0}
 .trophy.missing{background:#22312b;border:1px dashed #4b5e50}
+.trophy.missing{cursor:help}
+.trophy .lock{margin-left:auto;padding:6px 8px;background:none;border-color:transparent;cursor:help}
+.trophy .how{visibility:hidden}
+.trophy.missing:hover .how,.trophy.missing.open .how,.trophy.missing:focus-within .how{visibility:visible}
+.trophy.missing:hover,.trophy.missing.open,.trophy.missing:focus-within{border-color:#c7eb83}
 .trophy.missing>span{filter:grayscale(1);opacity:.45}
 #toasts .toast{cursor:pointer}
 #toasts{position:fixed;inset:auto 18px 18px auto;margin:0;padding:0;border:0;background:none;color:var(--cream);width:min(360px,calc(100vw - 36px));display:none;gap:9px}

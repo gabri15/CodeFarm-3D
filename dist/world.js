@@ -3,23 +3,33 @@
 const B = window.BABYLON;
 // La parcela se centra siempre en este punto, sea cual sea su tamaño.
 const CENTER = 3.5;
+const GROUND = .07;
+const HORIZON = '#cfe0e2';
+// Azar con semilla: el paisaje es siempre el mismo.
+function seeded(seed) { return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+// Ondulación suave para el relieve y los tonos del prado.
+const waves = (x, z) => (Math.sin(x * .13 + 1.3) * Math.cos(z * .11) + Math.sin(x * .05 - z * .07 + 2) + Math.sin(x * .31 + z * .23) * .35) / 2.35;
 const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 // Llega un poco más allá de su tamaño y vuelve: da vida a cada brote.
 const easeOutBack = k => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
 const TAU = Math.PI * 2;
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const colors = { grass: '#95b46b', edge: '#5c8050', earth: '#775a43', soil: '#a48158', soil2: '#96734d', wet: '#6d4f36', rich: '#5f4a35', furrow: '#886442', wood: '#ceae7b', leaf: '#518746', leaf2: '#7cae50', lime: '#9cc95c', darkleaf: '#35683d', gold: '#f0bd3f', orange: '#e88235', pumpkin: '#e2701f', cream: '#f1e7ce', neo: '#f1e7ce', metal: '#223d39', teal: '#61b9a2', glass: '#183e4c', white: '#f2f1e0', yellow: '#f5d276', stone: '#5d6b62', roof: '#ae664e', drop: '#6fc3ea', lawn: '#7fae55', lawn2: '#8aba5e', wheat: '#d9c46a', hedge: '#4c7a3e', hedge2: '#5b8c49', cactus: '#4f9a63', cactus2: '#66b277', berry: '#d9556b', rot: '#6e5a48', rot2: '#57483c', brown: '#6b4426', chest: '#a8682f', red: '#c9483d', blue: '#3f62a8' };
+const colors = { grass: '#95b46b', edge: '#5c8050', earth: '#775a43', soil: '#a48158', soil2: '#96734d', wet: '#6d4f36', rich: '#5f4a35', furrow: '#886442', wood: '#ceae7b', leaf: '#518746', leaf2: '#7cae50', lime: '#9cc95c', darkleaf: '#35683d', gold: '#f0bd3f', orange: '#e88235', pumpkin: '#e2701f', cream: '#f1e7ce', neo: '#f1e7ce', metal: '#223d39', teal: '#61b9a2', glass: '#183e4c', white: '#f2f1e0', yellow: '#f5d276', stone: '#5d6b62', roof: '#ae664e', drop: '#6fc3ea', lawn: '#7fae55', lawn2: '#8aba5e', wheat: '#d9c46a', hedge: '#4c7a3e', hedge2: '#5b8c49', cactus: '#4f9a63', cactus2: '#66b277', berry: '#d9556b', rot: '#6e5a48', rot2: '#57483c', brown: '#6b4426', chest: '#a8682f', red: '#c9483d', blue: '#3f62a8', barn: '#a5473a', trim: '#efe6d2', shingle: '#5b4a44', silo: '#b9c2c0', path: '#7f684a', water: '#2f6c86', shore: '#6d6446', reed: '#6f8c45' };
 
 window.FarmView = class {
   constructor(canvas) {
     this.canvas = canvas;
     this.engine = new B.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
     const s = this.scene = new B.Scene(this.engine);
-    s.clearColor = new B.Color4(.66, .79, .64, 1);
+    s.clearColor = B.Color4.FromColor3(B.Color3.FromHexString(HORIZON), 1);
+    s.fogMode = B.Scene.FOGMODE_LINEAR;
+    s.fogColor = B.Color3.FromHexString(HORIZON);
+    s.fogStart = 24;
+    s.fogEnd = 74;
     s.ambientColor = new B.Color3(.6, .65, .55);
     const cam = this.camera = new B.ArcRotateCamera('camera', -Math.PI / 2.5, Math.PI / 3.15, 12.4, new B.Vector3(CENTER, .35, CENTER), s);
     cam.attachControl(canvas, true);
-    cam.lowerRadiusLimit = 5; cam.upperRadiusLimit = 23; cam.lowerBetaLimit = .25; cam.upperBetaLimit = 1.35;
+    cam.lowerRadiusLimit = 5; cam.upperRadiusLimit = 16; cam.lowerBetaLimit = .25; cam.upperBetaLimit = 1.36;
     cam.wheelPrecision = 40; cam.pinchPrecision = 75; cam.panningSensibility = 0; cam.inertia = .72; cam.fov = .76;
     const hemi = new B.HemisphericLight('sky', new B.Vector3(.2, 1, -.4), s);
     hemi.intensity = .9;
@@ -38,6 +48,8 @@ window.FarmView = class {
     }
     this.templates = {};
     this.flying = [];
+    this.buildTextures();
+    this.buildLandscape();
     this.size = 0;
     this.cells = [];
     this.giants = new Map();
@@ -49,6 +61,168 @@ window.FarmView = class {
   }
 
   // --- Escenario ---
+  // Grano de tierra y hierba: una textura gris que matiza el color de cada material.
+  buildTextures() {
+    const random = seeded(7), size = 256;
+    const make = (name, spots, low, scale) => {
+      const texture = new B.DynamicTexture(name, size, this.scene, true);
+      const c = texture.getContext();
+      c.fillStyle = '#e4e4e4';
+      c.fillRect(0, 0, size, size);
+      for (let i = 0; i < spots; i++) {
+        const v = Math.round(low + random() * (255 - low)), x = random() * size, y = random() * size, w = 1 + random() * 3, h = w + random() * 5;
+        c.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',.55)';
+        // Se repite en los bordes para que no se noten las juntas.
+        for (const dx of [0, -size]) for (const dy of [0, -size]) c.fillRect(x + dx, y + dy, w, h);
+      }
+      texture.update();
+      texture.uScale = texture.vScale = scale;
+      return texture;
+    };
+    const soil = make('grain', 2600, 120, 1);
+    const lawn = make('blades', 3600, 135, 1);
+    this.fieldTexture = make('meadow', 4200, 150, 46);
+    for (const m of ['soil', 'soil2', 'wet', 'rich', 'earth', 'path']) this.mats[m].diffuseTexture = soil;
+    for (const m of ['lawn', 'lawn2']) this.mats[m].diffuseTexture = lawn;
+  }
+  // Une piezas de colores en una sola malla para poder repetirla cientos de veces.
+  merged(name, parts) {
+    const random = seeded(name.length * 31);
+    const meshes = parts.map(([mesh, hex, x, y, z, jitter = 0]) => {
+      const color = B.Color3.FromHexString(hex);
+      const positions = mesh.getVerticesData('position');
+      const moved = new Map();
+      for (let i = 0; i < positions.length; i += 3) {
+        const key = [0, 1, 2].map(k => positions[i + k].toFixed(3)).join();
+        if (!moved.has(key)) moved.set(key, [0, 1, 2].map(() => (random() - .5) * jitter));
+        moved.get(key).forEach((d, k) => { positions[i + k] += d; });
+      }
+      mesh.updateVerticesData('position', positions);
+      mesh.setVerticesData('color', Array.from({ length: positions.length / 3 }, () => [color.r, color.g, color.b, 1]).flat());
+      mesh.position.set(x, y, z);
+      return mesh;
+    });
+    const mesh = B.Mesh.MergeMeshes(meshes, true, true);
+    mesh.convertToFlatShadedMesh();
+    mesh.name = name;
+    mesh.material = this.mats.painted;
+    mesh.isVisible = false;
+    return mesh;
+  }
+  buildLandscape() {
+    const s = this.scene, M = B.MeshBuilder, random = seeded(2024);
+    const painted = this.mats.painted = new B.StandardMaterial('painted', s);
+    painted.specularColor = B.Color3.Black();
+
+    // Cielo con degradado.
+    const sky = M.CreateSphere('sky', { diameter: 190, segments: 12, sideOrientation: B.Mesh.BACKSIDE }, s);
+    const skyTexture = new B.DynamicTexture('sky', { width: 4, height: 256 }, s, false);
+    const c = skyTexture.getContext();
+    const gradient = c.createLinearGradient(0, 0, 0, 256);
+    for (const [at, color] of [[0, '#5f9fd4'], [.32, '#93c3e2'], [.48, HORIZON], [1, HORIZON]]) gradient.addColorStop(at, color);
+    c.fillStyle = gradient;
+    c.fillRect(0, 0, 4, 256);
+    skyTexture.update();
+    const skyMat = new B.StandardMaterial('sky', s);
+    skyMat.emissiveTexture = skyTexture;
+    skyMat.disableLighting = true;
+    skyMat.fogEnabled = false;
+    sky.material = skyMat;
+    sky.position.set(CENTER, 0, CENTER);
+    sky.isPickable = false;
+
+    // Prado llano alrededor de la granja y colinas a lo lejos.
+    const ground = this.ground = M.CreateGround('meadow', { width: 170, height: 170, subdivisions: 110, updatable: true }, s);
+    ground.position.set(CENTER, 0, CENTER);
+    const positions = ground.getVerticesData('position'), tint = [], normals = [];
+    const shades = ['#6f9a4a', '#86ab56', '#a3b563'].map(h => B.Color3.FromHexString(h));
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i], z = positions[i + 2], far = clamp((Math.hypot(x, z) - 13) / 42);
+      positions[i + 1] = GROUND + far * far * (6 + waves(x, z) * 7) + clamp(far * 5) * waves(x * 2, z * 2) * .5;
+      const k = clamp(waves(x * 2.1 + 9, z * 2.1) * .5 + .5) * 2;
+      const color = k < 1 ? B.Color3.Lerp(shades[0], shades[1], k) : B.Color3.Lerp(shades[1], shades[2], k - 1);
+      tint.push(color.r, color.g, color.b, 1);
+    }
+    ground.updateVerticesData('position', positions);
+    B.VertexData.ComputeNormals(positions, ground.getIndices(), normals);
+    ground.updateVerticesData('normal', normals);
+    ground.setVerticesData('color', tint);
+    ground.refreshBoundingInfo();
+    ground.updateCoordinateHeights();
+    const meadow = ground.material = new B.StandardMaterial('meadow', s);
+    meadow.diffuseTexture = this.fieldTexture;
+    meadow.specularColor = B.Color3.Black();
+    ground.receiveShadows = true;
+    ground.freezeWorldMatrix();
+
+    // Modelos que se repiten.
+    const cone = (bottom, top, height) => M.CreateCylinder('part', { diameterBottom: bottom, diameterTop: top, height, tessellation: 9, updatable: true }, s);
+    const ball = (d, squash = 1) => { const b = M.CreateIcoSphere('part', { radius: d / 2, subdivisions: 2, updatable: true }, s); b.scaling.y = squash; b.bakeCurrentTransformIntoVertices(); return b; };
+    const greens = ['#33603c', '#3b6b40', '#437546', '#4d8049', '#588b4d'];
+    this.models = {
+      pine: this.merged('pine', [[cone(.26, .14, .9), '#6b4c33', 0, .4, 0], ...greens.map((g, k) => [cone(1.5 - k * .27, .1, .85 - k * .06), g, 0, .85 + k * .42, 0, .1])]),
+      oak: this.merged('oak', [[cone(.3, .17, 1.1), '#70543a', 0, .5, 0], [ball(1.35, .85), '#5c8a42', 0, 1.65, 0, .13], [ball(.95), '#6b9a4a', .5, 1.4, .15, .12], [ball(.9), '#4f7c3d', -.45, 1.45, -.2, .12], [ball(.8), '#7aa751', .05, 2.05, .1, .1]]),
+      shrub: this.merged('shrub', [[ball(.6, .8), '#567f3f', 0, .18, 0, .08], [ball(.45, .8), '#6a944a', .26, .14, .08, .07], [ball(.4, .8), '#4b7239', -.22, .12, -.1, .07]]),
+      rock: this.merged('rock', [[ball(.6, .65), '#8a8d85', 0, .08, 0, .14], [ball(.35, .7), '#777b74', .3, .04, .1, .09]]),
+      tuft: this.merged('tuft', [-.07, 0, .07].map((x, k) => [cone(.05, .004, .2 + k % 2 * .1), ['#7da04b', '#94b358', '#6d9145'][k], x, .1, k % 2 * .06, .03])),
+      flower: this.merged('flower', [[cone(.02, .015, .2), '#6d9145', 0, .1, 0], [ball(.09, .6), '#f3ecd4', 0, .21, 0], [ball(.045), '#e9b93d', 0, .235, 0]]),
+      poppy: this.merged('poppy', [[cone(.02, .015, .24), '#6d9145', 0, .12, 0], [ball(.1, .7), '#d2553f', 0, .25, 0]])
+    };
+    const pond = { x: CENTER - 8.2, z: CENTER + 6.4, r: 2.5 };
+    const wet = (x, z, margin) => Math.hypot(x - pond.x, (z - pond.z) * 1.3) < pond.r + margin;
+    const scatter = (names, count, from, to, [small, big]) => {
+      for (let i = 0; i < count; i++) {
+        const a = random() * TAU, d = Math.sqrt(from * from + random() * (to * to - from * from));
+        const x = CENTER + Math.sin(a) * d, z = CENTER + Math.cos(a) * d;
+        // Deja libres el estanque, el granero y el camino.
+        if (wet(x, z, .5) || (x > CENTER + 4 && z < CENTER + 5 && Math.abs(x - this.pathX(z)) < 1.6) || (d < 9.5 && x > CENTER + 4 && Math.abs(z - CENTER) < 5)) continue;
+        this.place(names[Math.floor(random() * names.length)], x, z, small + random() * (big - small), random() * TAU);
+      }
+    };
+    scatter(['pine', 'pine', 'oak'], 300, 18, 62, [1.2, 2.5]);
+    scatter(['oak', 'pine', 'shrub'], 26, 10.5, 18, [.8, 1.25]);
+    scatter(['shrub', 'rock'], 34, 7.8, 20, [.6, 1.3]);
+    scatter(['tuft'], 420, 6.4, 17, [.8, 1.7]);
+    scatter(['flower', 'poppy'], 110, 6.6, 15, [.8, 1.3]);
+
+    // Estanque con juncos.
+    const disc = (name, radius, y, mat) => { const d = M.CreateDisc(name, { radius, tessellation: 28 }, s); d.rotation.x = Math.PI / 2; d.scaling.y = .77; d.position.set(pond.x, GROUND + y, pond.z); d.material = this.mats[mat]; d.receiveShadows = true; return d; };
+    disc('shore', pond.r + .28, .012, 'shore');
+    disc('water', pond.r, .024, 'water');
+    this.mats.water.specularColor = new B.Color3(.5, .55, .55);
+    this.mats.water.specularPower = 90;
+    for (let k = 0; k < 16; k++) { const a = 2.2 + k * .17; this.cylinder('reed', .035, .01, .5 + random() * .35, pond.x + Math.sin(a) * pond.r, .3, pond.z + Math.cos(a) * pond.r * .77, 'reed', 5); }
+
+    // Nubes bajas que cruzan el valle.
+    const cloudMat = new B.StandardMaterial('cloud', s);
+    cloudMat.emissiveColor = new B.Color3(.55, .57, .6);
+    cloudMat.specularColor = B.Color3.Black();
+    cloudMat.fogEnabled = false;
+    const puff = M.CreateIcoSphere('cloud', { radius: 1, subdivisions: 3 }, s);
+    puff.material = cloudMat;
+    puff.isVisible = false;
+    this.clouds = Array.from({ length: 9 }, (_, i) => {
+      const cloud = new B.TransformNode('cloud', s);
+      const a = i * TAU / 9 + random();
+      cloud.position.set(CENTER + Math.sin(a) * (46 + random() * 24), 19 + random() * 9, CENTER + Math.cos(a) * (46 + random() * 24));
+      for (let k = 0; k < 5; k++) { const p = puff.createInstance('puff'); p.parent = cloud; p.position.set((k - 2) * 2.1, random() * .8, random() * 1.6); p.scaling.set(2.4 + random(), 1.2 + (k === 2 ? .9 : random() * .5), 1.8); }
+      return cloud;
+    });
+  }
+  // Coloca una copia de un modelo sobre el terreno. Las del paisaje no se mueven.
+  place(name, x, z, scale, turn, land = null) {
+    const m = this.models[name].createInstance(name);
+    m.position.set(x, this.ground.getHeightAtCoordinates(x, z) - .03, z);
+    m.scaling.setAll(scale);
+    m.rotation.y = turn;
+    m.isPickable = false;
+    if (land) { m.parent = land; this.shadow.addShadowCaster(m); }
+    m.freezeWorldMatrix();
+    return m;
+  }
+  // El camino baja desde el granero hacia el sur haciendo curvas.
+  pathX(z) { const d = CENTER - z; return CENTER + 7.2 + Math.sin(d * .16) * 2.2 + clamp(d / 30) * 5; }
+
   // Posición en la escena: x crece hacia el este y z hacia el norte (al revés que las filas).
   at(x, z, y = .27) { const o = CENTER - (this.size - 1) / 2; return new B.Vector3(x + o, y, this.size - 1 - z + o); }
   setSize(f) {
@@ -70,9 +244,8 @@ window.FarmView = class {
     const s = this.scene, n = this.size;
     const land = this.land = new B.TransformNode('land', s);
     const half = n / 2 + .35, lo = CENTER - half, hi = CENTER + half;
-    const wide = n + 1.55;
-    this.box('terrain', wide, .65, wide, CENTER, -.4, CENTER, 'edge', land);
-    this.box('grass', wide, .22, wide, CENTER, -.04, CENTER, 'grass', land);
+    // Bancal de tierra bajo la parcela.
+    this.box('bed', n + .3, .2, n + .3, CENTER, .08, CENTER, 'earth', land);
     this.cells = [];
     for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
       const p = this.at(x, z);
@@ -93,14 +266,44 @@ window.FarmView = class {
         this.box('rail', .08, .075, half * 2, q, y, CENTER, 'wood', land, false);
       }
     }
-    const dx = hi + 1.5, dz = CENTER + n * .28;
-    this.box('depot', 1.8, 1.3, 1.6, dx, .62, dz, 'cream', land);
-    this.cylinder('roof', 2.2, 0, 1, dx, 1.76, dz, 'roof', 4, land).rotation.y = Math.PI / 4;
-    this.box('door', .65, .85, .07, dx, .45, dz - .83, 'metal', land);
-    this.box('window', .45, .4, .07, dx + .6, .85, dz - .83, 'glass', land);
-    this.box('depotbase', 2.3, .22, 2.1, dx, -.04, dz, 'edge', land);
-    for (const [x, z, h] of [[lo - .75, lo - .85, 1.25], [lo - .95, hi + .75, 1.35], [hi + 1.2, hi + 1, 1.1]]) this.tree(x, z, h, land);
-    for (const [x, z] of [[lo - .45, CENTER + 1], [CENTER - 1, hi + .5], [CENTER + 1, lo - .4]]) this.sphere('stone', .45, x, .04, z, 'stone', land).scaling.y = .65;
+    this.buildBarn(land, hi + 1.75, CENTER + n * .2 + .4);
+    // Árboles cercanos: apoyados en el prado y con sombra.
+    for (const [name, x, z, size] of [['pine', lo - 1.7, hi + 1.1, 1.25], ['oak', lo - 1.9, CENTER - 1.4, 1], ['oak', CENTER - .6, hi + 1.9, 1.15], ['pine', CENTER + 1.5, hi + 2.3, 1.4], ['shrub', lo - .9, lo - .6, .9], ['rock', lo - .8, CENTER + 1.3, .9], ['rock', CENTER + 1, lo - .8, .7], ['shrub', CENTER - 2, lo - 1, .7]]) this.place(name, x, z, size, x * 3 + z, land);
+  }
+  buildBarn(land, x, z) {
+    const barn = new B.TransformNode('barn', this.scene);
+    barn.parent = land;
+    barn.position.set(x, GROUND, z);
+    this.box('walls', 1.9, 1.15, 2.1, 0, .57, 0, 'barn', barn);
+    // Hastiales: un triángulo delante y otro detrás, bajo las dos aguas del tejado.
+    const gable = new B.Mesh('gable', this.scene), data = new B.VertexData();
+    data.positions = [-1.04, 1.04].flatMap(q => [-.95, 1.14, q, .95, 1.14, q, 0, 1.86, q]);
+    data.indices = [0, 1, 2, 0, 2, 1, 3, 4, 5, 3, 5, 4];
+    data.normals = [-1, 1].flatMap(q => [0, 0, q, 0, 0, q, 0, 0, q]);
+    data.applyToMesh(gable);
+    this.mesh(gable, 0, 0, 0, 'barn', barn);
+    for (const side of [-1, 1]) this.box('roof', 1.38, .09, 2.4, side * .55, 1.5, 0, 'shingle', barn).rotation.z = -side * .66;
+    this.box('door', .8, .85, .05, 0, .43, -1.06, 'trim', barn);
+    this.box('doorway', .68, .77, .06, 0, .4, -1.065, 'barn', barn);
+    for (const turn of [-1, 1]) this.box('brace', .06, .98, .03, 0, .4, -1.105, 'trim', barn, false).rotation.z = turn * .72;
+    this.box('loft', .3, .3, .05, 0, 1.4, -1.05, 'trim', barn);
+    this.box('loftdark', .22, .22, .06, 0, 1.4, -1.055, 'glass', barn);
+    for (const q of [-.5, .5]) { this.box('frame', .05, .36, .42, -.96, .68, q, 'trim', barn); this.box('window', .06, .28, .34, -.965, .68, q, 'glass', barn); }
+    this.cylinder('silo', .95, .95, 2, 1.55, 1, .35, 'silo', 16, barn);
+    this.sphere('dome', .97, 1.55, 2, .35, 'shingle', barn);
+    for (const y of [.5, 1.05, 1.6]) this.cylinder('hoop', .99, .99, .05, 1.55, y, .35, 'metal', 16, barn);
+    // Camino desde la puerta: sigue el relieve hasta perderse en el bosque.
+    const left = [], right = [], start = z - 1;
+    for (let k = 0; k <= 60; k++) {
+      const pz = start - k * .8, blend = clamp(k / 9), px = x + (this.pathX(pz) - x) * blend * blend * (3 - 2 * blend), w = .42 + Math.sin(k * 1.7) * .05;
+      const y = q => this.ground.getHeightAtCoordinates(q, pz) + .035;
+      left.push(new B.Vector3(px - w, y(px - w), pz));
+      right.push(new B.Vector3(px + w, y(px + w), pz));
+    }
+    const path = B.MeshBuilder.CreateRibbon('path', { pathArray: [left, right], sideOrientation: B.Mesh.DOUBLESIDE }, this.scene);
+    path.parent = land;
+    path.material = this.mats.path;
+    path.receiveShadows = true;
   }
   // Setos: cada casilla dibuja sus muros norte y oeste; el borde añade sur y este.
   buildWalls(land) {
@@ -131,8 +334,24 @@ window.FarmView = class {
     this.box('head', .58, .36, .48, 0, 0, 0, 'neo', head);
     this.box('visor', .47, .22, .055, 0, .01, -.25, 'glass', head);
     this.eyes = [-.13, .13].map(x => this.box('eye', .055, .07, .015, x, .025, -.286, 'teal', head));
-    this.box('antenna', .035, .18, .035, .15, .25, 0, 'metal', head);
-    this.sphere('signal', .1, .15, .36, 0, 'yellow', head);
+    // Mástil a la espalda: antena con luz y bandera. No estorba a los sombreros.
+    const mast = this.mast = new B.TransformNode('mast', s);
+    mast.parent = torso;
+    mast.position.set(.25, .5, .33);
+    this.box('mount', .13, .16, .1, 0, 0, -.02, 'metal', mast);
+    this.cylinder('pole', .045, .025, 1.25, 0, .62, 0, 'silo', 8, mast);
+    this.sphere('signal', .1, 0, 1.28, 0, 'yellow', mast);
+    // La tela son tiras encadenadas: cada una gira un poco más que la anterior.
+    this.flag = [];
+    for (let k = 0, parent = mast; k < 6; k++) {
+      const strip = new B.TransformNode('strip', s);
+      strip.parent = parent;
+      strip.position.set(k ? .125 : .012, k ? 0 : 1.02, 0);
+      this.box('cloth', .13, .42, .014, .063, 0, 0, 'red', strip);
+      if (k > 0 && k < 5) this.box('stripe', .13, .11, .018, .063, 0, 0, 'white', strip, false);
+      this.flag.push(strip);
+      parent = strip;
+    }
     this.buildHats();
     this.target = new B.Vector3(0, .29, 0);
     this.party = 0;
@@ -169,11 +388,6 @@ window.FarmView = class {
   box(name, width, height, depth, x, y, z, mat, parent = null, shadow = true) { return this.mesh(B.MeshBuilder.CreateBox(name, { width, height, depth }, this.scene), x, y, z, mat, parent, shadow); }
   cylinder(name, diameterBottom, diameterTop, height, x, y, z, mat, tessellation = 8, parent = null) { return this.mesh(B.MeshBuilder.CreateCylinder(name, { diameterBottom, diameterTop, height, tessellation }, this.scene), x, y, z, mat, parent); }
   sphere(name, diameter, x, y, z, mat, parent) { return this.mesh(B.MeshBuilder.CreateSphere(name, { diameter, segments: 5 }, this.scene), x, y, z, mat, parent); }
-  tree(x, z, t, land) {
-    this.cylinder('trunk', .22, .13, t, x, t * .4, z, 'earth', 6, land);
-    for (let k = 0; k < 3; k++) this.cylinder('crown', t * (1 - k * .19), 0, t * .7, x, t * .7 + k * t * .34, z, k === 1 ? 'leaf2' : 'leaf', 7, land);
-  }
-
   // --- Plantas: cada pieza es una instancia de una malla compartida ---
   piece(shape, mat) {
     const key = shape + ':' + mat;
@@ -426,6 +640,12 @@ window.FarmView = class {
     this.head.rotation.x = -squash * 1.6;
     const blink = this.time % 3.7 < .12 ? .15 : 1;
     for (const eye of this.eyes) eye.scaling.y = blink;
+    // La bandera ondea más deprisa cuando NEO se mueve y el mástil se cimbrea.
+    const pace = Math.min(1, B.Vector3.Distance(this.target, r.position) * 2);
+    this.wind = (this.wind || 0) + dt * (4 + pace * 9);
+    this.flag.forEach((strip, k) => { strip.rotation.y = this.calm ? 0 : Math.sin(this.wind - k * .9) * (k ? .24 : .14); });
+    this.mast.rotation.x = this.calm ? 0 : pace * .16 + Math.sin(this.time * 2) * .015;
+    if (!this.calm) for (const cloud of this.clouds) { cloud.position.x += dt * .35; if (cloud.position.x > 80) cloud.position.x = -75; }
 
     for (const c of this.cells) {
       if (c.wet > 0) c.wet -= dt;
@@ -513,7 +733,7 @@ window.FarmView = class {
   // Ángulo horario del norte en pantalla, en radianes.
   get heading() { return this.camera.alpha + Math.PI / 2; }
   turn(angle) { this.camera.alpha += angle; }
-  zoom(amount) { this.camera.radius = clamp(this.camera.radius + amount, 5, 23); }
-  resetCamera() { this.camera.alpha = -Math.PI / 2.5; this.camera.beta = Math.PI / 3.15; this.camera.radius = 5.2 + this.size * .92; }
+  zoom(amount) { this.camera.radius = clamp(this.camera.radius + amount, 5, 16); }
+  resetCamera() { this.camera.alpha = -Math.PI / 2.5; this.camera.beta = 1.08; this.camera.radius = 5 + this.size * .9; }
 };
 })();

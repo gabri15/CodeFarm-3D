@@ -59,7 +59,7 @@ for (const m of missions) {
 }
 for (const t of techs) assert.equal(locales.es.tech[t.id].length, 3, t.id);
 for (const b of branches) assert.equal(locales.es.branch[b.id].length, 3);
-for (const a of achievements) assert.equal(locales.es.achievement[a.id].length, 2, a.id);
+for (const a of achievements) assert.equal(locales.es.achievement[a.id].length, 3, a.id);
 assert.equal(I18n.detect(['de-DE', 'fr-CA', 'es']), 'fr');
 assert.equal(I18n.detect(['de']), 'en');
 // Los comandos valen en ambos idiomas y cultivo()/crop() responden en el suyo.

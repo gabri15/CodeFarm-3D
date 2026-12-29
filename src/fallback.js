@@ -101,6 +101,7 @@ window.FallbackView = class {
     return { x, z: z + .02, draw: () => {
       const since = (performance.now() - (this.party || -9999)) / 1000;
       const y = since < 1.3 ? Math.abs(Math.sin(since * 7)) * .35 : 0;
+      this.flag(x + .2, z - .2, y);
       this.cube(x - .34, z - .29, .23 + y, .68, .58, .22, '#34564c', '#213b39', '#31534b');
       this.cube(x - .27, z - .23, .45 + y, .54, .46, .39, this.paint, '#b8c5ac', '#d4ddc4');
       this.cube(x - .28, z - .24, .88 + y, .56, .48, .28, this.paint, '#a6bbad', '#d5dec7');
@@ -114,6 +115,35 @@ window.FallbackView = class {
       this.poly(this.hat === 4 ? [[hx - s * .24, hy], [hx, hy - s * .65], [hx + s * .24, hy]] : this.hat === 3 ? [[hx - s * .25, hy], [hx - s * .28, hy - s * .3], [hx - s * .12, hy - s * .14], [hx, hy - s * .34], [hx + s * .12, hy - s * .14], [hx + s * .28, hy - s * .3], [hx + s * .25, hy]] : [[hx - s * .22, hy], [hx - s * .17, hy - s * .24], [hx + s * .17, hy - s * .24], [hx + s * .22, hy]], color);
     } };
   }
+  // Prado y bosque alrededor de la parcela; las posiciones dependen solo del tamaño.
+  scenery(n) {
+    if (this.sceneryFor === n) return this.sceneryList;
+    let seed = 41;
+    const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const c = (n - 1) / 2, list = [];
+    for (const [kind, count, from, to] of [['patch', 40, 0, n * 2.4], ['tuft', 130, .5, n * 1.7], ['pine', 70, 1.5, n * 2.2]]) for (let i = 0; i < count; i++) {
+      const a = random() * Math.PI * 2, d = n * .72 + from + random() * to;
+      list.push({ kind, x: c + Math.sin(a) * d, z: c + Math.cos(a) * d, size: .8 + random() * .7 });
+    }
+    this.sceneryFor = n;
+    return this.sceneryList = list;
+  }
+  pine(x, z, size) {
+    const { s } = this.frame;
+    this.blob(this.point(x + .12, z + .05), s * .42 * size, s * .2 * size, '#3f5f2f55');
+    this.line(this.point(x, z), this.point(x, z, .4 * size), s * .12 * size, '#6b4c33');
+    for (let k = 0; k < 4; k++) { const [cx, cy] = this.point(x, z, (.35 + k * .36) * size), w = s * (.55 - k * .11) * size; this.poly([[cx, cy - w * 1.35], [cx + w, cy], [cx, cy + w * .22], [cx - w, cy]], ['#33603c', '#3b6b40', '#477a47', '#558a4c'][k]); }
+  }
+  flag(x, z, y) {
+    const { s } = this.frame, foot = this.point(x, z, .8 + y), [px, py] = this.point(x, z, 1.95 + y), now = performance.now() / 260;
+    this.line(foot, [px, py], Math.max(2, s * .04), '#b9c2c0');
+    const edge = (k, drop) => [px + s * .11 * k, py + s * drop + Math.sin(now - k * .9) * s * .035 * Math.min(k, 2)];
+    const steps = [0, 1, 2, 3, 4];
+    const cloth = (top, bottom, color) => this.poly([...steps.map(k => edge(k, top)), ...steps.map(k => edge(k, bottom)).reverse()], color);
+    cloth(.04, .34, '#c9483d');
+    cloth(.15, .23, '#f2f1e0');
+    this.blob([px, py], s * .05, s * .05, '#f5d276');
+  }
   draw() {
     const f = this.farm, c = this.ctx;
     if (!f || !c) return;
@@ -122,13 +152,16 @@ window.FallbackView = class {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.lineCap = 'round';
     const bg = c.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#a8c9a1'); bg.addColorStop(1, '#c7d7a8');
+    bg.addColorStop(0, '#9cb765'); bg.addColorStop(1, '#7da350');
     c.fillStyle = bg; c.fillRect(0, 0, w, h);
     const a = this.heading;
     this.frame = { w, h, co: Math.cos(a), si: Math.sin(a), s: Math.min(w / (n * 1.45 + 2.4), h / (n * .85 + 2.2)) * 15.7 / this.camera.radius };
     const dt = Math.min(.05, (performance.now() - this.last) / 1000);
     this.last = performance.now();
-    this.cube(-1.1, -1.1, -.6, n + 1.2, n + 1.2, .6, '#91b369', '#5e804a', '#729351');
+    const scenery = this.scenery(n);
+    for (const { x, z, size, kind } of scenery) if (kind === 'patch') this.blob(this.point(x, z), this.frame.s * size, this.frame.s * size * .5, '#6d964722');
+    else if (kind === 'tuft') for (const d of [-.07, 0, .07]) this.line(this.point(x, z), this.point(x + d * 1.6, z, .2 * size), 1.5, '#5f8a3e');
+    this.cube(-.65, -.65, 0, n + .3, n + .3, .18, '#8a6848', '#5f4632', '#755639');
     f.cells.forEach((_, i) => {
       const x = i % n, z = Math.floor(i / n), odd = (x + z) % 2;
       if (!f.soil[i]) { this.quad(x - .47, z - .47, .94, .94, .2, odd ? '#7fae55' : '#8aba5e'); return; }
@@ -136,6 +169,7 @@ window.FallbackView = class {
       for (let k = -1; k <= 1; k++) this.quad(x - .36, z + k * .23, .72, .035, .21, '#8e6847');
     });
     const items = [this.robot(dt)];
+    for (const { x, z, size, kind } of scenery) if (kind === 'pine') items.push({ x, z, draw: () => this.pine(x, z, size) });
     const covered = new Set();
     for (const g of this.giants || []) {
       for (let k = 0; k < g.n * g.n; k++) covered.add(f.index(g.x + k % g.n, g.z + Math.floor(k / g.n)));
