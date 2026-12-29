@@ -24,7 +24,7 @@ I18n.set(I18n.detect([new URLSearchParams(location.search).get('lang'), read(LAN
 const old = !Cloud.user && read(SAVE_KEY) === null ? readSave(OLD_SAVE_KEY) : null;
 const migrated = !!old?.research;
 const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint } : readSave(SAVE_KEY));
-let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat } = saved;
+let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat, toured } = saved;
 let earned = new Set(saved.achievements);
 let research = new Research(saved.research);
 let yard = new Market.Yard(saved.yard, stats.byType);
@@ -56,7 +56,7 @@ const editor = new CodeEditor({
 });
 
 function save() {
-  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint, hat, yard: yard.json(), research: research.json() });
+  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint, hat, toured, yard: yard.json(), research: research.json() });
   write(SAVE_KEY, text);
   Cloud.saved(text);
 }
@@ -110,7 +110,7 @@ function completion(i, points, bits) {
 function explain(lesson) { lessons.push(lesson); showLesson(); }
 // Espera a que el programa termine para no tapar la granja.
 function showLesson() {
-  if (running || !lessons.length || $('lessonDialog').open) return;
+  if (running || !toured || Tour.open || !lessons.length || $('lessonDialog').open) return;
   const l = lessons[0];
   $('lessonIcon').textContent = l.icon;
   $('lessonKind').textContent = l.kind;
@@ -590,6 +590,11 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.ke
 
 $('accountBtn').onclick = () => { Cloud.drawAccount(); openDialog('account'); };
 
+// --- Visita guiada ---
+// La primera explicación espera a que termine.
+function startTour() { Tour.start(() => { toured = true; save(); showLesson(); }); }
+$('tourBtn').onclick = () => { $('guide').close(); if (running) { stop(); update(); } startTour(); };
+
 // --- Guía ---
 function drawGuide() {
   $('apiList').replaceChildren(...Autocomplete.reference().map(r => {
@@ -664,6 +669,7 @@ drawLanguage();
 loadLevel(level);
 drawLook();
 checkAchievements();
+if (!toured) startTour();
 say('hello', { mood: 'wave', seconds: 4 });
 setInterval(watchIdle, 1000);
 // El reto cambia a medianoche aunque la página siga abierta.

@@ -303,6 +303,7 @@ for (const raw of [undefined, 5, 'x', [], { stars: 5 }, { stars: {}, codes: null
 const good = { ...blank, level: 2, unlocked: 3, stars: missions.map((_, i) => i < 2 ? 7 : 0), codes: { hello: 'recolectar()' }, briefed: [0, 1], seen: ['loop'], achievements: ['hello'], stats: { runs: 4, harvested: 9, byType: { hierba: 9 } }, research: { owned: ['core', 'loops'], points: 7 }, paint: 2, hat: 1 };
 assert.deepEqual(sanitizeSave(JSON.parse(JSON.stringify(good))), good);
 assert.equal(sanitizeSave({ level: 99 }).level, 24);
+assert.deepEqual([{}, { toured: 'x' }, { toured: true }].map(d => sanitizeSave(d).toured), [false, false, true]);
 assert.deepEqual(sanitizeSave({ seen: ['loop', 'loop', 'nada', 3] }).seen, ['loop']);
 assert.equal(sanitizeSave({ stars: [2, 9, -1, 1] }).stars.slice(0, 4).join(), '0,0,0,1');
 assert.deepEqual(new Research({ owned: ['constructor', 'loops'], points: 'x' }).json(), { owned: ['core', 'loops'], points: 0 });

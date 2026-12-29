@@ -189,6 +189,8 @@
       stats: { runs: amount(stats.runs), harvested: amount(stats.harvested), byType },
       yard: new Yard(data.yard, byType).json(),
       research: isObject(data.research) ? data.research : {},
+      // Ya ha visto la visita guiada.
+      toured: data.toured === true,
       paint: Number.isInteger(data.paint) && data.paint >= 0 && data.paint < 6 ? data.paint : 0,
       hat: Number.isInteger(data.hat) && data.hat >= 0 && data.hat < 5 ? data.hat : 0
     };

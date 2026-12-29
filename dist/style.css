@@ -343,3 +343,15 @@ header{padding:8px 12px}
 .gate>p{margin-top:9px;line-height:1.5}
 @media(max-width:700px){.accountBtn span{display:none}}
 @media(max-width:440px){.brand{display:none}.headright{flex:1;justify-content:space-between}.headright button{padding:8px 9px}}
+
+/* Visita guiada */
+.tour{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:none;overflow:hidden}
+.tour::backdrop{background:none}
+.tour.plain{background:#06120dc0}
+.tour.plain .tourSpot{display:none}
+.tourSpot{position:absolute;border-radius:12px;border:2px solid var(--green);box-shadow:0 0 0 200vmax #06120dc0,0 0 24px #c7eb8366;transition:left .25s,top .25s,width .25s,height .25s;pointer-events:none}
+.tourCard{position:absolute;width:min(360px,calc(100vw - 20px));padding:18px 20px;background:#22352a;border:1px solid #50694f;border-radius:14px;box-shadow:0 10px 34px #0009;display:grid;gap:8px}
+.tourCard p{line-height:1.5}
+.tourActions{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:8px}
+.tourActions .textlink{margin-right:auto}
+#tourBtn{margin-top:14px}

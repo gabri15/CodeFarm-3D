@@ -347,6 +347,7 @@ flowchart TD
    market.js           Tienda, banderas y racha
    daily.js            Generador del reto diario
    yard.js             Interfaz de la tienda, el reto y el bocadillo de NEO
+   tour.js             Visita guiada de la primera vez
    config.js           Dirección y clave pública de Supabase
    cloud.js            Cuentas, sincronización y tiempo de juego
    admin.html/js/css   Panel de administración
@@ -406,6 +407,7 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 ## 📝 Historial de cambios
 
 ### 👤 3.4: cuentas y clasificación
+- Visita guiada por la pantalla la primera vez que se entra. Se puede repetir desde la guía de comandos.
 - Registro y entrada con correo y contraseña o con Google.
 - La partida se guarda en la cuenta y se puede seguir en otro ordenador.
 - Panel de administración con clasificación, tiempo de juego, retos y compras.
