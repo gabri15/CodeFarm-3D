@@ -130,6 +130,106 @@ for (const [code, message, line] of [
   ['for i in range(2):\nrecolectar()', /bloque indentado/, 1],
   ['x = (1', /Falta \)/, 1]
 ]) assert.throws(() => run(code), e => message.test(e.message) && /^Línea \d+: /.test(e.message) && (line === null || e.line === line), code);
+for (const [code, message] of [
+  ['d = {"a": 1}\nd["b"]', /no tiene la clave 'b'/],
+  ['d = {[1]: 2}', /una lista como clave/],
+  ['a, b = 1, 2, 3', /2 variables para 3 valores/],
+  ['t = (1, 2)\nt[0] = 5', /una parte de una tupla/],
+  ['x = "abc"\nx[0] = "z"', /una parte de un texto/],
+  ['[1, 2].remove(3)', /No está en la lista: 3/],
+  ['"-".join([1, 2])', /str\(\)/],
+  ['{"a": 1}.append(2)', /solo funciona con listas/],
+  ['def f(a, b=1):\n    return a\nf()', /entre 1 y 2/],
+  ['def f(a=1, b):\n    pass', /Parámetro no válido/],
+  ['recolectar(veces=2)', /veces=/],
+  ['print(f"{x")', /Falta }/],
+  ['def f(n):\n    return f(n + 1)\nf(0)', /anidadas/],
+  ['l = [0]\nfor x in l:\n    l.append(x)', /demasiado largo/],
+  ['x = "a"\nwhile True:\n    x = x * 2', /demasiado largo/]
+]) assert.throws(() => run(code), e => message.test(e.message) && !!e.line, code);
+
+// Programas y lo que escribe Python 3 al ejecutarlos.
+const printed = code => {
+  const farm = new Farm(0), out = [];
+  for (const { action } of execute(parse(code), farm)) if (action && farm.event.type === 'print') out.push(farm.last);
+  return out.join('\n');
+};
+for (const [code, expected] of [
+  ['a, b = 1, 2\na, b = b, a\nprint(a, b)', '2 1'],
+  ['x = y = 3\nprint(x + y)', '6'],
+  ['(a, b), c = (1, 2), 3\nprint(a, b, c)', '1 2 3'],
+  ['for i, (a, b) in enumerate([(1, 2), (3, 4)]):\n    print(i, a, b)', '0 1 2\n1 3 4'],
+  ['l = [3, 1, 2]\nl[0], l[2] = l[2], l[0]\nprint(l)', '[2, 1, 3]'],
+  ['def f(a, b=2, c=3):\n    return a, b, c\nprint(f(1), f(1, c=9), f(1, 5, 6), f(b=0, a=1))', '(1, 2, 3) (1, 2, 9) (1, 5, 6) (1, 0, 3)'],
+  ['def f():\n    return\nprint(f())', 'None'],
+  ['def f(l):\n    l.append(1)\nx = []\nf(x)\nf(x)\nprint(x)', '[1, 1]'],
+  ['def fact(n):\n    return 1 if n < 2 else n * fact(n - 1)\nprint(fact(15))', '1307674368000'],
+  ['d = {"a": 1, "b": 2}\nd["c"] = d["a"] + d["b"]\nd["a"] += 10\nfor k in d:\n    print(k, d[k])\nprint(d, len(d), "a" in d, d.get("z"), d.get("z", 0))', 'a 11\nb 2\nc 3\n{\'a\': 11, \'b\': 2, \'c\': 3} 3 True None 0'],
+  ['d = {}\nfor c in "banana":\n    d[c] = d.get(c, 0) + 1\nprint(d)\nfor k, v in d.items():\n    print(k, v)\nprint(d.pop("b"), d)', '{\'b\': 1, \'a\': 3, \'n\': 2}\nb 1\na 3\nn 2\n1 {\'a\': 3, \'n\': 2}'],
+  ['d = {(0, 1): "x", 1: "y", True: "z"}\nprint(d)\nprint(d[(0, 1)], d[1])', '{(0, 1): \'x\', 1: \'z\'}\nx z'],
+  ['print(f"{3.14159:.2f} {7:03d} {-5:04d} {12:5d}|{\'ab\':5}|")', '3.14 007 -005    12|ab   |'],
+  ['x = {"a": [1, 2]}\nprint(f"{x[\'a\'][1]} {{ok}} {len(x)}")', '2 {ok} 1'],
+  ['print("a", "b", sep="-", end="!")\nprint("c")\nprint()\nprint("fin", end="")', 'a-b!c\n\nfin'],
+  ['print("x\\ty\\\\n")', 'x	y\\n'],
+  ['print(["a\\nb", "it\'s", \'di "hola"\'])', '[\'a\\nb\', "it\'s", \'di "hola"\']'],
+  ['"""texto\nlargo"""\nprint(1)', '1'],
+  ['def f():\n    """doc\n    de dos líneas"""\n    return 5\nprint(f())', '5'],
+  ['s = """a\nb"""\nprint(s)', 'a\nb'],
+  ['# no es """\nprint("# tampoco")\n# """', '# tampoco'],
+  ['print(\'\'\'uno "dos"\'\'\')', 'uno "dos"'],
+  ['m = [[i * j for j in range(3)] for i in range(3)]\nprint(m)\nm[1][2] = 9\nprint(m[1], sum([sum(f) for f in m]))', '[[0, 0, 0], [0, 1, 2], [0, 2, 4]]\n[0, 1, 9] 16'],
+  ['print([(x, y) for x in range(3) for y in range(x)])', '[(1, 0), (2, 0), (2, 1)]'],
+  ['x = 5\nprint([x for x in range(3)], x)', '[0, 1, 2] 5'],
+  ['print(sum(x * x for x in range(5)), max(len(s) for s in ["a", "bbb"]))', '30 3'],
+  ['l = [1, 2, 3, 4]\nl.insert(1, 9)\nl.remove(3)\nl.reverse()\nprint(l, l.index(9), l.count(1), l.pop(0), l)\nl.extend((7, 8))\nl += [0]\nl.sort()\nprint(l)\nl.sort(reverse=True)\nprint(l)\nl.clear()\nprint(l)', '[2, 9, 1] 2 1 4 [2, 9, 1]\n[0, 1, 2, 7, 8, 9]\n[9, 8, 7, 2, 1, 0]\n[]'],
+  ['a = [1]\nb = a\nc = a.copy()\nb += [2]\nprint(a, b, c, a is b, a == b, a is c)', '[1, 2] [1, 2] [1] True True False'],
+  ['a = [1, 2]\na = a + [3]\nprint(a[-1], a[-2:])', '3 [2, 3]'],
+  ['t = 1,\nprint(t, len(t), (1), ())', '(1,) 1 1 ()'],
+  ['x = None\nprint(x is None, x is not None, x == None, not x)', 'True False True True'],
+  ['print(1 is not None)', 'True'],
+  ['print("5" * 2, 2 * [0], (1, 2) * 2)', '55 [0, 0] (1, 2, 1, 2)'],
+  ['print(+5, -+5, 2 ** 3 ** 2, -2 ** 2, (-2) ** 2)', '5 -5 512 -4 4'],
+  ['x = 2\nx **= 5\nx //= 3\nx %= 4\nprint(x)', '2'],
+  ['print(sorted(["b", "a", "C"]), sorted("hola"), sorted([(2, "a"), (1, "z"), (2, "A")]))', '[\'C\', \'a\', \'b\'] [\'a\', \'h\', \'l\', \'o\'] [(1, \'z\'), (2, \'A\'), (2, \'a\')]'],
+  ['print(sorted([3, 1, 2], reverse=True), list(reversed([1, 2])), list("abc"), tuple([1, 2]))', '[3, 2, 1] [2, 1] [\'a\', \'b\', \'c\'] (1, 2)'],
+  ['print(list(zip([1, 2, 3], "ab")), list(enumerate("ab", 1)))', '[(1, \'a\'), (2, \'b\')] [(1, \'a\'), (2, \'b\')]'],
+  ['print(round(2.5), round(3.5), round(-2.5), round(2.4), round(-0.6))', '2 4 -2 2 -1'],
+  ['print(int("12") + int(" 7 "), int(3.9), int(-3.9), int(True))', '19 3 -3 1'],
+  ['print("a b  c".split(), "a,b,,c".split(","), "-".join(["x", "y"]), " x ".strip() + "|")', '[\'a\', \'b\', \'c\'] [\'a\', \'b\', \'\', \'c\'] x-y x|'],
+  ['print("hola".find("l"), "hola".count("a"), "hola".startswith("ho"), "12".isdigit(), "".isdigit())', '2 1 True True False'],
+  ['print(bool([]), bool({}), bool("0"), bool(0), any([]), all([]))', 'False False True False False True'],
+  ['print(min("hola"), max([1, 5, 3]), min((2, 1)), max("a", "b"))', 'a 5 1 b'],
+  ['print(sum([]), sum([True, True]))', '0 2'],
+  ['n = 0\nwhile n < 10:\n    n += 1\n    if n % 2:\n        continue\n    if n > 6:\n        break\n    print(n)', '2\n4\n6'],
+  ['def f(n):\n    for i in range(n):\n        for j in range(n):\n            if i * j == 6:\n                return i, j\nprint(f(5), f(2))', '(2, 3) None'],
+  ['x = 1\ndef f():\n    x = 2\n    return x\nprint(f(), x)', '2 1'],
+  ['x = 1\ndef f():\n    global x, y\n    x += 1\n    y = 5\nf()\nprint(x, y)', '2 5'],
+  ['def f(x):\n    x = x + 1\n    return x\nx = 1\nprint(f(x), x)', '2 1'],
+  ['def primo(n):\n    if n < 2:\n        return False\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 1\n    return True\nprint([n for n in range(40) if primo(n)])', '[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]'],
+  ['def mcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\nprint(mcd(48, 18), mcd(17, 5))', '6 1'],
+  ['l = [5, 2, 9, 1, 7]\nn = len(l)\nfor i in range(n):\n    for j in range(0, n - i - 1):\n        if l[j] > l[j + 1]:\n            l[j], l[j + 1] = l[j + 1], l[j]\nprint(l)', '[1, 2, 5, 7, 9]'],
+  ['def fib(n):\n    a, b = 0, 1\n    r = []\n    while a < n:\n        r.append(a)\n        a, b = b, a + b\n    return r\nprint(fib(100))', '[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]'],
+  ['def hanoi(n, a, b, c):\n    if n == 0:\n        return 0\n    return hanoi(n - 1, a, c, b) + 1 + hanoi(n - 1, c, b, a)\nprint(hanoi(6, "A", "B", "C"))', '63'],
+  ['def bus(l, x):\n    a, b = 0, len(l) - 1\n    while a <= b:\n        m = (a + b) // 2\n        if l[m] == x:\n            return m\n        if l[m] < x:\n            a = m + 1\n        else:\n            b = m - 1\n    return -1\nprint(bus([1, 3, 5, 7, 9], 7), bus([1, 3], 2))', '3 -1'],
+  ['cola = [(0, 0)]\nvistos = {(0, 0): 0}\nwhile cola:\n    x, y = cola.pop(0)\n    for dx, dy in [(1, 0), (0, 1), (-1, 0), (0, -1)]:\n        p = (x + dx, y + dy)\n        if 0 <= p[0] < 4 and 0 <= p[1] < 4 and p not in vistos:\n            vistos[p] = vistos[(x, y)] + 1\n            cola.append(p)\nprint(vistos[(3, 3)], len(vistos))', '6 16'],
+  ['x = [1, 2, 3]\nprint(x[10:], x[-10:2], x[::-2], "hola"[1:3], (1, 2, 3)[1:])', '[] [1, 2] [3, 1] ol (2, 3)'],
+  ['x = [1,\n     2,\n     3]\nd = {\n    "a": 1,\n    "b": 2,\n}\nprint(x, d)', '[1, 2, 3] {\'a\': 1, \'b\': 2}'],
+  ['print({"a": None, "b": [1, (2,)], "c": {"d": "e"}})', '{\'a\': None, \'b\': [1, (2,)], \'c\': {\'d\': \'e\'}}'],
+  ['print({1: 2} == {1: 2}, [1, 2] == (1, 2), (1, 2) == (1, 2), {1: 2, 3: 4} == {3: 4, 1: 2})', 'True False True True'],
+  ['if 0.1 + 0.2 != 0.3 and not []:\n    print("ok")', 'ok'],
+  ['print(1 if 0 else 2 if 0 else 3)', '3'],
+  ['print(not 1 == 2, not (1 == 2) or True)', 'True True'],
+  ['l = [0] * 3\nl[1] = 5\nprint(l)', '[0, 5, 0]'],
+  ['a = "x"\nb = 3\nprint(a * b, b * a, a + str(b))', 'xxx xxx x3']
+]) assert.equal(printed(code), expected, code);
+
+// Lo nuevo también se desbloquea en el árbol.
+for (const [code, id] of [['a, b = 1, 2', 'lists'], ['d = {}', 'lists'], ['x = sorted("ba")', 'lists'], ['x = round(2)', 'math'], ['x = 1 if True else 2', 'conditional'], ['x = f"{1}"', 'diagnostics']]) {
+  const research = new Research();
+  research.grant('variables');
+  if (id === 'conditional') research.owned.delete('conditional');
+  assert.throws(() => research.validate(parse(code)), e => e.locked === id, code);
+}
 I18n.set('en');
 assert.throws(() => run('move(Down)'), /^Error: Line 1: Unknown name: Down/);
 I18n.set('es');
@@ -170,6 +270,9 @@ console.log('Árbol tecnológico: OK');
 assert.equal(countLines('# nota\n\nrecolectar()\n'), 1);
 const slow = run('esperar(1)\nrecolectar()').farm;
 assert.equal(starsFor(slow, 'esperar(1)\nrecolectar()'), 1);
+// Ver la solución deja la misión en una estrella.
+const quick = run('recolectar()').farm;
+assert.deepEqual([starsFor(quick, 'recolectar()'), starsFor(quick, 'recolectar()', true), starsFor(run('mover(Este)').farm, 'mover(Este)', true)], [7, 1, 0]);
 const state = { farm: null, stats: { runs: 0, harvested: 0, byType: {} }, stars: missions.map(() => 0), completed: new Set(), research: new Research(), error: null };
 assert.deepEqual(achievements.filter(a => a.check(state)).map(a => a.id), []);
 const done = { ...state, stars: missions.map(() => 7), completed: new Set(missions.keys()) };
@@ -197,9 +300,10 @@ console.log('Autocompletado: OK');
 const blank = sanitizeSave(null);
 assert.equal(blank.stars.length, 25);
 for (const raw of [undefined, 5, 'x', [], { stars: 5 }, { stars: {}, codes: null, stats: 3 }, { level: 'a', unlocked: {}, research: [], achievements: 'x', briefed: 4 }]) assert.deepEqual(sanitizeSave(raw), blank);
-const good = { ...blank, level: 2, unlocked: 3, stars: missions.map((_, i) => i < 2 ? 7 : 0), codes: { hello: 'recolectar()' }, briefed: [0, 1], achievements: ['hello'], stats: { runs: 4, harvested: 9, byType: { hierba: 9 } }, research: { owned: ['core', 'loops'], points: 7 }, paint: 2, hat: 1 };
+const good = { ...blank, level: 2, unlocked: 3, stars: missions.map((_, i) => i < 2 ? 7 : 0), codes: { hello: 'recolectar()' }, briefed: [0, 1], seen: ['loop'], achievements: ['hello'], stats: { runs: 4, harvested: 9, byType: { hierba: 9 } }, research: { owned: ['core', 'loops'], points: 7 }, paint: 2, hat: 1 };
 assert.deepEqual(sanitizeSave(JSON.parse(JSON.stringify(good))), good);
 assert.equal(sanitizeSave({ level: 99 }).level, 24);
+assert.deepEqual(sanitizeSave({ seen: ['loop', 'loop', 'nada', 3] }).seen, ['loop']);
 assert.equal(sanitizeSave({ stars: [2, 9, -1, 1] }).stars.slice(0, 4).join(), '0,0,0,1');
 assert.deepEqual(new Research({ owned: ['constructor', 'loops'], points: 'x' }).json(), { owned: ['core', 'loops'], points: 0 });
 console.log('Partidas guardadas: OK');
@@ -251,24 +355,23 @@ broken.win(days[6]);
 assert.deepEqual([broken.streak, broken.champion], [1, false]);
 console.log('Tienda y racha: OK');
 
-// --- Reto diario: la solución funciona todos los días con lo que sabe el jugador ---
+// --- Reto diario: el mismo para todos y siempre con solución ---
 const { challenge, templates } = require('./src/daily.js');
 const seenDaily = new Set();
-const level = (...list) => { const r = new Research(); list.forEach(id => r.grant(id)); return r; };
-const profiles = [level(), level('loops'), level('planting', 'irrigation'), level('soil', 'conditional'), ...templates.map(t => level(...t.needs, 'loops')), level(...ids)];
-for (let d = 0; d < 120; d++) for (const research of profiles) {
+const complete = new Research({ owned: [...ids] });
+for (let d = 0; d < 400; d++) {
   const day = dayKey(new Date(2026, 0, 1 + d));
-  const task = challenge(day, research.owned);
+  const task = challenge(day);
   seenDaily.add(task.template);
-  const lang = d % 2 ? 'en' : 'es';
-  I18n.set(lang);
-  const f = new Farm(task, research.owned);
-  for (const _ of execute(research.validate(parse(I18n.code(task.solution))), f));
+  I18n.set(d % 2 ? 'en' : 'es');
+  const f = new Farm(task, complete.owned);
+  for (const _ of execute(complete.validate(parse(I18n.code(task.solution))), f));
   f.ended = true;
   assert.ok(f.complete && task.target > 0, day + ' ' + task.template + ' ' + f.progress + '/' + task.target);
-  assert.ok(!new Farm(task, research.owned).complete);
-  assert.equal(challenge(day, level(...ids).owned, task.template).template, task.template);
-  assert.equal(JSON.stringify(challenge(day, research.owned)), JSON.stringify(task));
+  assert.ok(!new Farm(task, complete.owned).complete);
+  // Solo depende de la fecha, y cambia de tipo de un día a otro.
+  assert.equal(JSON.stringify(challenge(day)), JSON.stringify(task));
+  assert.notEqual(challenge(dayKey(new Date(2026, 0, 2 + d))).template, task.template);
 }
 I18n.set('es');
 assert.equal(seenDaily.size, templates.length);

@@ -1,4 +1,5 @@
-/* Reto diario. Cada fecha genera los mismos valores para todo el mundo.
+/* Reto diario. Cada fecha genera el mismo reto para todo el mundo, y ese día todos
+   tienen todas las tecnologías: así se pueden comparar los resultados.
    needs: tecnologías que usa la solución · values: datos para los textos de src/i18n/ */
 (function (root) {
   function generator(text) {
@@ -60,15 +61,10 @@
       solution: 'direcciones = [Norte, Este, Sur, Oeste]\nd = 1\nwhile cultivo() != "tesoro":\n    d = (d + 1) % 4\n    while not puede_mover(direcciones[d]):\n        d = (d - 1) % 4\n    mover(direcciones[d])\nrecolectar()' }) }
   ];
 
-  // owned: tecnologías del jugador. fixed: reto ya asignado a ese día.
-  function challenge(day, owned, fixed = '') {
-    const open = templates.filter(t => t.needs.every(id => owned.has(id)));
-    // Con más conocimientos se dejan atrás los retos más sencillos.
-    const pool = open.length > 4 ? open.slice(open.length > 6 ? 2 : 1) : open;
+  function challenge(day) {
     const random = generator(day);
     // Rotan de un día a otro para no repetir tipo.
-    const choice = pool[Math.round(Date.parse(day) / 864e5) % pool.length];
-    const template = open.find(t => t.id === fixed) || choice;
+    const template = templates[Math.round(Date.parse(day) / 864e5) % templates.length];
     const pick = (a, b) => a + Math.floor(random() * (b - a + 1));
     return { id: 'daily', daily: true, day, template: template.id, needs: template.needs, show: template.show, seed: Math.floor(random() * 1e9), code: '#{0}\n', ...template.build(pick, random) };
   }
