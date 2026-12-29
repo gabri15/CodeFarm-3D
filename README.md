@@ -412,6 +412,7 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 ### 👤 3.4: cuentas y clasificación
 - Música de fondo original y relajante.
 - Idioma portugués.
+- Si un programa usa una tecnología bloqueada, su nombre en la terminal lleva a ella en el árbol.
 - Visita guiada por la pantalla la primera vez que se entra. Se puede repetir desde la guía de comandos.
 - Registro y entrada con correo y contraseña o con Google.
 - La partida se guarda en la cuenta y se puede seguir en otro ordenador.

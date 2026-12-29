@@ -60,8 +60,16 @@ function save() {
   write(SAVE_KEY, text);
   Cloud.saved(text);
 }
-function log(message, cls = '') {
+// Si se indica una tecnología, su nombre dentro del mensaje abre el árbol en ese punto.
+function log(message, cls = '', tech = null) {
   const row = el('div', cls, '› ' + message);
+  const name = tech && techName(tech), at = name ? message.indexOf(name) : -1;
+  if (at >= 0) {
+    const link = el('button', 'textlink', name);
+    link.title = ui('openTree');
+    link.onclick = () => openTree('', tech);
+    row.replaceChildren('› ' + message.slice(0, at), link, message.slice(at + name.length));
+  }
   $('log').append(row);
   while ($('log').children.length > 90) $('log').firstChild.remove();
   $('log').scrollTop = $('log').scrollHeight;
@@ -189,12 +197,19 @@ function drawTrophies() {
 }
 
 // --- Árbol tecnológico ---
-function openTree(message = '') {
+// focus: tecnología que se señala y se lleva a la vista.
+function openTree(message = '', focus = null) {
   if (running) { stop(); update(); }
   $('treeNotice').textContent = message;
   $('treeNotice').hidden = !message;
   drawTree();
   openDialog('treeDialog');
+  const card = focus && $('treeDialog').querySelector('[data-tech="' + focus + '"]');
+  if (!card) return;
+  card.classList.add('found');
+  card.tabIndex = -1;
+  card.focus({ preventScroll: true });
+  card.scrollIntoView({ block: 'center' });
 }
 function drawResearch() {
   for (const id of ['headerRP', 'sideRP', 'treeRP']) $(id).textContent = ui('rp', research.points);
@@ -204,6 +219,7 @@ function techCard(tech, path) {
   const { id, cost } = tech;
   const missing = research.missing(id), has = research.has(id), can = research.canBuy(id), wanted = path.includes(id);
   const card = el('article', 'techCard ' + (has ? 'owned' : can ? 'affordable' : 'locked') + (wanted ? ' wanted' : ''));
+  card.dataset.tech = id;
   const top = el('div', 'techTop');
   top.append(el('span', 'techIcon', tech.icon), el('b', '', techName(id)), el('span', 'techState', has ? '✓' : can ? '' : '🔒'));
   if (wanted) card.append(el('span', 'wantedTag', ui('recommended')));
@@ -490,7 +506,7 @@ function fail(e) {
   stop();
   iterator = null;
   finished = true;
-  log(e.message, 'logerr');
+  log(e.message, 'logerr', e.locked);
   sound.play('error');
   update();
   say('error', { mood: 'confused', seconds: 4, force: true });

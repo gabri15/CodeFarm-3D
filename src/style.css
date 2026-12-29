@@ -216,6 +216,9 @@ dialog::backdrop{background:#06120dc0}
 .techCard.affordable{border-color:#bed77b;box-shadow:0 0 0 1px #bdda7844}
 .techCard.wanted{border:2px solid #f0c75b}
 .wantedTag{position:absolute;top:-10px;right:10px;background:#f0c75b;color:#3b2d0c;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+.techCard.found{outline:3px solid #7fe0f0;outline-offset:4px;animation:found .7s ease-in-out 3}
+@keyframes found{50%{outline-offset:11px;outline-color:#7fe0f066}}
+#log .textlink{padding:0;font:inherit;font-weight:700;color:#ffd9a0;cursor:pointer}
 .techCard.locked{border-style:dashed;background:#22312b;color:#9eaf9e}
 .techTop{display:flex;align-items:center;gap:8px}
 .techIcon{display:grid;place-items:center;min-width:31px;height:31px;background:#415941;border-radius:7px;font-size:20px;color:#c7eb83;font-weight:700}

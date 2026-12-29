@@ -274,6 +274,9 @@ assert.equal(fresh.buy('conditional'), false);
 assert.equal(fresh.buy('loops'), true);
 assert.equal(fresh.lesson('loops').opensBranch, true);
 assert.deepEqual(new Research().pathTo(['while']), ['loops', 'conditional', 'sensors', 'variables', 'while']);
+// El error indica qué tecnología falta, para poder señalarla en el árbol.
+assert.throws(() => run('arar()', 0, new Set(['core'])), e => e.locked === 'tilling');
+assert.throws(() => run('sembrar("maiz")', 0, new Set(['core', 'loops', 'planting'])), e => e.locked === 'tilling' && e.line === 1);
 console.log('Árbol tecnológico: OK');
 
 // --- Estrellas y logros ---

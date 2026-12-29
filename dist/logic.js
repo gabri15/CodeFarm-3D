@@ -230,7 +230,7 @@
       const type = this.cropId(value);
       const { tech, soil } = crops[type];
       if (!tech) throw problem('cannotSow', value);
-      if (this.perks && !this.perks.has(tech)) throw problem('locked', I18n.t('tech.' + tech + '.0'));
+      if (this.perks && !this.perks.has(tech)) throw Object.assign(problem('locked', I18n.t('tech.' + tech + '.0')), { locked: tech });
       let ok = false;
       if (this.walls || (this.cell && this.cell.type !== 'hierba' && !this.cell.rotten)) this.fail('occupied');
       else if (soil && !this.soil[this.index()]) this.fail('needSoil');
