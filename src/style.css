@@ -227,7 +227,9 @@ dialog::backdrop{background:#06120dc0}
 .owned .techState{color:#d4efa3}
 .techCard code{font:12px/1.5 ui-monospace,monospace;color:#d2e6a9;white-space:normal}
 .techCard p{font-size:12px;color:#aabdac;line-height:1.35}
-.techCard .dependency{font-size:11px;color:#c0a789}
+.techCard .dependency{font-size:13px;color:#e0b48d}
+.techCard .dependency .textlink{display:inline;padding:3px 0;margin:0;font:inherit;font-weight:700;color:#ffd9a0;opacity:1;cursor:pointer}
+.techCard .dependency .textlink:hover{color:#fff}
 .techCard button{font-size:12px;padding:6px 9px;margin-top:auto;text-align:center}
 .techCard.locked button{opacity:.55}
 .treeFooter{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid #426046}

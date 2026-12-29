@@ -204,12 +204,28 @@ function openTree(message = '', focus = null) {
   $('treeNotice').hidden = !message;
   drawTree();
   openDialog('treeDialog');
-  const card = focus && $('treeDialog').querySelector('[data-tech="' + focus + '"]');
-  if (!card) return;
+  if (focus) showTech(focus);
+}
+// Lleva a la vista una tecnología del árbol y la resalta.
+function showTech(id, behavior = 'auto') {
+  const card = $('treeDialog').querySelector('[data-tech="' + id + '"]');
+  for (const other of $('treeDialog').querySelectorAll('.found')) other.classList.remove('found');
+  void card.offsetWidth; // reinicia el parpadeo si ya estaba resaltada
   card.classList.add('found');
   card.tabIndex = -1;
   card.focus({ preventScroll: true });
-  card.scrollIntoView({ block: 'center' });
+  card.scrollIntoView({ block: 'center', behavior });
+}
+// «Requiere: A + B», con un enlace a cada tecnología que falta.
+function dependency(missing) {
+  const row = el('p', 'dependency'), [before, after] = ui('needs', '\n').split('\n');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  row.append(before, ...missing.flatMap((id, i) => {
+    const link = el('button', 'textlink', techName(id));
+    link.onclick = () => showTech(id, calm ? 'auto' : 'smooth');
+    return i ? [' + ', link] : [link];
+  }), after);
+  return row;
 }
 function drawResearch() {
   for (const id of ['headerRP', 'sideRP', 'treeRP']) $(id).textContent = ui('rp', research.points);
@@ -226,7 +242,7 @@ function techCard(tech, path) {
   card.append(top, el('p', '', t('tech.' + id + '.1')));
   const names = tech.unlocks.map(u => I18n.command(u)).filter(u => u !== 'def()');
   if (names.length) card.append(el('code', '', names.join(' · ')));
-  if (missing.length) card.append(el('p', 'dependency', ui('needs', missing.map(techName).join(' + '))));
+  if (missing.length) card.append(dependency(missing));
   const button = el('button', can ? 'primary' : '');
   if (has) {
     button.className = 'ghost';

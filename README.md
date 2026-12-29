@@ -415,7 +415,7 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 - Idioma portugués.
 - Baja de jugadores desde el panel de administración.
 - Política de privacidad enlazada en la pantalla de entrada.
-- Si un programa usa una tecnología bloqueada, su nombre en la terminal lleva a ella en el árbol.
+- Si un programa usa una tecnología bloqueada, su nombre en la terminal lleva a ella en el árbol. Lo mismo ocurre con cada «Requiere» del árbol.
 - Visita guiada por la pantalla la primera vez que se entra. Se puede repetir desde la guía de comandos.
 - Registro y entrada con correo y contraseña o con Google.
 - La partida se guarda en la cuenta y se puede seguir en otro ordenador.
