@@ -16,6 +16,8 @@ cloud: {
  name: 'Nombre de jugador',
  email: 'Correo electrónico',
  password: 'Contraseña',
+ repeat: 'Repite la contraseña',
+ mismatch: 'Las dos contraseñas no coinciden.',
  toJoin: 'Crear una cuenta',
  toEnter: 'Ya tengo cuenta',
  toForgot: 'He olvidado la contraseña',

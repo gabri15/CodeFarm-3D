@@ -16,6 +16,8 @@ cloud: {
  name: 'Nom de joueur',
  email: 'Adresse e-mail',
  password: 'Mot de passe',
+ repeat: 'Répète le mot de passe',
+ mismatch: 'Les deux mots de passe ne correspondent pas.',
  toJoin: 'Créer un compte',
  toEnter: 'J’ai déjà un compte',
  toForgot: 'J’ai oublié mon mot de passe',

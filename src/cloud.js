@@ -35,7 +35,7 @@
   });
 
   const isNetwork = error => error?.name === 'AuthRetryableFetchError' || error?.status === 0 || error?.status >= 500 || /fetch|network|load failed/i.test(error?.message || '');
-  const known = { invalid_credentials: 'badLogin', email_not_confirmed: 'unconfirmed', user_already_exists: 'exists', email_exists: 'exists', weak_password: 'weak', email_address_invalid: 'badEmail', validation_failed: 'badEmail', email_address_not_authorized: 'noMail', over_email_send_rate_limit: 'noMail', over_request_rate_limit: 'tooMany', signup_disabled: 'closed', same_password: 'samePassword' };
+  const known = { invalid_credentials: 'badLogin', email_not_confirmed: 'unconfirmed', user_already_exists: 'exists', email_exists: 'exists', weak_password: 'weak', email_address_invalid: 'badEmail', validation_failed: 'badEmail', email_address_not_authorized: 'noMail', over_email_send_rate_limit: 'noMail', over_request_rate_limit: 'tooMany', signup_disabled: 'closed', same_password: 'samePassword', mismatch: 'mismatch' };
   const explain = error => isNetwork(error) ? t('offline') : known[error?.code] ? t(known[error.code]) : t('failed', error?.message || '');
 
   // --- Pantalla de entrada ---
@@ -74,6 +74,7 @@
         if (mode === 'join') body.push(field('name', 'text', 'nickname', { maxLength: 40, pattern: '.*\\S.*' }));
         if (mode !== 'renew') body.push(field('email', 'email', 'email'));
         if (mode !== 'forgot') body.push(field('password', 'password', mode === 'enter' ? 'current-password' : 'new-password', mode === 'enter' ? {} : { minLength: 8 }));
+        if (mode === 'join' || mode === 'renew') body.push(field('repeat', 'password', 'new-password'));
         const message = el('p', 'gateNote' + (note ? ' bad' : ''), note ? explain(note) : sent);
         message.setAttribute('role', 'status');
         const submit = el('button', 'primary', t(mode + 'Do'));
@@ -91,6 +92,12 @@
         if (dialog.open) first.focus();
         if (form.elements.email) form.elements.email.value = email;
       }
+      // Vuelve a dibujar para mostrar un aviso sin perder lo escrito.
+      function redraw() {
+        const typed = ['name', 'password', 'repeat'].map(key => [key, form.elements[key]?.value]);
+        draw();
+        for (const [key, value] of typed) if (value) form.elements[key].value = value;
+      }
       async function run(action) {
         if (busy) return;
         busy = true;
@@ -98,13 +105,19 @@
         form.querySelector('.primary').disabled = true;
         const { data, error } = await action().catch(error => ({ error }));
         busy = false;
-        if (error) { note = error; const typed = form.elements.password?.value, name = form.elements.name?.value; draw(); if (typed) form.elements.password.value = typed; if (name) form.elements.name.value = name; return; }
+        if (error) { note = error; redraw(); return; }
         return data || {};
       }
       form.onsubmit = async event => {
         event.preventDefault();
         const value = name => form.elements[name]?.value || '';
         const email = value('email').trim(), password = value('password'), name = value('name').trim();
+        if (form.elements.repeat && value('repeat') !== password) {
+          note = { code: 'mismatch' };
+          redraw();
+          form.elements.repeat.select();
+          return;
+        }
         if (mode === 'enter') { const data = await run(() => client.auth.signInWithPassword({ email, password })); if (data) done(data.user); }
         else if (mode === 'join') {
           const data = await run(() => client.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: page } }));
