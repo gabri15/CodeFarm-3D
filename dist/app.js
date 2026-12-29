@@ -37,7 +37,7 @@ const tools = () => daily ? everything : research;
 let farm = null, iterator = null, timer = null, running = false, finished = false;
 let view = null, wasComplete = false, credited = 0, counted = {}, ripeCount = 0, hintsShown = 0, pending = null;
 const lessons = [];
-const sound = new GameSound(read(SOUND_KEY) !== 'off');
+const sound = new GameSound(read(SOUND_KEY));
 
 const text = (i, field) => t('missions.' + missions[i].id + '.' + field);
 const current = () => daily || missions[level];
@@ -607,11 +607,13 @@ function drawGuide() {
 
 // --- Sonido ---
 function drawSound() {
-  $('soundBtn').textContent = sound.enabled ? '🔊' : '🔇';
-  $('soundBtn').title = ui(sound.enabled ? 'mute' : 'unmute');
+  $('soundBtn').textContent = { on: '🔊', effects: '🔉', off: '🔇' }[sound.mode];
+  $('soundBtn').title = ui('sound_' + sound.mode);
   $('soundBtn').setAttribute('aria-label', $('soundBtn').title);
 }
-$('soundBtn').onclick = () => { sound.setEnabled(!sound.enabled); write(SOUND_KEY, sound.enabled ? 'on' : 'off'); drawSound(); };
+// Cada pulsación pasa a lo siguiente: todo, solo efectos, silencio.
+$('soundBtn').onclick = () => { sound.nextMode(); write(SOUND_KEY, sound.mode); drawSound(); };
+document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { sound.wake(); awake(); }, true);
 document.addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#runBtn,#stepBtn')) sound.play('click'); });
 

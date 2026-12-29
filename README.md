@@ -22,6 +22,7 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 - 🌍 **3 idiomas** en la interfaz, la ayuda y los errores.
 - ⌨️ **Editor** con colores, autocompletado y línea en ejecución resaltada.
 - 🎃 **Cultivos con reglas propias**, laberintos y calabazas gigantes.
+- 🎵 **Música relajante** original que el juego compone mientras suena. El altavoz alterna entre música y efectos, solo efectos y silencio.
 - 🔊 **Sonidos** y crecimiento animado de las plantas.
 - 🛒 **Tienda** para gastar la cosecha en adornos, prendas y mascota, y 🚩 **banderas** que se ganan cultivando.
 - 📅 **Reto diario** con racha y un aspecto de campeón a los 7 días.
@@ -307,7 +308,7 @@ Los nombres en español y en inglés funcionan siempre, sea cual sea el idioma e
 | 🧱 | HTML, CSS y JavaScript nativos | Toda la interfaz, sin frameworks ni transpilación |
 | 🧊 | Babylon.js (WebGL) | Escena 3D, sombras y partículas |
 | 🖼️ | Canvas 2D | Vista alternativa sin WebGL |
-| 🔊 | Web Audio API | Sonidos sintetizados, sin archivos de audio |
+| 🔊 | Web Audio API | Música y sonidos sintetizados, sin archivos de audio |
 | 💾 | localStorage | Partida, idioma y sonido |
 | 👤 | Supabase (opcional) | Cuentas, partidas en la nube y clasificación |
 | 🟢 | Node.js 18 o posterior | Construcción y pruebas, sin dependencias de npm |
@@ -355,6 +356,7 @@ flowchart TD
    progression.js      Árbol, estrellas, logros y partida guardada
    autocomplete.js     Catálogo de comandos y sugerencias
    editor.js           Colores, línea en ejecución y sugerencias
+   music.js            Música de fondo generada
    sound.js            Efectos de sonido
    flag.js             Dibujos de las banderas
    world.js            Escena 3D
@@ -407,6 +409,7 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 ## 📝 Historial de cambios
 
 ### 👤 3.4: cuentas y clasificación
+- Música de fondo original y relajante.
 - Visita guiada por la pantalla la primera vez que se entra. Se puede repetir desde la guía de comandos.
 - Registro y entrada con correo y contraseña o con Google.
 - La partida se guarda en la cuenta y se puede seguir en otro ordenador.

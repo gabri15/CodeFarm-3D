@@ -1,6 +1,9 @@
 /* Efectos de sonido sintetizados con Web Audio: no hay archivos de audio. */
 window.GameSound = class {
-  constructor(enabled = true) { this.enabled = enabled; this.context = null; this.lastMove = 0; }
+  // mode: 'on' música y efectos, 'effects' solo efectos, 'off' silencio.
+  static modes = ['on', 'effects', 'off'];
+  constructor(mode) { this.mode = GameSound.modes.includes(mode) ? mode : 'on'; this.context = null; this.lastMove = 0; }
+  get enabled() { return this.mode !== 'off'; }
   // Los navegadores solo permiten sonido después de una pulsación.
   wake() {
     if (!this.enabled) return;
@@ -15,13 +18,21 @@ window.GameSound = class {
         const data = this.noiseBuffer.getChannelData(0);
         for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
       }
-      if (this.context.state === 'suspended') this.context.resume().catch(() => {});
-    } catch { this.enabled = false; }
+      if (this.context.state === 'suspended' && !document.hidden) this.context.resume().catch(() => {});
+      if (this.mode === 'on') (this.music ||= new GameMusic(this.context, this.context.destination)).start();
+      else this.music?.stop();
+    } catch { this.mode = 'off'; }
   }
-  setEnabled(on) {
-    this.enabled = on;
-    if (on) this.wake();
-    else this.context?.suspend().catch(() => {});
+  nextMode() {
+    const { modes } = GameSound;
+    this.mode = modes[(modes.indexOf(this.mode) + 1) % modes.length];
+    if (this.enabled) this.wake();
+    else { this.music?.stop(); this.context?.suspend().catch(() => {}); }
+  }
+  // Con la página oculta no suena nada.
+  pause(hidden) {
+    if (hidden) this.context?.suspend().catch(() => {});
+    else if (this.context) this.wake();
   }
   envelope(start, length, volume) {
     const gain = this.context.createGain();
