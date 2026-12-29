@@ -79,7 +79,15 @@ cloud: {
  col_last_seen: 'Dernière visite',
  days: 'Temps par jour',
  nothing: 'Rien pour le moment.',
- since: 'Depuis le {0}'
+ since: 'Depuis le {0}',
+ deleteDo: 'Supprimer le compte',
+ deleteTitle: 'Supprimer le compte de {0} ?',
+ deleteText: 'Son compte, sa partie et tout son historique seront effacés. C’est irréversible. Cette personne pourra se réinscrire et repartira de zéro.',
+ deleted: '{0} n’a plus de compte.',
+ isAdmin: 'C’est un administrateur : impossible de le supprimer d’ici.',
+ needSchema: 'La base de données doit être mise à jour : exécute de nouveau supabase/schema.sql dans le SQL Editor de Supabase.',
+ goneTitle: 'Ce compte n’existe plus',
+ goneText: 'Les personnes qui gèrent le jeu l’ont supprimé, avec sa partie. Tu peux créer un nouveau compte.'
 },
 privacy: {
  title: 'Politique de confidentialité',

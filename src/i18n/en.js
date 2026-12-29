@@ -79,7 +79,15 @@ cloud: {
  col_last_seen: 'Last seen',
  days: 'Time per day',
  nothing: 'Nothing yet.',
- since: 'Since {0}'
+ since: 'Since {0}',
+ deleteDo: 'Delete account',
+ deleteTitle: 'Delete {0}’s account?',
+ deleteText: 'Their account, game and full history will be erased. This cannot be undone. They can sign up again and will start from scratch.',
+ deleted: '{0} no longer has an account.',
+ isAdmin: 'This is an administrator and cannot be deleted from here.',
+ needSchema: 'The database needs updating: run supabase/schema.sql again in the Supabase SQL Editor.',
+ goneTitle: 'This account no longer exists',
+ goneText: 'The people who run the game deleted it, along with its saved game. You can create a new account.'
 },
 privacy: {
  title: 'Privacy policy',

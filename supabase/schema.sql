@@ -75,6 +75,8 @@ declare
 begin
   if me is null then raise exception 'not signed in' using errcode = '42501'; end if;
   select * into account from auth.users where id = me;
+  -- La sesión de una cuenta dada de baja sigue siendo válida un rato.
+  if not found then raise exception 'account deleted' using errcode = '55000'; end if;
   insert into public.profiles (id, name) values (me, left(coalesce(
     nullif(btrim(account.raw_user_meta_data ->> 'name'), ''),
     nullif(btrim(account.raw_user_meta_data ->> 'full_name'), ''),
@@ -141,6 +143,7 @@ begin
   if not public.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
   return (select coalesce(jsonb_agg(to_jsonb(b)), '[]') from (
     select p.id, p.name, u.email, p.created_at, p.last_seen,
+      exists (select 1 from public.admins a where a.user_id = p.id) admin,
       (select coalesce(sum(m.stars), 0) from public.mission_stars(s.data) m) stars,
       (select count(*) from public.mission_stars(s.data)) missions,
       (select count(*) from public.events e where e.user_id = p.id and e.kind = 'challenge') challenges,
@@ -167,9 +170,21 @@ begin
     'stars', (select coalesce(jsonb_object_agg(m.mission, m.stars), '{}') from public.saves s, public.mission_stars(s.data) m where s.user_id = p_id));
 end $$;
 
+-- Da de baja a un jugador: borra la cuenta y, en cascada, todos sus datos. Solo para
+-- administradores, que no se pueden borrar entre ellos ni a sí mismos.
+create or replace function public.admin_delete(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
+  if exists (select 1 from public.admins where user_id = p_id) then
+    raise exception 'administrators cannot be deleted' using errcode = '22023';
+  end if;
+  delete from auth.users where id = p_id;
+end $$;
+
 revoke execute on function public.is_admin(), public.json_ids(jsonb), public.mission_stars(jsonb), public.load_game(),
-  public.save_game(jsonb, integer, integer), public.admin_board(), public.admin_player(uuid) from public, anon, authenticated;
-grant execute on function public.load_game(), public.save_game(jsonb, integer, integer), public.admin_board(), public.admin_player(uuid) to authenticated;
+  public.save_game(jsonb, integer, integer), public.admin_board(), public.admin_player(uuid), public.admin_delete(uuid) from public, anon, authenticated;
+grant execute on function public.load_game(), public.save_game(jsonb, integer, integer), public.admin_board(), public.admin_player(uuid), public.admin_delete(uuid) to authenticated;
 
 -- Para nombrar administradores: primero crea tu cuenta en el juego y después ejecuta
 -- esta línea aparte, con tu correo y sin los guiones del principio:

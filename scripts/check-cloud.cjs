@@ -12,10 +12,10 @@ const warn = text => { console.log('::warning::' + text); process.exitCode = 1; 
   if (!external.email || closed) warn('El registro con correo está desactivado en Supabase.');
   if (!auto) warn('Está activado Confirm email: sin un servidor SMTP propio, los jugadores no recibirán el correo.');
   // Sin sesión debe responder «permiso denegado»; si la función no existe, falta ejecutar schema.sql.
-  for (const name of ['load_game', 'admin_board']) {
-    const reply = await fetch(url + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: '{}' });
+  for (const [name, args] of [['load_game', {}], ['admin_board', {}], ['admin_delete', { p_id: '00000000-0000-0000-0000-000000000000' }]]) {
+    const reply = await fetch(url + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(args) });
     const body = await reply.json().catch(() => ({}));
     if (body?.code === '42501') console.log(name + ': preparada');
-    else warn(name + ': ' + (body?.code === 'PGRST202' ? 'no existe. Ejecuta supabase/schema.sql en el SQL Editor.' : 'respuesta inesperada ' + reply.status + ' ' + (body?.code || '')));
+    else warn(name + ': ' + (body?.code === 'PGRST202' ? 'no existe. Vuelve a ejecutar supabase/schema.sql en el SQL Editor.' : 'respuesta inesperada ' + reply.status + ' ' + (body?.code || '')));
   }
 })().catch(error => warn('No se puede conectar con Supabase: ' + (error.cause?.code || error.message)));

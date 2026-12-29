@@ -180,6 +180,17 @@
     meta.dirty = false;
     saveMeta();
   }
+  // Un administrador ha dado de baja la cuenta: se cierra la sesión y se borra la copia local.
+  const isGone = error => error?.code === '55000';
+  async function goodbye() {
+    if (leaving) return;
+    leaving = true;
+    store.remove(Cloud.saveKey);
+    store.remove(metaKey);
+    await client.auth.signOut({ scope: 'local' }).catch(() => {});
+    await ask(t('goneTitle'), t('goneText'), [[I18n.t('ui.ok'), true]]);
+    location.reload();
+  }
   async function send() {
     const mark = changes, text = last, seconds = meta.seconds;
     try {
@@ -197,7 +208,7 @@
       if (mark === changes) meta.dirty = false;
       saveMeta();
       setStatus('ok');
-    } catch { setStatus('error'); }
+    } catch (error) { if (isGone(error)) await goodbye(); else setStatus('error'); }
   }
   // Un solo envío a la vez: si coinciden dos, el segundo espera al primero.
   function flush() {
@@ -220,6 +231,7 @@
     Cloud.name = user.user_metadata?.name || user.user_metadata?.full_name || user.email || '';
     const { data, error } = await client.rpc('load_game').then(r => r, error => ({ error }));
     Cloud.user = user;
+    if (isGone(error)) { await goodbye(); return new Promise(() => {}); }
     if (error) {
       // Sin conexión se sigue con la copia de este navegador, si la hay.
       if (last) { status = 'error'; return true; }

@@ -12,6 +12,7 @@
     for (const node of document.querySelectorAll('[data-c]')) node.textContent = t(node.dataset.c);
     $('search').placeholder = t('search');
     $('search').setAttribute('aria-label', t('search'));
+    $('cancelDelete').textContent = I18n.t('ui.cancel');
     $('playerClose').setAttribute('aria-label', I18n.t('ui.close'));
   }
   const message = text => { $('message').textContent = text; $('board').hidden = !!text; };
@@ -50,7 +51,7 @@
       row.append(el('td', '', down && sort !== 'name' && sort !== 'last_seen' ? ['🥇', '🥈', '🥉'][place - 1] || place : place));
       for (const key of Object.keys(columns)) {
         const cell = el('td');
-        if (key === 'name') cell.append(el('button', 'who', p.name), el('small', '', p.email || ''));
+        if (key === 'name') cell.append(el('button', 'who', p.name + (p.admin ? ' 🛡️' : '')), el('small', '', p.email || ''));
         else cell.textContent = columns[key].show(p);
         row.append(cell);
       }
@@ -83,6 +84,28 @@
       ...list(t('col_purchases'), of('purchase').map(e => [names.purchase(e.item), date(e.at)])),
       ...list(t('col_missions'), of('mission').sort((a, b) => a.item - b.item).map(e => [names.mission(e.item) + ' ' + '★'.repeat(data.stars[e.item] || 0), date(e.at)])),
       ...list(t('col_achievements'), of('achievement').map(e => [names.achievement(e.item), date(e.at)])));
+    // Los administradores no se pueden dar de baja desde aquí.
+    if (p.admin) return $('playerBody').append(el('p', 'muted', t('isAdmin')));
+    const button = el('button', 'danger', t('deleteDo'));
+    button.onclick = () => askDelete(p);
+    $('playerBody').append(button);
+  }
+  function askDelete(p) {
+    $('deleteTitle').textContent = t('deleteTitle', p.name);
+    $('deleteError').textContent = '';
+    $('confirmDelete').showModal();
+    $('acceptDelete').onclick = async () => {
+      $('acceptDelete').disabled = true;
+      const { error } = await Cloud.client.rpc('admin_delete', { p_id: p.id });
+      $('acceptDelete').disabled = false;
+      // La función no existe hasta volver a ejecutar schema.sql.
+      if (error) { $('deleteError').textContent = error.code === 'PGRST202' ? t('needSchema') : t('failed', error.message); return; }
+      $('confirmDelete').close();
+      $('player').close();
+      players = players.filter(other => other.id !== p.id);
+      draw();
+      $('notice').textContent = t('deleted', p.name);
+    };
   }
   async function load() {
     $('refresh').disabled = true;
@@ -94,7 +117,8 @@
     draw();
   }
   $('search').oninput = draw;
-  $('refresh').onclick = load;
+  $('refresh').onclick = () => { $('notice').textContent = ''; load(); };
+  $('cancelDelete').onclick = () => $('confirmDelete').close();
   $('playerClose').onclick = () => $('player').close();
   $('outBtn').onclick = () => Cloud.signOut();
   await Cloud.signIn({ guest: false });

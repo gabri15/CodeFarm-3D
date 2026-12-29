@@ -239,7 +239,7 @@ Hay 9 tipos de reto: el camino de maíz, columnas alternas, encargo de arbustos,
 Con [Supabase](https://supabase.com) configurado, cada jugador entra con correo y contraseña, o con Google, y sigue su partida en cualquier ordenador.
 
 - 💾 **Guardado automático:** cada pocos segundos, y también sin conexión. Si hay dos partidas distintas, el jugador elige cuál conservar.
-- 📊 **Panel de administración:** en `admin.html`, solo para administradores. Muestra la clasificación por estrellas, misiones, retos, racha, compras, logros y tiempo de juego, y el detalle de cada jugador.
+- 📊 **Panel de administración:** en `admin.html`, solo para administradores. Muestra la clasificación por estrellas, misiones, retos, racha, compras, logros y tiempo de juego, y el detalle de cada jugador. También permite dar de baja a un jugador con todos sus datos.
 - 🔌 **Sin configurar,** el juego funciona sin cuentas y guarda la partida en el navegador.
 
 📘 Cómo activarlo: [docs/CUENTAS.md](docs/CUENTAS.md).
@@ -413,6 +413,7 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 ### 👤 3.4: cuentas y clasificación
 - Música de fondo original y relajante.
 - Idioma portugués.
+- Baja de jugadores desde el panel de administración.
 - Política de privacidad enlazada en la pantalla de entrada.
 - Si un programa usa una tecnología bloqueada, su nombre en la terminal lleva a ella en el árbol.
 - Visita guiada por la pantalla la primera vez que se entra. Se puede repetir desde la guía de comandos.

@@ -66,7 +66,15 @@ El botón aparece solo cuando se activa en Supabase.
 | `events` | Fecha de cada misión, reto, compra y logro |
 | `admins` | Quién puede ver el panel |
 
-El correo y la contraseña los guarda Supabase, y la contraseña va cifrada con un hash. Para borrar a un jugador con todos sus datos, elimínalo en **Authentication → Users**.
+El correo y la contraseña los guarda Supabase, y la contraseña va cifrada con un hash.
+
+## Dar de baja a un jugador
+
+En el panel de administración, pulsa al jugador y después **Dar de baja**. Se borran la cuenta y todos sus datos, y no se puede deshacer. Si tiene el juego abierto, se le avisa y se cierra su sesión.
+
+- Los administradores (🛡️) no se pueden borrar desde el panel. Para quitar el permiso a uno, borra su fila de la tabla `admins`.
+- La baja no impide que esa persona se registre otra vez.
+- **Si preparaste la base de datos antes de que existiera esta opción**, vuelve a ejecutar `supabase/schema.sql` entero en el SQL Editor. No borra nada.
 
 ## Límites
 

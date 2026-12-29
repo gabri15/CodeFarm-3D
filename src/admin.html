@@ -18,11 +18,13 @@
   <div class="tiles" id="tiles"></div>
   <div class="boardTools"><input id="search" type="search"><button id="refresh" data-c="refresh"></button></div>
   <div class="tableWrap"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="notice" id="notice" role="status"></p>
   <p class="muted" id="empty" hidden></p>
   <p class="muted" data-c="boardNote"></p>
 </div>
 <p class="boardMessage" id="message" role="status"></p>
 <dialog id="player" class="playerDialog"><div class="dialoghead"><h2 id="playerName"></h2><button id="playerClose">×</button></div><div id="playerBody"></div></dialog>
+<dialog id="confirmDelete"><h2 id="deleteTitle"></h2><p data-c="deleteText"></p><p class="gateNote bad" id="deleteError" role="status"></p><div class="lessonActions"><button id="acceptDelete" class="danger" data-c="deleteDo"></button><button id="cancelDelete" class="primary" autofocus></button></div></dialog>
 <script src="vendor/supabase.js"></script>
 <script src="i18n/es.js"></script>
 <script src="i18n/en.js"></script>

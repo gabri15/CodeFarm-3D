@@ -80,7 +80,15 @@ cloud: {
  col_last_seen: 'Última vez',
  days: 'Tempo por dia',
  nothing: 'Ainda nada.',
- since: 'Desde {0}'
+ since: 'Desde {0}',
+ deleteDo: 'Eliminar conta',
+ deleteTitle: 'Eliminar a conta de {0}?',
+ deleteText: 'A conta, a partida e todo o histórico serão apagados. Não é possível anular. Se quiser, esta pessoa poderá registar-se de novo e começará do zero.',
+ deleted: '{0} já não tem conta.',
+ isAdmin: 'É um administrador: não pode ser eliminado daqui.',
+ needSchema: 'Falta atualizar a base de dados: volta a executar supabase/schema.sql no SQL Editor do Supabase.',
+ goneTitle: 'Esta conta já não existe',
+ goneText: 'Quem administra o jogo eliminou-a e a partida foi apagada. Podes criar uma conta nova.'
 },
 privacy: {
  title: 'Política de privacidade',

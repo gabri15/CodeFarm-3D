@@ -79,7 +79,15 @@ cloud: {
  col_last_seen: 'Última vez',
  days: 'Tiempo por día',
  nothing: 'Nada todavía.',
- since: 'Desde el {0}'
+ since: 'Desde el {0}',
+ deleteDo: 'Dar de baja',
+ deleteTitle: '¿Dar de baja a {0}?',
+ deleteText: 'Se borrarán su cuenta, su partida y todo su historial. No se puede deshacer. Si quiere, podrá registrarse de nuevo y empezará de cero.',
+ deleted: '{0} ya no tiene cuenta.',
+ isAdmin: 'Es administrador: no se puede dar de baja desde aquí.',
+ needSchema: 'Falta actualizar la base de datos: vuelve a ejecutar supabase/schema.sql en el SQL Editor de Supabase.',
+ goneTitle: 'Esta cuenta ya no existe',
+ goneText: 'Quien administra el juego la ha dado de baja y se ha borrado su partida. Puedes crear una cuenta nueva.'
 },
 privacy: {
  title: 'Política de privacidad',
