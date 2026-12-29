@@ -1,61 +1,102 @@
-/* Árbol tecnológico: tecnologías, explicaciones y requisitos. */
+/* Árbol tecnológico, estrellas, logros y partida guardada. Textos en src/i18n/. */
 (function (root) {
   const isNode = typeof module !== 'undefined';
+  const I18n = isNode ? require('./i18n.js') : root.I18n;
   const { walk } = isNode ? require('./interpreter.js') : root.Interpreter;
+  const { missions } = isNode ? require('./missions.js') : root.Campaign;
 
-  // lesson y example se muestran al desbloquear la tecnología.
+  // unlocks: comandos e instrucciones que se explican al desbloquearla. example: programa de muestra.
   const techs = [
-    { id: 'core', name: 'Control básico', branch: 'root', cost: 0, requires: [], icon: '⌖', syntax: 'mover() · recolectar()', desc: 'Control manual del robot y recolección.', lesson: 'NEO cumple las instrucciones de arriba abajo. Cada acción consume un ciclo y, mientras tanto, los cultivos crecen.', example: 'recolectar()\nmover(Este)' },
+    { id: 'core', branch: 'root', cost: 0, requires: [], icon: '⌖', unlocks: ['recolectar', 'mover'], example: 'recolectar()\nmover(Este)' },
 
-    { id: 'loops', name: 'Repetición', branch: 'automation', cost: 3, requires: ['core'], icon: '↻', syntax: 'for · range()', desc: 'Repite una secuencia un número concreto de veces.', lesson: 'for repite el bloque indentado. range(8) produce los números del 0 al 7, y la variable i te dice en qué vuelta estás.', example: 'for i in range(8):\n    recolectar()\n    mover(Este)' },
-    { id: 'conditional', name: 'Decisiones', branch: 'automation', cost: 4, requires: ['loops'], icon: '◇', syntax: 'if · else · puede_recolectar()', desc: 'Detecta madurez y actúa según el estado del cultivo.', lesson: 'if ejecuta su bloque solo cuando la condición es verdadera; else se ocupa del resto de casos. puede_recolectar() responde True o False.', example: 'if puede_recolectar():\n    recolectar()\nelse:\n    mover(Este)' },
-    { id: 'elif', name: 'Decisiones múltiples', branch: 'automation', cost: 3, requires: ['conditional'], icon: '⋔', syntax: 'elif', desc: 'Elige entre tres o más caminos.', lesson: 'elif añade otra condición a un if. Se prueban en orden y solo se ejecuta el primer bloque que se cumple.', example: 'if pos_x() == 0:\n    mover(Sur)\nelif pos_x() == 7:\n    mover(Norte)\nelse:\n    mover(Este)' },
-    { id: 'while', name: 'Automatización reactiva', branch: 'automation', cost: 6, requires: ['conditional', 'variables'], icon: '∞', syntax: 'while', desc: 'Ejecuta un bloque mientras se cumpla una condición.', lesson: 'while es útil cuando no sabes cuántas vueltas necesitas. Algo dentro del bloque debe acabar haciendo falsa la condición, o el bucle no terminará.', example: 'while not puede_recolectar():\n    esperar(1)\nrecolectar()' },
-    { id: 'functions', name: 'Rutinas reutilizables', branch: 'automation', cost: 9, requires: ['while'], icon: 'ƒ', syntax: 'def nombre():', desc: 'Define y llama a tus propias rutinas.', lesson: 'def crea una instrucción nueva con el nombre que elijas. Primero se define y después se llama con paréntesis.', example: 'def avanzar():\n    recolectar()\n    mover(Este)\n\navanzar()' },
-    { id: 'params', name: 'Rutinas con parámetros', branch: 'automation', cost: 8, requires: ['functions'], icon: 'ƒ+', syntax: 'def nombre(dato): · return', desc: 'Rutinas que reciben datos y devuelven resultados.', lesson: 'Los parámetros son variables que reciben su valor al llamar a la función. return devuelve un resultado para que lo uses donde quieras.', example: 'def plantar(semilla, veces):\n    for i in range(veces):\n        sembrar(semilla)\n        mover(Este)\n\nplantar("maiz", 4)' },
+    { id: 'loops', branch: 'automation', cost: 5, requires: ['core'], icon: '↻', unlocks: ['for', 'range', 'pass'], example: 'for i in range(4):\n    recolectar()\n    mover(Este)' },
+    { id: 'conditional', branch: 'automation', cost: 5, requires: ['loops'], icon: '◇', unlocks: ['if', 'else', 'puede_recolectar', 'not'], example: 'if puede_recolectar():\n    recolectar()\nelse:\n    mover(Este)' },
+    { id: 'while', branch: 'automation', cost: 7, requires: ['conditional', 'variables'], icon: '∞', unlocks: ['while'], example: 'while not puede_recolectar():\n    esperar(1)\nrecolectar()' },
+    { id: 'functions', branch: 'automation', cost: 8, requires: ['while'], icon: 'ƒ', unlocks: ['def', 'global'], example: 'def avanzar():\n    recolectar()\n    mover(Este)\n\navanzar()' },
+    { id: 'params', branch: 'automation', cost: 7, requires: ['functions'], icon: 'ƒ+', unlocks: ['def()', 'return'], example: 'def plantar(semilla, veces):\n    for i in range(veces):\n        sembrar(semilla)\n        mover(Este)\n\nplantar("arbusto", 3)' },
+    { id: 'elif', branch: 'automation', cost: 4, requires: ['conditional', 'sensors'], icon: '⋔', unlocks: ['elif'], example: 'if pos_x() == 0:\n    mover(Sur)\nelif pos_x() == 2:\n    mover(Norte)\nelse:\n    mover(Este)' },
+    { id: 'diagnostics', branch: 'automation', cost: 4, requires: ['loops'], icon: '>_', unlocks: ['print', 'break', 'continue'], example: 'for i in range(8):\n    print(i)\n    if i == 3:\n        break' },
 
-    { id: 'planting', name: 'Siembra', branch: 'cultivation', cost: 2, requires: ['core'], icon: '✿', syntax: 'sembrar() · esperar()', desc: 'Planta maíz, zanahoria o lechuga y deja crecer los cultivos.', lesson: 'sembrar() planta en la casilla de NEO si está libre. Los cultivos básicos maduran en cuatro ciclos; esperar(n) deja pasar el tiempo.', example: 'sembrar("maiz")\nesperar(4)\nrecolectar()' },
-    { id: 'irrigation', name: 'Riego de precisión', branch: 'cultivation', cost: 4, requires: ['planting'], icon: '♧', syntax: 'regar()', desc: 'Avanza dos etapas de crecimiento en la casilla actual.', lesson: 'El riego adelanta dos etapas a la planta que tienes debajo. Solo funciona si todavía está creciendo.', example: 'sembrar("lechuga")\nregar()\nesperar(1)\nrecolectar()' },
-    { id: 'soil', name: 'Análisis de parcela', branch: 'cultivation', cost: 5, requires: ['irrigation', 'conditional'], icon: '▦', syntax: 'cultivo() · madurez()', desc: 'Consulta qué planta hay y su etapa de crecimiento.', lesson: 'cultivo() devuelve el nombre de la planta, o "vacio" si no hay ninguna. madurez() devuelve sus etapas de crecimiento. Consultar no gasta ciclos.', example: 'if cultivo() == "vacio":\n    sembrar("maiz")' },
-    { id: 'seeds', name: 'Semillas selectas', branch: 'cultivation', cost: 6, requires: ['soil'], icon: '❋', syntax: 'Mejora permanente', desc: 'Todo lo que siembres nace con una etapa ya crecida.', lesson: 'Es una mejora pasiva: no tienes que escribir nada. Desde ahora, cada semilla que plantes madura un ciclo antes.', example: '' },
-    { id: 'pumpkin', name: 'Calabazas', branch: 'cultivation', cost: 6, requires: ['soil'], icon: '◉', syntax: 'sembrar("calabaza")', desc: 'Un cultivo nuevo que tarda ocho ciclos en madurar.', lesson: 'La calabaza necesita el doble de tiempo que los demás cultivos. Planta varias seguidas y aprovecha la espera para trabajar en otras casillas.', example: 'sembrar("calabaza")\nesperar(8)\nrecolectar()' },
-    { id: 'fertilizer', name: 'Abono orgánico', branch: 'cultivation', cost: 7, requires: ['pumpkin'], icon: '✚', syntax: 'abonar()', desc: 'Una planta abonada produce el doble.', lesson: 'abonar() funciona una vez por planta y solo mientras crece. Al recogerla obtendrás dos unidades y dos puntos de investigación.', example: 'sembrar("calabaza")\nabonar()\nesperar(7)\nrecolectar()' },
+    { id: 'planting', branch: 'cultivation', cost: 5, requires: ['core'], icon: '✿', unlocks: ['sembrar', 'esperar'], example: 'sembrar("arbusto")\nesperar(4)\nrecolectar()' },
+    { id: 'tilling', branch: 'cultivation', cost: 5, requires: ['planting'], icon: '▤', unlocks: ['arar'], example: 'arar()\nsembrar("zanahoria")\nesperar(5)\nrecolectar()' },
+    { id: 'irrigation', branch: 'cultivation', cost: 6, requires: ['tilling'], icon: '♧', unlocks: ['regar'], example: 'arar()\nsembrar("maiz")\nregar()\nesperar(1)\nrecolectar()' },
+    { id: 'trees', branch: 'cultivation', cost: 6, requires: ['planting'], icon: '▲', unlocks: [], example: 'sembrar("arbol")\nesperar(7)\nrecolectar()' },
+    { id: 'soil', branch: 'cultivation', cost: 6, requires: ['tilling', 'conditional'], icon: '▦', unlocks: ['cultivo', 'madurez'], example: 'if cultivo() == "hierba":\n    recolectar()' },
+    { id: 'pumpkin', branch: 'cultivation', cost: 8, requires: ['soil'], icon: '◉', unlocks: [], example: 'arar()\nsembrar("calabaza")\nesperar(6)\nif cultivo() == "podrida":\n    sembrar("calabaza")' },
+    { id: 'fertilizer', branch: 'cultivation', cost: 7, requires: ['irrigation'], icon: '✚', unlocks: ['abonar'], example: 'arar()\nsembrar("maiz")\nabonar()\nesperar(4)\nrecolectar()' },
+    { id: 'cactus', branch: 'cultivation', cost: 8, requires: ['measure'], icon: '⇄', unlocks: ['intercambiar'], example: 'if medir() > medir(Este):\n    intercambiar(Este)' },
+    { id: 'seeds', branch: 'cultivation', cost: 9, requires: ['fertilizer'], icon: '❋', unlocks: [], example: '' },
 
-    { id: 'sensors', name: 'Localización', branch: 'data', cost: 2, requires: ['core'], icon: '⊕', syntax: 'pos_x() · pos_y()', desc: 'Consulta las coordenadas del robot.', lesson: 'pos_x() es la columna, de 0 a 7 hacia el este. pos_y() es la fila, de 0 a 7 hacia el sur.', example: 'pos_x()\npos_y()' },
-    { id: 'variables', name: 'Memoria de trabajo', branch: 'data', cost: 3, requires: ['sensors'], icon: 'x', syntax: 'x = 0 · x += 1', desc: 'Guarda datos y utiliza contadores.', lesson: 'Una variable es una caja con nombre. Con = guardas un valor y con += le sumas algo. Dentro de una función, escribe global x si quieres cambiar una variable de fuera.', example: 'recogidos = 0\nrecolectar()\nrecogidos += 1' },
-    { id: 'math', name: 'Cálculo y lógica', branch: 'data', cost: 4, requires: ['variables', 'conditional'], icon: '±', syntax: '% · // · and · or · not', desc: 'Usa operaciones avanzadas y combina condiciones.', lesson: '% da el resto de una división: n % 2 == 0 detecta los pares. and exige que se cumplan las dos condiciones, or se conforma con una y not la invierte.', example: 'if pos_x() % 2 == 0 and puede_recolectar():\n    recolectar()' },
-    { id: 'diagnostics', name: 'Depuración', branch: 'data', cost: 3, requires: ['variables'], icon: '>_', syntax: 'print() · break · continue', desc: 'Escribe en la terminal y modifica el flujo de los bucles.', lesson: 'print() muestra valores en la terminal para que entiendas qué ocurre. break sale del bucle y continue pasa a la siguiente vuelta.', example: 'for i in range(8):\n    print("Vuelta", i)\n    if i == 3:\n        break' },
-    { id: 'lists', name: 'Listas', branch: 'data', cost: 7, requires: ['variables', 'loops'], icon: '[ ]', syntax: '[a, b] · len() · append()', desc: 'Agrupa muchos datos y recórrelos con for.', lesson: 'Una lista guarda valores en orden. La primera posición es la 0: plan[0]. Puedes añadir con append(), contar con len() y recorrerla con for.', example: 'plan = ["maiz", "lechuga"]\nplan.append("zanahoria")\nfor semilla in plan:\n    sembrar(semilla)\n    mover(Este)' },
-    { id: 'inventory', name: 'Inventario y reloj', branch: 'data', cost: 4, requires: ['diagnostics'], icon: '≡', syntax: 'inventario() · ciclo()', desc: 'Consulta cuánto has recogido y cuántos ciclos llevas.', lesson: 'inventario() devuelve el total recogido e inventario("maiz") solo el de un cultivo. ciclo() dice cuántos ciclos han pasado, para medir qué programa es más rápido.', example: 'recolectar()\nprint(inventario("maiz"), ciclo())' },
+    { id: 'sensors', branch: 'data', cost: 5, requires: ['core'], icon: '⊕', unlocks: ['pos_x', 'pos_y', 'tamano'], example: 'pos_x()\npos_y()\ntamano()' },
+    { id: 'variables', branch: 'data', cost: 6, requires: ['sensors'], icon: 'x', unlocks: ['=', '+='], example: 'recogidas = 0\nrecolectar()\nrecogidas += 1' },
+    { id: 'math', branch: 'data', cost: 6, requires: ['variables'], icon: '±', unlocks: ['%', '//', 'and', 'or', 'min', 'max', 'abs', 'int', 'str'], example: 'if pos_x() % 2 == 0 and pos_y() == 0:\n    recolectar()' },
+    { id: 'lists', branch: 'data', cost: 8, requires: ['variables', 'loops'], icon: '[ ]', unlocks: ['[ ]', 'len', 'append', 'pop', 'in'], example: 'plan = [Este, Sur]\nplan.append(Oeste)\nfor d in plan:\n    mover(d)' },
+    { id: 'measure', branch: 'data', cost: 8, requires: ['lists'], icon: '◫', unlocks: ['medir'], example: 'mejor = medir()\nif medir(Este) > mejor:\n    mejor = medir(Este)' },
+    { id: 'inventory', branch: 'data', cost: 5, requires: ['variables'], icon: '≡', unlocks: ['inventario', 'ciclo'], example: 'recolectar()\nif inventario("hierba") > 0:\n    esperar(ciclo())' },
 
-    { id: 'speed', name: 'Motor ágil', branch: 'robot', cost: 5, requires: ['core'], icon: '»', syntax: 'Control de velocidad hasta 2×', desc: 'Muestra el control de velocidad del simulador.', lesson: 'Aparece un control de velocidad junto al botón Ejecutar. Puedes ralentizar el programa para observarlo o acelerarlo hasta 2×. No cambia los ciclos que gasta.', example: '' },
-    { id: 'turbo', name: 'Motor turbo', branch: 'robot', cost: 9, requires: ['speed', 'loops'], icon: '⚡', syntax: 'Velocidad 5×', desc: 'Añade la velocidad máxima al control.', lesson: 'El control de velocidad llega ahora a 5×. Es ideal para programas largos que ya sabes que funcionan.', example: '' },
-    { id: 'paint', name: 'Taller de pintura', branch: 'robot', cost: 3, requires: ['core'], icon: '◐', syntax: 'Colores de NEO', desc: 'Elige el color de tu robot.', lesson: 'Junto a la misión aparece una paleta para pintar a NEO. Es solo estética: tu robot, tu estilo.', example: '' },
-    { id: 'radar', name: 'Radar de proximidad', branch: 'robot', cost: 5, requires: ['sensors', 'conditional'], icon: '◎', syntax: 'explorar(Este)', desc: 'Detecta cultivos maduros en la casilla vecina.', lesson: 'explorar(dirección) responde True si la casilla de al lado tiene un cultivo maduro. No mueve a NEO ni gasta ciclos.', example: 'if explorar(Sur):\n    mover(Sur)\n    recolectar()' },
-    { id: 'gps', name: 'Navegación GPS', branch: 'robot', cost: 6, requires: ['radar'], icon: '⚑', syntax: 'ir_a(x, y)', desc: 'Viaja directamente a cualquier casilla.', lesson: 'ir_a(x, y) lleva a NEO a unas coordenadas en solo dos ciclos, por lejos que estén. Combínalo con listas de puntos.', example: 'ir_a(3, 5)\nrecolectar()' }
+    { id: 'speed', branch: 'robot', cost: 7, requires: ['core'], icon: '»', unlocks: [], example: '' },
+    { id: 'paint', branch: 'robot', cost: 3, requires: ['core'], icon: '◐', unlocks: [], example: '' },
+    { id: 'hats', branch: 'robot', cost: 5, requires: ['paint'], icon: '♛', unlocks: [], example: '' },
+    { id: 'turbo', branch: 'robot', cost: 10, requires: ['speed', 'loops'], icon: '⚡', unlocks: [], example: '' },
+    { id: 'gps', branch: 'robot', cost: 8, requires: ['sensors'], icon: '⚑', unlocks: ['ir_a'], example: 'ir_a(2, 1)\nrecolectar()' },
+    { id: 'radar', branch: 'robot', cost: 6, requires: ['gps', 'conditional'], icon: '◎', unlocks: ['explorar'], example: 'if explorar(Sur):\n    mover(Sur)\n    recolectar()' },
+    { id: 'maze', branch: 'robot', cost: 9, requires: ['gps', 'while'], icon: '⌗', unlocks: ['puede_mover'], example: 'if puede_mover(Este):\n    mover(Este)' }
   ];
-  const branches = [
-    { id: 'automation', name: 'Automatización', icon: '↻', description: 'Repetir, decidir, organizar', lesson: 'Esta rama enseña a NEO a trabajar solo: repetir tareas, tomar decisiones y agruparlas en rutinas.' },
-    { id: 'cultivation', name: 'Agronomía', icon: '✿', description: 'Sembrar, regar, observar', lesson: 'Esta rama reúne todo sobre las plantas: sembrar, acelerar su crecimiento y multiplicar la cosecha.' },
-    { id: 'data', name: 'Datos y sensores', icon: '⊕', description: 'Medir, recordar, calcular', lesson: 'Esta rama trata de información: leer sensores, guardarla en variables y listas, y hacer cálculos con ella.' },
-    { id: 'robot', name: 'Ingeniería de NEO', icon: '⚙', description: 'Acelerar, explorar, viajar', lesson: 'Esta rama mejora el propio robot: velocidad, aspecto, radar y navegación.' }
-  ];
-  const commands = {
-    mover: 'core', move: 'core', recolectar: 'core', harvest: 'core', sembrar: 'planting', plant: 'planting', esperar: 'planting', wait: 'planting',
-    puede_recolectar: 'conditional', can_harvest: 'conditional', regar: 'irrigation', cultivo: 'soil', madurez: 'soil', abonar: 'fertilizer',
-    pos_x: 'sensors', pos_y: 'sensors', print: 'diagnostics', inventario: 'inventory', ciclo: 'inventory', explorar: 'radar', ir_a: 'gps',
-    range: 'loops', len: 'lists', str: 'math', int: 'math', abs: 'math', min: 'math', max: 'math'
-  };
-  const statements = { for: 'loops', if: 'conditional', while: 'while', assign: 'variables', def: 'functions', global: 'functions', return: 'functions', break: 'diagnostics', continue: 'diagnostics' };
-  const expressions = { and: 'math', or: 'math', not: 'math', list: 'lists', index: 'lists', method: 'lists' };
+  const branches = [{ id: 'automation', icon: '↻' }, { id: 'cultivation', icon: '✿' }, { id: 'data', icon: '⊕' }, { id: 'robot', icon: '⚙' }];
   const byId = Object.fromEntries(techs.map(t => [t.id, t]));
-  // Tecnologías nuevas que exige cada misión (sus requisitos se añaden solos).
-  const missionNeeds = [[], ['loops', 'planting'], ['conditional'], ['irrigation'], ['while', 'variables'], ['functions'], ['elif', 'soil'], ['lists'], ['params'], ['pumpkin', 'fertilizer'], ['gps', 'lists'], ['params', 'lists', 'pumpkin', 'gps']];
+  // Qué tecnología exige cada comando; se deduce de unlocks.
+  const requirement = Object.fromEntries(techs.flatMap(t => t.unlocks.map(name => [name, t.id])));
+  const statements = { for: 'loops', if: 'conditional', while: 'while', assign: 'variables', def: 'functions', global: 'functions', return: 'functions', break: 'diagnostics', continue: 'diagnostics' };
+  const expressions = { and: 'math', or: 'math', list: 'lists', index: 'lists', method: 'lists' };
+  const missionNeeds = missions.map(m => m.needs);
+
+  // Recompensas: por misión, por estrella nueva y por cosecha (con tope por programa).
+  const rewards = { mission: 8, star: 1, harvestPerPoint: 5, harvestCap: 5 };
+  const countLines = code => code.split('\n').filter(line => line.trim() && !line.trim().startsWith('#')).length;
+  // Bits: 1 completada, 2 rápida, 4 compacta.
+  function starsFor(farm, code) {
+    if (!farm.complete) return 0;
+    const [ticks, lines] = farm.mission.par;
+    return 1 | (farm.ticks <= ticks ? 2 : 0) | (countLines(code) <= lines ? 4 : 0);
+  }
+  const starCount = bits => (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1);
+
+  /* Logros. check recibe { farm, stats, stars, completed, research, error }.
+     stats acumula la partida completa; farm es el programa actual. */
+  const total = stars => stars.reduce((sum, bits) => sum + starCount(bits || 0), 0);
+  const sowed = type => s => !!s.farm?.sown.has(type);
+  const done = id => s => s.completed.has(missions.findIndex(m => m.id === id));
+  const achievements = [
+    { id: 'hello', icon: '👋', check: s => s.stats.runs > 0 },
+    { id: 'oops', icon: '🩹', check: s => !!s.error },
+    { id: 'endless', icon: '🌀', check: s => s.error === 'steps' },
+    { id: 'bush', icon: '🌿', check: sowed('arbusto') },
+    { id: 'carrot', icon: '🥕', check: sowed('zanahoria') },
+    { id: 'tree', icon: '🌳', check: sowed('arbol') },
+    { id: 'pumpkin', icon: '🎃', check: sowed('calabaza') },
+    { id: 'sunflower', icon: '🌻', check: s => (s.stats.byType.girasol || 0) > 0 },
+    { id: 'rotten', icon: '🥀', check: s => (s.farm?.spoiled || 0) > 0 },
+    { id: 'giant', icon: '🏆', check: s => (s.farm?.giant || 0) >= 3 },
+    { id: 'sorted', icon: '🌵', check: s => (s.farm?.sorted || 0) >= 6 },
+    { id: 'bump', icon: '🧱', check: s => (s.farm?.bumps || 0) > 0 },
+    { id: 'maze', icon: '🗝️', check: done('maze') },
+    { id: 'function', icon: '🧩', check: s => !!s.farm?.used.has('function-call') },
+    { id: 'hay', icon: '🌾', check: s => (s.stats.byType.hierba || 0) >= 50 },
+    { id: 'harvest100', icon: '🧺', check: s => s.stats.harvested >= 100 },
+    { id: 'harvest500', icon: '🚜', check: s => s.stats.harvested >= 500 },
+    { id: 'perfect', icon: '⭐', check: s => s.stars.includes(7) },
+    { id: 'stars30', icon: '🌟', check: s => total(s.stars) >= 30 },
+    { id: 'stars75', icon: '💫', check: s => total(s.stars) >= missions.length * 3 },
+    { id: 'tech10', icon: '🔬', check: s => s.research.owned.size >= 10 },
+    { id: 'techAll', icon: '🧠', check: s => s.research.owned.size >= techs.length },
+    { id: 'chapter1', icon: '🌱', check: done('till') },
+    { id: 'campaign', icon: '👑', check: s => s.completed.size >= missions.length }
+  ];
 
   class Research {
     constructor(saved = {}) {
       this.owned = new Set(['core', ...(Array.isArray(saved.owned) ? saved.owned : []).filter(id => Object.hasOwn(byId, id))]);
-      this.points = Number.isFinite(saved.points) ? Math.max(0, saved.points) : 0;
+      this.points = Number.isFinite(saved.points) ? Math.max(0, Math.floor(saved.points)) : 0;
     }
     has(id) { return this.owned.has(id); }
     missing(id) { return byId[id].requires.filter(x => !this.has(x)); }
@@ -69,13 +110,26 @@
     grant(id) { if (!byId[id]) return; for (const p of byId[id].requires) this.grant(p); this.owned.add(id); }
     add(n) { this.points += n; }
     json() { return { owned: [...this.owned], points: this.points }; }
-    require(id, line) { if (id && !this.has(id)) throw Error((line ? 'Línea ' + line + ': ' : '') + 'Tecnología bloqueada: ' + byId[id].name + '. Desbloquéala en el árbol de progreso.'); }
-    // Qué explicar al desbloquear: la tecnología y si abre o completa su rama.
+    // Tecnologías que faltan para una misión, en orden de compra.
+    pathTo(ids) {
+      const out = [];
+      const add = id => { if (this.has(id) || out.includes(id)) return; byId[id].requires.forEach(add); out.push(id); };
+      ids.forEach(add);
+      return out;
+    }
+    require(id, line) {
+      if (!id || this.has(id)) return;
+      const error = Error(I18n.t('error.line', line) + ': ' + I18n.t('error.locked', I18n.t('tech.' + id + '.0')));
+      error.line = line;
+      error.locked = id;
+      throw error;
+    }
+    // Qué contar al desbloquear: si abre o completa su rama.
     lesson(id) {
       const tech = byId[id];
-      const branch = branches.find(b => b.id === tech.branch) || null;
-      const owned = techs.filter(t => t.branch === tech.branch && this.has(t.id)).length;
-      return { tech, branch, opensBranch: !!branch && owned === 1, completesBranch: !!branch && owned === techs.filter(t => t.branch === tech.branch).length };
+      const family = techs.filter(t => t.branch === tech.branch);
+      const owned = family.filter(t => this.has(t.id)).length;
+      return { tech, opensBranch: tech.branch !== 'root' && owned === 1, completesBranch: tech.branch !== 'root' && owned === family.length };
     }
     validate(nodes) {
       const own = new Set();
@@ -87,32 +141,44 @@
           if ((node.kind === 'def' && node.params.length) || (node.kind === 'return' && node.value)) this.require('params', line);
         }
         if (Object.hasOwn(expressions, node.type)) this.require(expressions[node.type], line);
+        if (node.type === 'not') this.require('conditional', line);
         if (node.type === 'binary' && ['%', '//', '**'].includes(node.op)) this.require('math', line);
         if (node.type === 'compare' && node.rest.some(r => r.op.endsWith('in'))) this.require('lists', line);
-        if (node.type === 'call' && !own.has(node.name) && Object.hasOwn(commands, node.name)) this.require(commands[node.name], line);
+        if (node.type === 'call' && !own.has(node.name)) {
+          const id = I18n.canonical.commands[node.name] || node.name;
+          if (Object.hasOwn(requirement, id)) this.require(requirement[id], line);
+        }
       });
       return nodes;
     }
   }
 
   // Normaliza una partida guardada: conserva los campos válidos y descarta los dañados.
-  function sanitizeSave(raw, total) {
+  function sanitizeSave(raw) {
     const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
     const data = isObject(raw) ? raw : {};
-    const index = v => Number.isInteger(v) ? Math.min(total - 1, Math.max(0, v)) : 0;
+    const last = missions.length - 1;
+    const index = v => Number.isInteger(v) ? Math.min(last, Math.max(0, v)) : 0;
+    const list = v => Array.isArray(v) ? v : [];
     const level = index(data.level);
-    const completed = (Array.isArray(data.completed) ? data.completed : []).filter(i => Number.isInteger(i) && i >= 0 && i < total);
+    const stars = missions.map((_, i) => { const bits = list(data.stars)[i]; return Number.isInteger(bits) && bits > 0 && bits < 8 && bits & 1 ? bits : 0; });
+    const best = stars.reduce((max, bits, i) => bits ? i + 1 : max, 0);
+    const stats = isObject(data.stats) ? data.stats : {};
+    const amount = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
     return {
       level,
-      // Quien terminó una campaña más corta continúa en la misión siguiente.
-      unlocked: Math.max(level, index(data.unlocked), index(Math.max(-1, ...completed) + 1)),
-      completed,
+      unlocked: Math.max(level, index(data.unlocked), index(best)),
+      stars,
       codes: Object.fromEntries(Object.entries(isObject(data.codes) ? data.codes : {}).filter(([, code]) => typeof code === 'string')),
-      research: isObject(data.research) ? data.research : null,
-      paint: Number.isInteger(data.paint) && data.paint >= 0 && data.paint < 6 ? data.paint : 0
+      briefed: list(data.briefed).filter(Number.isInteger),
+      achievements: list(data.achievements).filter(id => achievements.some(a => a.id === id)),
+      stats: { runs: amount(stats.runs), harvested: amount(stats.harvested), byType: Object.fromEntries(Object.entries(isObject(stats.byType) ? stats.byType : {}).map(([k, v]) => [k, amount(v)])) },
+      research: isObject(data.research) ? data.research : {},
+      paint: Number.isInteger(data.paint) && data.paint >= 0 && data.paint < 6 ? data.paint : 0,
+      hat: Number.isInteger(data.hat) && data.hat >= 0 && data.hat < 5 ? data.hat : 0
     };
   }
 
-  root.Progression = { sanitizeSave, techs, branches, commands, statements, byId, missionNeeds, Research };
+  root.Progression = { sanitizeSave, techs, branches, requirement, byId, missionNeeds, Research, rewards, starsFor, starCount, countLines, achievements };
   if (isNode) module.exports = root.Progression;
 })(typeof window !== 'undefined' ? window : globalThis);

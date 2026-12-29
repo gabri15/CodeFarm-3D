@@ -46,13 +46,14 @@ window.CodeEditor = class {
     this.insert(text.replace('|', ''), from, to);
     if (caret >= 0) this.input.setSelectionRange(from + caret, from + caret);
   }
-  // Inserta un comando sugerido respetando la indentación de la línea.
-  insertCommand(command) {
+  // Inserta un comando desde los botones. Las instrucciones van en su propia línea.
+  insertItem(item) {
     const t = this.input;
     const line = t.value.slice(t.value.lastIndexOf('\n', t.selectionStart - 1) + 1, t.selectionStart);
-    const indent = line.match(/^ */)[0];
-    this.insert((line.trim() ? '\n' + indent : '') + command + (command.endsWith(':') ? '\n' + indent + '    ' : ''));
+    const own = (item.start || item.action) && line.trim();
+    this.insertWithCaret((own ? '\n' + line.match(/^ */)[0] : '') + item.insert, t.selectionStart, t.selectionEnd);
     this.hide();
+    if (/\(\|/.test(item.insert)) this.suggest();
   }
 
   keydown(e) {
@@ -124,7 +125,7 @@ window.CodeEditor = class {
       const help = document.createElement('span');
       help.textContent = item.help;
       row.append(code, help);
-      if (item.recommended) { const tag = document.createElement('em'); tag.textContent = 'misión'; row.append(tag); }
+      if (item.recommended) { const tag = document.createElement('em'); tag.textContent = I18n.t('ui.missionTag'); row.append(tag); }
       return row;
     }));
     this.popup.hidden = false;
@@ -207,6 +208,6 @@ window.CodeEditor = class {
   }
   showPosition() {
     const lines = this.value.slice(0, this.input.selectionStart).split('\n');
-    this.status.textContent = 'Ln ' + lines.length + ', Col ' + (lines.at(-1).length + 1);
+    this.status.textContent = I18n.t('ui.position', lines.length, lines.at(-1).length + 1);
   }
 };

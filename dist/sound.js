@@ -71,6 +71,12 @@ window.GameSound = class {
       case 'harvest': this.noise(1800, { length: .07, volume: .16 }); this.melody([659, 880, 1175], .06, { length: .16, type: 'triangle', volume: .24 }); break;
       case 'water': for (let i = 0; i < 4; i++) this.tone(900 + (i % 2) * 380, { at: i * .055, to: 520, length: .08, volume: .14 }); this.noise(2600, { to: 1200, length: .28, volume: .1 }); break;
       case 'fertilize': this.noise(900, { to: 500, length: .16, volume: .2 }); this.melody([523, 784], .09, { length: .2, volume: .18 }); break;
+      case 'till': this.noise(260, { to: 120, length: .2, volume: .4 }); break;
+      case 'bump': this.tone(110, { to: 70, length: .16, type: 'square', volume: .12 }); this.noise(300, { length: .08, volume: .2 }); break;
+      case 'swap': this.melody([440, 587, 440], .06, { length: .1, type: 'triangle', volume: .18 }); break;
+      case 'rot': this.tone(240, { to: 120, length: .25, type: 'triangle', volume: .18 }); break;
+      case 'giant': case 'treasure': this.melody([523, 659, 784, 1047, 1319], .08, { length: .3, type: 'triangle', volume: .24 }); this.noise(3000, { to: 7000, length: .5, volume: .07 }); break;
+      case 'achievement': this.melody([880, 1175, 1480], .1, { length: .28, volume: .16 }); break;
       case 'wait': this.tone(520, { length: .05, type: 'square', volume: .05 }); break;
       case 'ripe': this.tone(1320, { to: 1560, length: .14, volume: .1 }); break;
       case 'fail': this.tone(190, { to: 130, length: .18, type: 'square', volume: .09 }); break;
