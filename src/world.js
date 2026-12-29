@@ -356,17 +356,7 @@ window.FarmView = class {
     this.box('mount', .13, .16, .1, 0, 0, -.02, 'metal', mast);
     this.cylinder('pole', .045, .025, 1.25, 0, .62, 0, 'silo', 8, mast);
     this.sphere('signal', .1, 0, 1.28, 0, 'yellow', mast);
-    // La tela son tiras encadenadas: cada una gira un poco más que la anterior.
-    this.flag = [];
-    for (let k = 0, parent = mast; k < 6; k++) {
-      const strip = new B.TransformNode('strip', s);
-      strip.parent = parent;
-      strip.position.set(k ? .125 : .012, k ? 0 : 1.02, 0);
-      this.box('cloth', .13, .42, .014, .063, 0, 0, 'red', strip);
-      if (k > 0 && k < 5) this.box('stripe', .13, .11, .018, .063, 0, 0, 'white', strip, false);
-      this.flag.push(strip);
-      parent = strip;
-    }
+    this.buildFlag(mast);
     this.buildHats();
     this.target = new B.Vector3(0, .29, 0);
     this.party = 0;
@@ -392,6 +382,47 @@ window.FarmView = class {
   setHat(index) { this.hats.forEach((h, i) => h.setEnabled(i === index - 1)); }
   setPaint(hex) { this.mats.neo.diffuseColor = B.Color3.FromHexString(hex); }
 
+  // Bandera: una tela con el logotipo cuyos vértices se mueven en waveFlag.
+  buildFlag(mast) {
+    const steps = this.flagSteps = 16, data = new B.VertexData();
+    data.positions = new Array((steps + 1) * 6).fill(0);
+    data.uvs = [];
+    data.indices = [];
+    for (let k = 0; k <= steps; k++) {
+      data.uvs.push(k / steps, 1, k / steps, 0);
+      if (k < steps) data.indices.push(k * 2, k * 2 + 2, k * 2 + 1, k * 2 + 1, k * 2 + 2, k * 2 + 3);
+    }
+    data.normals = data.positions.map((_, i) => i % 3 === 2 ? -1 : 0);
+    const flag = this.flag = new B.Mesh('flag', this.scene);
+    data.applyToMesh(flag, true);
+    flag.parent = mast;
+    flag.position.y = 1.2;
+    // Los límites no se recalculan en cada fotograma: siempre se dibuja.
+    flag.alwaysSelectAsActiveMesh = true;
+    const cloth = flag.material = new B.StandardMaterial('flag', this.scene);
+    cloth.diffuseTexture = new B.Texture(globalThis.FLAG_IMAGE, this.scene);
+    cloth.diffuseTexture.anisotropicFilteringLevel = 16;
+    cloth.emissiveColor = new B.Color3(.3, .3, .3);
+    cloth.specularColor = B.Color3.Black();
+    cloth.backFaceCulling = false;
+    this.shadow.addShadowCaster(flag);
+    this.waveFlag(0);
+  }
+  waveFlag(strength) {
+    const width = 1.7, height = .43, positions = [], normals = [];
+    for (let k = 0; k <= this.flagSteps; k++) {
+      const u = k / this.flagSteps, free = Math.min(1, u * 2.5) * strength, phase = (this.wind || 0) - u * 6.5;
+      const z = Math.sin(phase) * .07 * free, drop = Math.sin(phase * .5) * .025 * free;
+      positions.push(u * width, drop, z, u * width, drop - height, z);
+      const slope = -Math.cos(phase) * .07 * 6.5 / width * free, length = Math.hypot(slope, 1);
+      for (let e = 0; e < 2; e++) normals.push(slope / length, 0, -1 / length);
+    }
+    this.flag.updateVerticesData('position', positions);
+    this.flag.updateVerticesData('normal', normals);
+    // El viento la lleva hacia la derecha de la cámara para que el logotipo se lea aunque NEO gire.
+    const alpha = this.camera.alpha;
+    this.flag.rotation.y = Math.atan2(-Math.cos(alpha), -Math.sin(alpha)) + .15 - this.robot.rotation.y;
+  }
   mesh(m, x, y, z, mat, parent, shadow = true) {
     if (parent) m.parent = parent;
     m.position.set(x, y, z);
@@ -667,7 +698,7 @@ window.FarmView = class {
     // La bandera ondea más deprisa cuando NEO se mueve y el mástil se cimbrea.
     const pace = Math.min(1, B.Vector3.Distance(this.target, r.position) * 2);
     this.wind = (this.wind || 0) + dt * (4 + pace * 9);
-    this.flag.forEach((strip, k) => { strip.rotation.y = this.calm ? 0 : Math.sin(this.wind - k * .9) * (k ? .24 : .14); });
+    this.waveFlag(this.calm ? 0 : 1);
     this.mast.rotation.x = this.calm ? 0 : pace * .16 + Math.sin(this.time * 2) * .015;
     if (!this.calm) for (const cloud of this.clouds) { cloud.position.x += dt * .35; if (cloud.position.x > 80) cloud.position.x = -75; }
 

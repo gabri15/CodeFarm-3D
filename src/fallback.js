@@ -149,11 +149,13 @@ window.FallbackView = class {
   flag(x, z, y) {
     const { s } = this.frame, foot = this.point(x, z, .8 + y), [px, py] = this.point(x, z, 1.95 + y), now = performance.now() / 260;
     this.line(foot, [px, py], Math.max(2, s * .04), '#b9c2c0');
-    const edge = (k, drop) => [px + s * .11 * k, py + s * drop + Math.sin(now - k * .9) * s * .035 * Math.min(k, 2)];
-    const steps = [0, 1, 2, 3, 4];
-    const cloth = (top, bottom, color) => this.poly([...steps.map(k => edge(k, top)), ...steps.map(k => edge(k, bottom)).reverse()], color);
-    cloth(.04, .34, '#c9483d');
-    cloth(.15, .23, '#f2f1e0');
+    if (!this.flagImage) { this.flagImage = new Image(); this.flagImage.src = globalThis.FLAG_IMAGE; }
+    const image = this.flagImage, width = s * 1.6, height = s * .4, steps = 24;
+    // El logotipo se dibuja en franjas verticales, cada una un poco más arriba o abajo.
+    if (image.complete && image.naturalWidth) for (let k = 0; k < steps; k++) {
+      const dy = Math.sin(now - k * .27) * s * .03 * Math.min(1, k / 8);
+      this.ctx.drawImage(image, image.naturalWidth * k / steps, 0, image.naturalWidth / steps, image.naturalHeight, px + width * k / steps, py + s * .04 + dy, width / steps + .6, height);
+    }
     this.blob([px, py], s * .05, s * .05, '#f5d276');
   }
   draw() {

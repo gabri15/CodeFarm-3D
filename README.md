@@ -278,6 +278,7 @@ flowchart TD
    autocomplete.js     Catálogo de comandos y sugerencias
    editor.js           Colores, línea en ejecución y sugerencias
    sound.js            Efectos de sonido
+   flag.js             Logotipo de la bandera
    world.js            Escena 3D
    fallback.js         Vista 2D
    vendor/             Babylon.js y su licencia Apache-2.0
@@ -325,7 +326,7 @@ Resuelven las 25 misiones en los tres idiomas usando solo las tecnologías que e
 ## 📝 Historial de cambios
 
 ### 🚩 3.1: paisaje y bandera
-- NEO lleva un mástil con antena y una bandera que ondea.
+- NEO lleva un mástil con antena y una bandera que ondea con el logotipo de [ESALAB](https://esalab.es).
 - La plataforma flotante es ahora un valle con relieve, bosque, camino, estanque, granero y silo.
 - La hierba muestra tres estados: rastrojo recién cortado, brotes verdes y espigas doradas listas para cortar. Rebrota en 10 ciclos en vez de 4.
 - Un programa vacío ya no se ejecuta ni da el primer logro.
