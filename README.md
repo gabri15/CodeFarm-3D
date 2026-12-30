@@ -394,6 +394,7 @@ flowchart TD
    sound.js            Efectos de sonido
    flag.js             Dibujos de las banderas
    world.js            Escena 3D: motor, animaciones y decorado
+   manual.js           Manual del jardinero: una ficha por planta
    mundo.js            Escena 3D: modelos, terreno, cámara y plano
    modelos.js          Convierte modelos_datos.js en mallas
    iconos.js           Iconos de la interfaz y de los cultivos

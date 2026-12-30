@@ -129,7 +129,7 @@
     marca.position.copyFrom(view.at(x, z, .29));
     const lista = c && farm.ready(c);
     b.textContent = !c ? ui(farm.soil[i] ? 'tilled' : 'lawn') : c.rotten ? ui('rottenPlant') : nombre(c.type);
-    s.textContent = !c || c.rotten || c.type === 'tesoro' ? '' : lista ? ui('canPick') : c.dry ? ui('thirsty') : ui('growing', c.age, c.max);
+    s.textContent = !c || c.rotten || c.type === 'tesoro' ? '' : lista ? ui('canPick') + (c.fresh && c.fresh < 999 ? ' · ' + ui('manual.left', c.fresh - c.over) : '') : c.dry ? ui('thirsty') : ui('growing', c.age, c.max);
     s.className = lista ? 'lista' : c?.dry ? 'mal' : '';
     k.textContent = '(' + x + ', ' + z + ')';
     const [px, py] = view.puntoDe(x, z, c ? .95 : .4);

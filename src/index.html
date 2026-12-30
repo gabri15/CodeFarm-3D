@@ -45,7 +45,7 @@
   <div id="quickCommands"></div>
   <ul id="missionStars"></ul>
   <div id="hintText" class="pistas" hidden></div>
-  <div class="ayudas"><button id="hintBtn" class="llano"></button><button id="explainBtn" class="llano" data-t="explain"></button><button id="verObjetivo" class="llano" data-t="showGoal"></button></div>
+  <div class="ayudas"><button id="hintBtn" class="llano"></button><button id="explainBtn" class="llano" data-t="explain"></button><button id="verObjetivo" class="llano" data-t="showGoal"></button><button id="manualBtn" class="llano" data-t="manual.open"></button></div>
 </details>
 
 <main class="banco" id="banco">
@@ -84,6 +84,7 @@
   <button id="shopBtn" class="fila"><i data-icono="tienda"></i><span data-t="shop"></span></button>
   <button id="trophyBtn" class="fila"><i data-icono="logros"></i><span data-t="trophies"></span><b id="trophyCount"></b></button>
   <button id="helpBtn" class="fila"><i data-icono="guia"></i><span data-t="guide"></span></button>
+  <button id="manualFila" class="fila"><i data-icono="lechuga"></i><span data-t="manual.title"></span></button>
   <button id="soundFila" class="fila"><i data-icono="sonido"></i><span data-t="sound"></span><b id="soundBtn"></b></button>
   <button id="accountBtn" class="fila"></button>
   <div id="paintRow" class="aspecto" hidden><h3 data-t="color"></h3><div id="paints"></div></div>
@@ -113,6 +114,7 @@
 </div>
 
 <dialog id="guide"><div class="dialoghead"><h2 data-t="guide"></h2><button data-close class="cerrar" data-label="close"><i data-icono="cerrar"></i></button></div><p class="muted" data-t="guideIntro"></p><div id="apiList"></div><p class="muted" data-t="guideNote"></p><button id="tourBtn" class="bloque" data-t="tour"></button></dialog>
+<dialog id="manual" class="manual"><div class="dialoghead"><div><h2 data-t="manual.title"></h2><p class="muted" data-t="manual.intro"></p></div><button data-close class="cerrar" data-label="close"><i data-icono="cerrar"></i></button></div><div id="manualFichas" class="fichas"></div><h3 data-t="manual.care"></h3><dl id="manualCuidados" class="lessonCommands"></dl></dialog>
 <dialog id="trophies"><div class="dialoghead"><h2 data-t="trophies"></h2><button data-close class="cerrar" data-label="close"><i data-icono="cerrar"></i></button></div><div id="trophyList"></div></dialog>
 <dialog id="account"><div class="dialoghead"><h2 data-t="account"></h2><button data-close class="cerrar" data-label="close"><i data-icono="cerrar"></i></button></div><div id="accountBody" class="accountBody"></div><label class="accountLanguage"><span data-t="language"></span><select id="language"></select></label><div id="accountOut"></div></dialog>
 <dialog id="shop" class="shopDialog">
@@ -179,7 +181,7 @@
 <script>
 // app.js lee la partida al cargarse: espera a que la cuenta esté lista. Los demás completan el juego, en este orden.
 Cloud.start(() => {
-  const partes = [{ src: 'app.js' }, { src: 'arbol.js' }, { src: 'objetivo.js' }, { src: 'interfaz.js' }];
+  const partes = [{ src: 'app.js' }, { src: 'arbol.js' }, { src: 'objetivo.js' }, { src: 'interfaz.js' }, { src: 'manual.js' }];
   document.body.append(...partes.map(parte => Object.assign(document.createElement('script'), { async: false }, parte)));
 });
 </script>

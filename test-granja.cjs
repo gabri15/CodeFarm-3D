@@ -72,3 +72,6 @@ for (const l of Object.keys(I18n.languages)) for (const [id, m] of Object.entrie
   assert.ok(n.every(k => ['story', 'concept', 'steps'].includes(campo) ? k % 2 === 0 : k === 0), `${l} ${id}.${campo}`);
 }
 console.log('Textos de la interfaz: OK');
+// El manual del jardinero tiene un consejo para cada planta que se cultiva.
+const { crops } = require('./src/parcela.js');
+assert.deepEqual(Object.keys(textos.es.manual.tips).sort(), Object.keys(crops).filter(c => c !== 'tesoro').sort());
