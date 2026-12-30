@@ -12,7 +12,7 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 
 ## 📚 Contenido
 
-[Características](#-características) · [Cómo se juega](#-cómo-se-juega) · [Misiones](#-misiones) · [Árbol de progreso](#-árbol-de-progreso) · [Logros](#-logros) · [Recompensas](#-recompensas) · [Tienda](#-tienda-y-banderas) · [Reto diario](#-reto-diario) · [Cultivos](#-cultivos) · [Comandos](#-comandos) · [Idiomas](#-idiomas) · [Tecnologías](#-tecnologías-utilizadas) · [Arquitectura](#-arquitectura) · [Desarrollo](#-desarrollo) · [Publicación](#-publicación-automática) · [Historial](#-historial-de-cambios)
+[Características](#-características) · [Cómo se juega](#-cómo-se-juega) · [Misiones](#-misiones) · [Árbol de progreso](#-árbol-de-progreso) · [Logros](#-logros) · [Recompensas](#-recompensas) · [Tienda](#-tienda-y-banderas) · [Reto diario](#-reto-diario) · [El Laboratorio](#-el-laboratorio) · [Cultivos](#-cultivos) · [Comandos](#-comandos) · [Idiomas](#-idiomas) · [Tecnologías](#-tecnologías-utilizadas) · [Arquitectura](#-arquitectura) · [Desarrollo](#-desarrollo) · [Publicación](#-publicación-automática) · [Historial](#-historial-de-cambios)
 
 ## ✨ Características
 
@@ -26,6 +26,7 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 - 🔊 **Sonidos** y crecimiento animado de las plantas.
 - 🛒 **Tienda** para gastar la cosecha en adornos, prendas y mascota, y 🚩 **banderas** que se ganan cultivando.
 - 📅 **Reto diario** con racha y un aspecto de campeón a los 7 días.
+- 🧪 **El Laboratorio:** retos de algoritmos sueltos, para hacer en cualquier orden.
 - 🤖 **NEO con carácter:** saluda, celebra, se extraña y se duerme. También se personaliza con colores y sombreros.
 - 💾 **Guardado automático** en el navegador y, si se activan las cuentas, también en la nube.
 - 📱 **Diseño adaptable** y vista 2D si no hay WebGL.
@@ -110,7 +111,7 @@ for i in range(6):
 | **Funciones** | `def` `global` | 5 PI | Repetir mientras |
 | **Parámetros** | `def nombre(valor)` `return` | 5 PI | Funciones |
 | **Varias opciones** | `elif` | 4 PI | Decisiones, Posición |
-| **Depuración** | `print` `break` `continue` | 5 PI | Repetición |
+| **Depuración** | `print` `break` `continue` `marcar` | 5 PI | Repetición |
 
 ### 🌿 Agronomía
 
@@ -236,6 +237,20 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 
 Hay 9 tipos de reto: el camino de maíz, columnas alternas, encargo de arbustos, plantas sedientas, jardín en cruz, pedido especial, solo los más grandes, cactus en fila, el laberinto de hoy.
 
+## 🧪 El Laboratorio
+
+Retos de algoritmos en el panel de la campaña. Se eligen en cualquier orden y todos los comandos están abiertos desde el principio.
+
+| Reto | Qué hay que hacer | Qué se aprende |
+| --- | --- | --- |
+| **Las torres revueltas** | Apilar cinco cactus repartidos en tres torres con los movimientos mínimos | Recursión |
+| **Las nueve reinas** | Plantar nueve arbustos sin que compartan fila, columna ni diagonal; dos ya están puestos | Vuelta atrás |
+| **Barro hasta las ruedas** | Llegar al tesoro por el camino más barato | Algoritmo de Dijkstra |
+
+- **Cada reto explica las reglas, no la solución.** Hay tres pistas. Al superarlo se cuenta qué técnica es y se enseña otra solución para comparar.
+- **El programa tiene que servir siempre:** al resolver la parcela, se prueba solo en otras cuatro al azar. Si falla en una, se puede abrir para ver qué pasa.
+- **Marcas personales:** ciclos, pasos de cálculo y líneas. No da PI ni estrellas, así que no afecta a la campaña.
+
 ## 👤 Cuentas y clasificación
 
 Con [Supabase](https://supabase.com) configurado, cada jugador entra con correo y contraseña, o con Google, y sigue su partida en cualquier ordenador.
@@ -288,6 +303,10 @@ Los nombres en español y en inglés funcionan siempre, sea cual sea el idioma e
 | `tamano()` | `world_size()` | Casillas por lado de la parcela. |
 | `inventario("cultivo")` | `stock()` | Unidades recogidas, en total o de un cultivo. |
 | `ciclo()` | `tick_count()` | Ciclos transcurridos. |
+| `marcar(x, y, color)` | `mark()` | Pinta una casilla para ver lo que piensa el programa. Colores de 1 a 4; 0 borra. No gasta ciclos. |
+| `coste(x, y)` | `cost()` | Solo en El Laboratorio: ciclos que cuesta entrar en una casilla. |
+| `torre(n)` | `tower()` | Solo en El Laboratorio: lista con los tamaños de una torre. |
+| `pasar(desde, hasta)` | `transfer()` | Solo en El Laboratorio: mueve el último cactus de una torre a otra. Gasta 1 ciclo. |
 
 🐍 **Python admitido:** `for`, `while`, `if/elif/else`, funciones con parámetros, valores por defecto y `return`, `global`, `break`, `continue`, listas, tuplas, diccionarios, tramos (`l[1:3]`), listas por comprensión, cadenas f, `a if c else b`, los métodos habituales de listas, textos y diccionarios, y `print`, `range`, `len`, `min`, `max`, `sum`, `sorted`, `enumerate`, `zip`, `round`, `abs`, `int`, `float`, `str` y `bool`.
 
@@ -352,6 +371,9 @@ flowchart TD
    missions.js         Parcela, objetivo, código inicial y solución
    market.js           Tienda, banderas y racha
    daily.js            Generador del reto diario
+   laboratorio.js      Retos de El Laboratorio y su comprobación
+   laboratorio_textos.js Textos de El Laboratorio, en los cuatro idiomas
+   laboratorio_ui.js   Interfaz de El Laboratorio
    yard.js             Interfaz de la tienda, el reto y el bocadillo de NEO
    tour.js             Visita guiada de la primera vez
    config.js           Dirección y clave pública de Supabase
@@ -385,6 +407,7 @@ flowchart TD
 📁 .github/workflows/  Pruebas y publicación
 🧪 test.cjs            Pruebas automáticas
 🧪 test-granja.cjs     Pruebas de la economía, las parcelas y los textos
+🧪 test-laboratorio.cjs Pruebas de El Laboratorio
 ```
 
 ## 💻 Desarrollo
@@ -410,6 +433,7 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 ### 🧩 Ampliar el juego
 
 - 🗺️ **Misiones:** añade un objeto en `src/missions.js`, con sus tecnologías en `needs` y un ejemplo en `example`, su medida en `src/parcela.js`, su objetivo en `src/objetivo.js` y sus textos en `src/i18n/`.
+- 🧪 **Retos de El Laboratorio:** añade un generador en `src/laboratorio.js` y sus textos en `src/laboratorio_textos.js`. Debe dar una parcela distinta y con solución para cada número.
 - 🌳 **Tecnologías y logros:** añádelos en `src/progression.js`, ponles precio en `src/economia.js` y descríbelos en `src/i18n/`.
 - 🧰 **Comandos:** impleméntalos en `src/logic.js`, ponles nombre en inglés en `src/i18n.js`, asígnalos a una tecnología en `unlocks` y añade su ficha en `src/autocomplete.js`.
 - 🌾 **Cultivos:** decláralos en `crops` (`src/logic.js`) y dibújalos en `src/world.js` y `src/fallback.js`.

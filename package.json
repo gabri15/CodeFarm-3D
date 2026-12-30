@@ -6,7 +6,7 @@
   "description": "Videojuego educativo de programación y automatización agrícola 3D",
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node test.cjs && node test-granja.cjs"
+    "test": "node test.cjs && node test-granja.cjs && node test-laboratorio.cjs"
   },
   "engines": {
     "node": ">=18"

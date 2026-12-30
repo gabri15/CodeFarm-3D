@@ -16,7 +16,7 @@
     { id: 'functions', branch: 'automation', cost: 8, requires: ['while'], icon: 'ƒ', unlocks: ['def', 'global'], example: 'def avanzar():\n    recolectar()\n    mover(Este)\n\navanzar()' },
     { id: 'params', branch: 'automation', cost: 7, requires: ['functions'], icon: 'ƒ+', unlocks: ['def()', 'return'], example: 'def plantar(semilla, veces):\n    for i in range(veces):\n        sembrar(semilla)\n        mover(Este)\n\nplantar("arbusto", 3)' },
     { id: 'elif', branch: 'automation', cost: 4, requires: ['conditional', 'sensors'], icon: '⋔', unlocks: ['elif'], example: 'if pos_x() == 0:\n    mover(Sur)\nelif pos_x() == 2:\n    mover(Norte)\nelse:\n    mover(Este)' },
-    { id: 'diagnostics', branch: 'automation', cost: 4, requires: ['loops'], icon: '>_', unlocks: ['print', 'break', 'continue'], example: 'for i in range(8):\n    print(i)\n    if i == 3:\n        break' },
+    { id: 'diagnostics', branch: 'automation', cost: 4, requires: ['loops'], icon: '>_', unlocks: ['print', 'break', 'continue', 'marcar'], example: 'for i in range(8):\n    print(i)\n    if i == 3:\n        break' },
 
     { id: 'planting', branch: 'cultivation', cost: 5, requires: ['core'], icon: '✿', unlocks: ['sembrar', 'esperar'], example: 'sembrar("arbusto")\nesperar(4)\nrecolectar()' },
     { id: 'tilling', branch: 'cultivation', cost: 5, requires: ['planting'], icon: '▤', unlocks: ['arar'], example: 'arar()\nsembrar("zanahoria")\nesperar(5)\nrecolectar()' },
@@ -47,6 +47,8 @@
   const byId = Object.fromEntries(techs.map(t => [t.id, t]));
   // Qué tecnología exige cada comando; se deduce de unlocks.
   const requirement = Object.fromEntries(techs.flatMap(t => t.unlocks.map(name => [name, t.id])));
+  // Comandos que solo existen dentro de un reto de El Laboratorio.
+  Object.assign(requirement, { coste: 'lab', pasar: 'lab', torre: 'lab' });
   const statements = { for: 'loops', if: 'conditional', while: 'while', assign: 'variables', def: 'functions', global: 'functions', return: 'functions', break: 'diagnostics', continue: 'diagnostics' };
   const expressions = { and: 'math', or: 'math', list: 'lists', index: 'lists', slice: 'lists', method: 'lists', tuple: 'lists', dict: 'lists', comprehension: 'lists', ternary: 'conditional', fstring: 'diagnostics' };
   // Funciones de Python que se abren con una tecnología aunque no tengan ficha en la guía.
@@ -129,6 +131,7 @@
     }
     require(id, line) {
       if (!id || this.has(id)) return;
+      if (id === 'lab') throw Object.assign(Error(I18n.t('error.line', line) + ': ' + I18n.t('error.labOnly')), { line });
       const error = Error(I18n.t('error.line', line) + ': ' + I18n.t('error.locked', I18n.t('tech.' + id + '.0')));
       error.line = line;
       error.locked = id;
@@ -189,6 +192,8 @@
       stats: { runs: amount(stats.runs), harvested: amount(stats.harvested), byType },
       yard: new Yard(data.yard, byType).json(),
       research: isObject(data.research) ? data.research : {},
+      // Mejores marcas de cada reto superado en El Laboratorio.
+      lab: Object.fromEntries(Object.entries(isObject(data.lab) ? data.lab : {}).filter(([id, r]) => /^[a-z]{1,20}$/.test(id) && isObject(r) && ['ticks', 'steps', 'lines'].every(k => Number.isInteger(r[k]) && r[k] > 0)).map(([id, { ticks, steps, lines }]) => [id, { ticks, steps, lines }])),
       // Ya ha visto la visita guiada.
       toured: data.toured === true,
       paint: Number.isInteger(data.paint) && data.paint >= 0 && data.paint < 6 ? data.paint : 0,

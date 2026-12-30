@@ -212,6 +212,8 @@ window.FallbackView = class {
     f.cells.forEach((_, i) => {
       const x = i % n, z = Math.floor(i / n), odd = (x + z) % 2;
       const crop = f.cells[i], mown = crop?.type === 'hierba' && crop.age / crop.max < .5;
+      const barro = f.mud?.[i] > 1 && (f.mud[i] > 6 ? '#4f3828' : f.mud[i] > 3 ? '#7b5c40' : '#a08560'), marca = f.marks?.[i];
+      if (marca || barro) { this.quad(x - .47, z - .47, .94, .94, .2, marca ? ['', '#f4c552', '#7fcb5a', '#e0604f', '#5a9be0'][marca] : barro); return; }
       if (!f.soil[i]) { this.quad(x - .47, z - .47, .94, .94, .2, mown ? (odd ? '#b9b377' : '#c4bd82') : odd ? '#7fae55' : '#8aba5e'); return; }
       this.quad(x - .47, z - .47, .94, .94, .2, odd ? '#b18b5d' : '#a17a51');
       for (let k = -1; k <= 1; k++) this.quad(x - .36, z + k * .23, .72, .035, .21, '#8e6847');

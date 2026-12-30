@@ -234,6 +234,18 @@ dialog::backdrop{background:#0A140F8C}
 .dailyDots{display:flex;gap:4px}
 .dailyDots i{flex:1;height:8px;border-radius:2px;background:var(--noche)}
 .dailyDots i.on{background:var(--oro)}
+.labCard{margin-top:var(--e3);padding:var(--e3);border-radius:var(--r2);background:var(--hoja)}
+.labCard h3{display:flex;gap:var(--e2);align-items:center}
+.labCard h3 i{color:var(--lima)}
+.labCard .muted{margin:2px 0 var(--e2);font-size:13px}
+.labList{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2)}
+.labList button{padding:8px;border-radius:var(--r1);background:var(--noche);font-size:14px;line-height:1.2;text-align:left}
+.labList button:hover{background:var(--hoja-alta)}
+.labList .active{background:var(--lima);color:var(--tinta)}
+.labList .won::before{content:'✓ ';color:var(--oro)}
+.labList .active.won::before{color:inherit}
+#lessonBody details{margin-top:var(--e3)}
+#lessonBody summary{cursor:pointer}
 #missionList{flex:1;overflow:auto;margin:var(--e4) -10px 0;}
 .chapter{margin:var(--e4) 10px 6px;font-size:13px;font-weight:400;color:var(--musgo)}
 .chapter:first-child{margin-top:0}

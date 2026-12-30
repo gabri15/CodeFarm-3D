@@ -24,8 +24,8 @@
     tesoro: { grow: 1 }
   };
   // Cantidad de argumentos admitida por cada comando.
-  const arity = { mover: [1, 1], recolectar: [0, 0], sembrar: [1, 1], esperar: [0, 1], arar: [0, 0], puede_recolectar: [0, 0], regar: [0, 0], abonar: [0, 0], cultivo: [0, 0], madurez: [0, 0], pos_x: [0, 0], pos_y: [0, 0], tamano: [0, 0], ir_a: [2, 2], explorar: [1, 1], inventario: [0, 1], ciclo: [0, 0], medir: [0, 1], intercambiar: [1, 1], puede_mover: [1, 1] };
-  const actions = new Set(['mover', 'ir_a', 'recolectar', 'sembrar', 'esperar', 'arar', 'regar', 'abonar', 'intercambiar']);
+  const arity = { marcar: [2, 3], coste: [2, 2], pasar: [2, 2], torre: [1, 1], mover: [1, 1], recolectar: [0, 0], sembrar: [1, 1], esperar: [0, 1], arar: [0, 0], puede_recolectar: [0, 0], regar: [0, 0], abonar: [0, 0], cultivo: [0, 0], madurez: [0, 0], pos_x: [0, 0], pos_y: [0, 0], tamano: [0, 0], ir_a: [2, 2], explorar: [1, 1], inventario: [0, 1], ciclo: [0, 0], medir: [0, 1], intercambiar: [1, 1], puede_mover: [1, 1] };
+  const actions = new Set(['marcar', 'pasar', 'mover', 'ir_a', 'recolectar', 'sembrar', 'esperar', 'arar', 'regar', 'abonar', 'intercambiar']);
   const idOf = name => Object.hasOwn(arity, name) ? name : name === 'tamaño' ? 'tamano' : I18n.canonical.commands[name];
 
   function generator(seed) {
@@ -45,6 +45,8 @@
       }
       return walls;
     }
+    // Terreno abierto: solo hay muros en el borde.
+    if (kind === 'open') return walls.map((_, i) => (i < size ? 1 : 0) | (i % size === size - 1 ? 2 : 0) | (i >= size * (size - 1) ? 4 : 0) | (i % size ? 0 : 8));
     const visited = new Set([0]);
     const path = [[0, 0]];
     while (path.length) {
@@ -75,6 +77,9 @@
       this.language = I18n.lang;
       const total = this.size * this.size;
       this.soil = Array(total).fill(mission.ground === 'soil');
+      // Color de cada casilla marcada: es solo un apunte del jugador y no cambia la granja.
+      this.marks = Array(total).fill(0);
+      this.towers = mission.towers?.map(tower => [...tower]) || null;
       this.walls = mission.maze ? buildMaze(mission.maze, this.size, this.random) : null;
       this.cells = Array.from({ length: total }, (_, i) => {
         if (this.walls) return i === total - 1 ? this.create('tesoro', { ripe: true }) : null;
@@ -145,6 +150,8 @@
       // cultivo() responde en español y crop() en inglés.
       if (name !== I18n.names.commands[id]) this.language = 'es';
       else if (name !== id) this.language = 'en';
+      const { only } = this.mission;
+      if (only && actions.has(id) && id !== 'marcar' && !only.includes(id)) throw problem('notHere', name);
       const result = this[id](...args);
       if (this.onTime === null && this.goal) this.onTime = !this.mission.limit || this.ticks <= this.mission.limit;
       return { result: result ?? null, action: actions.has(id) };
@@ -155,7 +162,8 @@
       this.direction = I18n.canonical.directions[direction] || direction;
       if (next) { [this.x, this.z] = next; this.emit('move', 'move', {}, I18n.direction(this.direction)); }
       else { this.bumps++; this.emit('bump', 'bump'); }
-      this.tick();
+      // El barro frena: entrar en la casilla cuesta más ciclos.
+      this.tick(next && this.mission.mud ? this.mission.mud[this.index()] : 1);
       return !!next;
     }
     ir_a(x, y) {
@@ -282,6 +290,41 @@
         [this.cell, this.cells[other]] = [this.cells[other], this.cell];
         this.emit('swap', 'swap', { to: next });
       } else this.fail('noSwap');
+      this.tick();
+      return ok;
+    }
+    // --- Solo para El Laboratorio, salvo marcar() ---
+    at(x, y) {
+      const height = this.cells.length / this.size;
+      if (![x, y].every(Number.isInteger) || x < 0 || y < 0 || x >= this.size || y >= height) throw problem('coordinates', this.size - 1);
+      return this.index(x, y);
+    }
+    marcar(x, y, color = 1) {
+      const i = this.at(x, y);
+      if (![0, 1, 2, 3, 4].includes(color)) throw problem('markColor');
+      this.marks[i] = color;
+      this.event = { type: 'mark', x, z: y };
+    }
+    coste(x, y) {
+      if (!this.mission.mud) throw problem('notHere', I18n.command('coste'));
+      return this.mission.mud[this.at(x, y)];
+    }
+    tower(n) {
+      if (!this.towers) throw problem('notHere', I18n.command('torre'));
+      if (![0, 1, 2].includes(n)) throw problem('tower');
+      return this.towers[n];
+    }
+    torre(n) { return [...this.tower(n)]; }
+    pasar(from, to) {
+      const a = this.tower(from), b = this.tower(to), size = a.at(-1);
+      const ok = from !== to && !!size && !(b.at(-1) < size);
+      if (ok) {
+        const source = this.index(from * 2, a.length - 1), target = this.index(to * 2, b.length);
+        b.push(a.pop());
+        [this.cells[source], this.cells[target]] = [null, this.cells[source]];
+        [this.x, this.z] = [to * 2, b.length - 1];
+        this.emit('swap', 'pass', { to: [this.x, this.z] }, size, from, to);
+      } else this.fail(size && from !== to ? 'tooBig' : 'noPass');
       this.tick();
       return ok;
     }

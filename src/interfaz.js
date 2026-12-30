@@ -145,6 +145,7 @@
   $('campanaBtn').onclick = () => { openDialog('campana'); showCurrentMission(); };
   $('missionList').addEventListener('click', e => { if (e.target.closest('.mission')) $('campana').close(); });
   $('dailyBtn').addEventListener('click', () => $('campana').close());
+  $('labList').addEventListener('click', e => { if (e.target.closest('button')) $('campana').close(); });
   $('soundFila').onclick = e => { if (e.target.id !== 'soundBtn') $('soundBtn').click(); };
   $('menu').addEventListener('click', e => { if (e.target.closest('.fila') && !e.target.closest('label, #soundFila')) $('menu').hidePopover(); });
   const contar = () => { $('campaignShort').textContent = completed().size + '/' + missions.length; };
@@ -180,7 +181,7 @@
   rotulos();
 
   // --- Emojis por iconos propios ---
-  const cambio = { '🔒': 'candado', '🏆': 'logros', '🛒': 'tienda', '📅': 'diario', '👤': 'cuenta', '🔊': 'sonido', '⭐': 'estrella', '★': 'estrella', '☆': 'estrella' };
+  const cambio = { '🔒': 'candado', '🏆': 'logros', '🛒': 'tienda', '📅': 'diario', '🧪': 'laboratorio', '👤': 'cuenta', '🔊': 'sonido', '⭐': 'estrella', '★': 'estrella', '☆': 'estrella' };
   const cosecha = { '🌾': 'hierba', '🌿': 'arbusto', '🥕': 'zanahoria', '🌽': 'maiz', '🥬': 'lechuga', '🌳': 'arbol', '🎃': 'calabaza', '🌻': 'girasol', '🌵': 'cactus', '💎': 'tesoro' };
   const busca = new RegExp('(' + [...Object.keys(cambio), ...Object.keys(cosecha)].join('|') + ')\uFE0F?', 'u');
   function limpiar(raiz) {

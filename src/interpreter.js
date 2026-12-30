@@ -652,7 +652,7 @@
     let steps = 0;
     let depth = 0;
     let written = '';
-    const tick = () => { if (++steps > MAX_STEPS) throw problem('steps'); };
+    const tick = () => { farm.steps = ++steps; if (steps > MAX_STEPS) throw problem('steps'); };
 
     function lookup(name, scope) {
       if (scope.locals && name in scope.locals) return scope.locals[name];

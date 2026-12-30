@@ -114,6 +114,8 @@ window.FarmView = class extends Base {
     super.buildTextures();
     const pinta = (nombre, hex) => { (this.mats[nombre] ||= Object.assign(new B.StandardMaterial(nombre, this.scene), { specularColor: B.Color3.Black() })).diffuseColor = B.Color3.FromHexString(hex); };
     for (const [nombre, hex] of Object.entries({ soil: P.tierra1, soil2: P.tierra2, wet: P.tierraMojada, furrow: P.surco, lawn: P.cesped1, lawn2: P.cesped2, mown: P.siega1, mown2: P.siega2, wood: P.madera, tabla: P.maderaOscura, bancal: '#54402F', botmetal: P.metal, botteal: P.turquesa, glass: P.visor, junta: P.cremaSombra })) pinta(nombre, hex);
+    for (const [nombre, hex] of Object.entries({ barro1: '#A08560', barro2: '#7B5C40', barro3: '#4F3828', marca1: '#F4C552', marca2: '#7FCB5A', marca3: '#E0604F', marca4: '#5A9BE0' })) pinta(nombre, hex);
+    for (const n of [1, 2, 3, 4]) Object.assign(this.mats['marca' + n], { alpha: .8, emissiveColor: this.mats['marca' + n].diffuseColor.scale(.35), zOffset: -1 });
     // Fuera el grano de ruido: el resto del mundo es liso y facetado.
     for (const m of ['soil', 'soil2', 'wet', 'rich', 'lawn', 'lawn2', 'mown', 'mown2', 'earth']) this.mats[m].diffuseTexture = null;
     this.mats.modelos = CargarModelo.material(this.scene);
@@ -188,9 +190,31 @@ window.FarmView = class extends Base {
     const alto = f.alto || f.size;
     if (alto !== this.alto) { this.alto = alto; this.size = 0; } // obliga a la clase base a rehacer el terreno
     super.update(f, event);
+    this.dibujaMarcas(f);
     if (event?.type === 'bump') this.bump.z *= -1;
   }
-  setSize(f) { this.alto = f.alto || f.size; super.setSize(f); }
+  setSize(f) {
+    this.alto = f.alto || f.size;
+    super.setSize(f);
+    // Barro: cuanto más cuesta entrar, más oscuro, con el número pintado en la casilla.
+    f.mission.mud?.forEach((coste, i) => {
+      const x = i % f.size, z = Math.floor(i / f.size), p = this.at(x, z), c = this.cells[i];
+      if (coste > 1) c.lawn = 'barro' + (coste > 6 ? 3 : coste > 3 ? 2 : 1);
+      this.rotulo(coste, p.x - .25, .285, p.z + .22, .46, this.land);
+    });
+  }
+  // Marcas de marcar(): una lámina de color sobre la casilla.
+  dibujaMarcas(f) {
+    this.cells.forEach((c, i) => {
+      const color = f.marks[i];
+      if ((c.marca || 0) === color) return;
+      c.marca = color;
+      if (!color) { c.lamina?.setEnabled(false); return; }
+      if (!c.lamina) { c.lamina = B.MeshBuilder.CreatePlane('lamina', { size: .86 }, this.scene); c.lamina.rotation.x = Math.PI / 2; c.lamina.position.copyFrom(c.base.position); c.lamina.position.y = .278; c.lamina.parent = this.land; c.lamina.isPickable = false; }
+      c.lamina.material = this.mats['marca' + color];
+      c.lamina.setEnabled(true);
+    });
+  }
 
   // --- Terreno: bancales biselados, marco bajo y coordenadas pintadas ---
   buildLand() {
@@ -418,7 +442,7 @@ Market.spots = lado => ({ ...sitios(lado), windmill: [lado / 2 + 3.4, lado / 2 +
 window.FallbackView = class extends window.FallbackView {
   update(f) {
     const n = f.size, alto = f.alto || n, voltear = l => Array.from({ length: alto }, (_, z) => l.slice((alto - 1 - z) * n, (alto - z) * n)).flat(), v = (valor) => ({ value: valor });
-    super.update(Object.create(f, { z: v(alto - 1 - f.z), cells: v(voltear(f.cells)), soil: v(voltear(f.soil)), walls: v(f.walls && voltear(f.walls)), giants: v(() => f.giants().map(g => ({ ...g, z: alto - g.z - g.n }))) }));
+    super.update(Object.create(f, { z: v(alto - 1 - f.z), cells: v(voltear(f.cells)), soil: v(voltear(f.soil)), marks: v(voltear(f.marks)), mud: v(f.mission.mud && voltear(f.mission.mud)), walls: v(f.walls && voltear(f.walls)), giants: v(() => f.giants().map(g => ({ ...g, z: alto - g.z - g.n }))) }));
   }
 };
 })();

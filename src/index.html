@@ -37,7 +37,7 @@
   <summary><h1 id="missionTitle"></h1><b id="objectiveCount"></b></summary>
   <div class="objective"><div class="progress"><div id="objectiveBar"></div></div><span id="objectiveLabel"></span></div>
   <div id="leccionTexto" class="leccionTexto"></div>
-  <h3 class="toca" data-t="steps"></h3>
+  <h3 id="stepsTitle" class="toca" data-t="steps"></h3>
   <p id="missionHave" class="partida" hidden></p>
   <ol id="missionSteps"></ol>
   <p id="missionExtra" class="condicion" hidden></p>
@@ -97,6 +97,11 @@
     <div id="dailyDots" class="dailyDots" role="img"></div>
     <button id="dailyBtn" class="bloque"></button>
   </section>
+  <section class="labCard" aria-labelledby="labTitle">
+    <h3 id="labTitle"><i data-icono="laboratorio"></i> <span data-t="lab"></span></h3>
+    <p class="muted" data-t="labIntro"></p>
+    <div id="labList" class="labList"></div>
+  </section>
   <div id="missionList"></div>
   <p id="saveNote" class="muted" data-t="saveNote"></p>
 </dialog>
@@ -153,6 +158,8 @@
 <script src="progression.js"></script>
 <script src="economia.js"></script>
 <script src="parcela.js"></script>
+<script src="laboratorio_textos.js"></script>
+<script src="laboratorio.js"></script>
 <script src="autocomplete.js"></script>
 <script src="music.js"></script>
 <script src="sound.js"></script>
@@ -164,6 +171,7 @@
 <script src="mundo.js"></script>
 <script src="editor.js"></script>
 <script src="yard.js"></script>
+<script src="laboratorio_ui.js"></script>
 <script src="tour.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>

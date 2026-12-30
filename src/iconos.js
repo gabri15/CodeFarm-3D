@@ -22,6 +22,7 @@
     cerrar: '<path d="M5.5 5.5l13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="3" fill="none"/>',
     hecho: '<path d="M4 12.6l5.4 5.4L20.4 6.4" stroke="currentColor" stroke-width="3.2" fill="none"/>',
     aviso: cara('12,2.5 22.5,21 1.5,21') + '<path d="M12 9v5.4M12 16.4v2.4" stroke="#182A14" stroke-width="2.6"/>',
+    laboratorio: cara('8.5,2 15.5,2 15.5,4.4 8.5,4.4') + cara('9.6,5 14.4,5 14.4,9.4 21,21.5 3,21.5 9.6,9.4', .5) + cara('7,14.4 17,14.4 21,21.5 3,21.5'),
     diario: cara('3,5 21,5 21,10 3,10') + cara('3,11 21,11 21,21 3,21', .66) + cara('7,2.4 9.4,2.4 9.4,7 7,7') + cara('14.6,2.4 17,2.4 17,7 14.6,7'),
     cuenta: cara('12,2.5 16,5 16,9.6 12,12 8,9.6 8,5') + cara('4,21.5 6,15.4 12,13.4 18,15.4 20,21.5', .72),
     acercar: '<path d="M12 4.5v15M4.5 12h15" stroke="currentColor" stroke-width="3" fill="none"/>',

@@ -24,15 +24,17 @@ I18n.set(I18n.detect([new URLSearchParams(location.search).get('lang'), read(LAN
 const old = !Cloud.user && read(SAVE_KEY) === null ? readSave(OLD_SAVE_KEY) : null;
 const migrated = !!old?.research;
 const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint } : readSave(SAVE_KEY));
-let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat, toured } = saved;
+let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat, toured, lab } = saved;
 let earned = new Set(saved.achievements);
 let research = new Research(saved.research);
 let yard = new Market.Yard(saved.yard, stats.byType);
-// Reto diario en curso, o null en la campaña.
+// Reto diario o de El Laboratorio (laboratorio_ui.js) en curso, o null en la campaña.
 let daily = null;
 // En el reto diario todos juegan con todas las tecnologías.
 const everything = new Research({ owned: techs.map(tech => tech.id) });
-const tools = () => daily ? everything : research;
+const labTools = new Research({ owned: techs.map(tech => tech.id) });
+labTools.owned.add('lab');
+const tools = () => daily?.lab ? labTools : daily ? everything : research;
 
 let farm = null, iterator = null, timer = null, running = false, finished = false;
 let view = null, wasComplete = false, credited = 0, counted = {}, ripeCount = 0, hintsShown = 0, pending = null;
@@ -56,7 +58,7 @@ const editor = new CodeEditor({
 });
 
 function save() {
-  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint, hat, toured, yard: yard.json(), research: research.json() });
+  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint, hat, toured, lab, yard: yard.json(), research: research.json() });
   write(SAVE_KEY, text);
   Cloud.saved(text);
 }
@@ -303,7 +305,7 @@ $('newGameBtn').onclick = () => openDialog('confirmNew');
 $('acceptNew').onclick = () => {
   stop();
   research = new Research();
-  ({ unlocked, stars, codes, briefed, seen, stats, paint, hat } = sanitizeSave(null));
+  ({ unlocked, stars, codes, briefed, seen, stats, paint, hat, lab } = sanitizeSave(null));
   yard = new Market.Yard({}, stats.byType);
   drawLook();
   earned = new Set();
@@ -319,11 +321,13 @@ $('acceptNew').onclick = () => {
 };
 
 // --- Mejoras que cambian la interfaz: velocidad, pintura y sombrero ---
-const speedIndex = () => research.has('speed') ? Math.min(+$('speed').value, research.has('turbo') ? 5 : 4) : DEFAULT_SPEED;
+// En El Laboratorio la velocidad se puede ajustar siempre.
+const faster = id => research.has(id) || !!daily?.lab;
+const speedIndex = () => faster('speed') ? Math.min(+$('speed').value, faster('turbo') ? 5 : 4) : DEFAULT_SPEED;
 const speedText = () => { const label = speedLabels[speedIndex() - 1]; return I18n.lang === 'en' ? label.replace(',', '.') : label; };
 function drawPerks() {
-  $('speedRow').hidden = !research.has('speed');
-  $('speed').max = research.has('turbo') ? 5 : 4;
+  $('speedRow').hidden = !faster('speed');
+  $('speed').max = faster('turbo') ? 5 : 4;
   $('speedText').textContent = speedText();
   $('paintRow').hidden = !research.has('paint');
   $('paints').replaceChildren(...paints.map((hex, i) => {
@@ -384,8 +388,11 @@ function resetFarm() {
 }
 // Entra en el reto de hoy, o vuelve a la campaña si ya se está jugando.
 function toggleDaily() {
-  if (daily) { loadLevel(level); return; }
-  daily = makeChallenge();
+  if (daily?.daily) { loadLevel(level); return; }
+  enterTask(makeChallenge());
+}
+function enterTask(task, brief = true) {
+  daily = task;
   pending = null;
   resetFarm();
   hintsShown = 0;
@@ -393,9 +400,11 @@ function toggleDaily() {
   drawMission();
   drawMissions();
   drawDaily();
+  drawLab();
+  drawPerks();
   drawGuide();
   update();
-  explain(dailyBriefing(daily));
+  if (brief) explain(dailyBriefing(daily));
   save();
 }
 $('dailyBtn').onclick = toggleDaily;
@@ -414,6 +423,8 @@ function loadLevel(i) {
   drawMissions();
   showCurrentMission();
   drawDaily();
+  drawLab();
+  drawPerks();
   drawGuide();
   update();
   if (!briefed.includes(i)) { briefed.push(i); explain(briefing(i)); }
@@ -425,10 +436,12 @@ function drawMission() {
   const m = current();
   editor.value = codes[m.id] ?? startCode();
   editor.showPosition();
-  $('missionTitle').textContent = (daily ? '📅 ' : (level + 1) + '. ') + here('title');
+  $('missionTitle').textContent = (daily?.lab ? '🧪 ' : daily ? '📅 ' : (level + 1) + '. ') + here('title');
   $('missionHave').textContent = daily ? '' : given(level);
   $('missionHave').hidden = !$('missionHave').textContent;
   $('missionSteps').replaceChildren(...here('steps').map(s => prose('li', '', s)));
+  $('stepsTitle').dataset.t = daily?.lab ? 'labRules' : 'steps';
+  $('stepsTitle').textContent = ui($('stepsTitle').dataset.t);
   $('objectiveLabel').textContent = here('goal');
   const reference = Autocomplete.reference();
   $('quickCommands').replaceChildren(...m.show.map(id => {
@@ -469,6 +482,7 @@ function creditHarvest() {
 }
 function completeMission() {
   wasComplete = true;
+  if (daily?.lab) { completeLab(); return; }
   if (daily) {
     log(ui('dailyDone'), 'logok');
     sound.play('complete');
@@ -511,7 +525,8 @@ function update(event = null) {
   $('missionFail').hidden = !failure;
   if (failure) $('missionFail').textContent = (failure === 'time' ? ui('timeOver', m.limit) : here('rule')) + ' ' + ui('retry');
   $('objectiveBar').classList.toggle('failed', !!failure);
-  $('missionStars').hidden = !!daily;
+  $('missionStars').hidden = !!daily && !lab[daily.lab];
+  if (daily?.lab) drawLabRecord();
   if (!daily) {
     const goals = [[1, ui('starDone')], [2, ui('starFast', m.par[0])], [4, ui('starShort', m.par[1])]];
     const lost = bit => bit > 1 && seen.includes(m.id) && !(stars[level] & bit);
@@ -598,7 +613,7 @@ function step(time = 200) {
         showRunning(line);
         const { event } = farm;
         const print = event.type === 'print';
-        log(print ? farm.last : ui('logCycle', farm.ticks, farm.last), print ? 'logprint' : '');
+        if (event.type !== 'mark') log(print ? farm.last : ui('logCycle', farm.ticks, farm.last), print ? 'logprint' : '');
         sound.play(event.type);
         update(event);
         return true;
@@ -615,7 +630,7 @@ function showRunning(line) {
 }
 function loop() {
   const result = running && step(12);
-  if (result && running) timer = setTimeout(loop, result === 'thinking' ? 0 : speeds[speedIndex() - 1]);
+  if (result && running) timer = setTimeout(loop, result === 'thinking' ? 0 : speeds[speedIndex() - 1] / (farm.event?.type === 'mark' ? 8 : 1));
 }
 $('runBtn').onclick = () => { const fresh = !iterator; if (running || !start()) return; if (fresh) say('go', { seconds: 1.6 }); running = true; update(); loop(); };
 $('pauseBtn').onclick = () => { stop(); update(); log(ui('logPaused')); showLesson(); };
@@ -651,7 +666,7 @@ $('tourBtn').onclick = () => { $('guide').close(); if (running) { stop(); update
 
 // --- Guía ---
 function drawGuide() {
-  $('apiList').replaceChildren(...Autocomplete.reference().map(r => {
+  $('apiList').replaceChildren(...Autocomplete.reference().filter(r => r.tech !== 'lab' || daily?.lab).map(r => {
     const has = tools().has(r.tech);
     const row = el('div', has ? '' : 'apiLocked');
     row.append(el('code', '', r.label), el('span', '', r.help + (has ? '' : ' ' + ui('needs', techName(r.tech)) + '.')));
@@ -698,6 +713,7 @@ $('language').onchange = () => {
   drawMission();
   drawMissions();
   drawDaily();
+  drawLab();
   hush();
   $('log').replaceChildren();
   log(ui('connected'));

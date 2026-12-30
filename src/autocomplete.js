@@ -10,14 +10,15 @@
   const entries = {
     recolectar: ['action', ''], mover: ['action', 'dir'], sembrar: ['action', '"crop"'], esperar: ['action', 'n'], arar: ['action', ''], regar: ['action', ''], abonar: ['action', ''], intercambiar: ['action', 'dir'], ir_a: ['action', 'x, y'],
     puede_recolectar: ['value', ''], puede_mover: ['value', 'dir'], explorar: ['value', 'dir'], cultivo: ['value', ''], madurez: ['value', ''], medir: ['value', 'dir', true], pos_x: ['value', ''], pos_y: ['value', ''], tamano: ['value', ''], inventario: ['value', '"crop"', true], ciclo: ['value', ''],
-    print: ['action', 'value'],
+    marcar: ['action', 'x, y, color'], print: ['action', 'value'],
+    coste: ['value', 'x, y'], pasar: ['action', 'from, to'], torre: ['value', 'tower'],
     for: ['start', 'for i in range(4):', 'for i in range(|4):'], range: ['value', 'n'], if: ['start', 'if condition:', 'if |:'], else: ['start', 'else:', 'else:|'], elif: ['start', 'elif condition:', 'elif |:'], while: ['start', 'while condition:', 'while |:'],
     def: ['start', 'def name():', 'def |():'], 'def()': ['symbol', 'def name(value):'], return: ['start', 'return value', 'return |'], global: ['start', 'global name', 'global |'], break: ['start', 'break', 'break|'], continue: ['start', 'continue', 'continue|'], pass: ['start', 'pass', 'pass|'],
     '=': ['symbol', 'name = value'], '+=': ['symbol', 'name += value'], '[ ]': ['symbol', '[value, value]'], '%': ['symbol', 'a % b'], '//': ['symbol', 'a // b'],
     len: ['value', 'list'], append: ['method', 'value'], pop: ['method', ''], in: ['inline', 'value in list', 'in |'], and: ['inline', 'and', 'and |'], or: ['inline', 'or', 'or |'], not: ['inline', 'not', 'not |'],
     min: ['value', 'a, b'], max: ['value', 'a, b'], abs: ['value', 'n'], int: ['value', 'n'], str: ['value', 'value']
   };
-  const words = text => text.replace(/\b(?:dir|crop|n|value|list|condition|name)\b/g, w => I18n.t('signature.' + w));
+  const words = text => text.replace(/\b(?:dir|crop|n|value|list|condition|name|color|from|to|tower)\b/g, w => I18n.t('signature.' + w));
   // Fichas de los comandos en el idioma indicado: sirven a la guía, las lecciones y el editor.
   function reference(lang) {
     return Object.entries(entries).map(([id, [kind, detail, third]]) => {

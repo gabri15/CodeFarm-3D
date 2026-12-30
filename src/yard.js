@@ -141,6 +141,7 @@ function makeChallenge() {
   return Daily.challenge(day);
 }
 function dailyText(task, field) {
+  if (task.lab) return labText(task, field);
   const values = task.crop ? [t('crops.' + task.crop)] : task.values, key = 'daily.' + task.template + '.' + field;
   if (field === 'c') return [ui('dailyCode')];
   if (field === 'rule' || field === 'extra') return t('daily.' + task.template + '.idea', ...values);
@@ -152,6 +153,7 @@ function streakDots(node, streak) {
   return node;
 }
 function dailyBriefing(task) {
+  if (task.lab) return labBriefing(task);
   const steps = el('ol');
   steps.append(...dailyText(task, 'steps').map(s => el('li', '', s)));
   const body = [el('p', '', dailyText(task, 'idea')), el('h3', '', ui('steps')), steps, el('p', 'lessonBranch', ui('dailySame'))];
@@ -167,7 +169,7 @@ function drawDaily() {
   streakDots($('dailyDots'), Math.min(streak, Market.STREAK_GOAL));
   $('dailyDots').title = label;
   $('dailyDots').setAttribute('aria-label', label);
-  $('dailyBtn').textContent = ui(daily ? 'dailyBack' : won ? 'dailyAgain' : 'dailyPlay');
+  $('dailyBtn').textContent = ui(daily?.daily ? 'dailyBack' : won ? 'dailyAgain' : 'dailyPlay');
   $('dailyBtn').title = won ? ui('dailyWon') : label;
   document.querySelector('.dailyCard').classList.toggle('won', won);
 }
