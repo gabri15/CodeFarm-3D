@@ -41,6 +41,23 @@ window.CodeEditor = class {
     this.quiet = false;
     if (!done || t.value === before && text) { t.setRangeText(text, from, to, 'end'); this.changed(); }
   }
+  // Mueve un nivel las líneas marcadas, o la del cursor, y conserva la selección.
+  indent(back) {
+    const t = this.input, { value, selectionStart: start, selectionEnd: end, selectionDirection } = t;
+    this.hide();
+    const from = value.lastIndexOf('\n', start - 1) + 1;
+    // Si la selección acaba al principio de una línea, esa línea no cuenta.
+    const last = end > start && value[end - 1] === '\n' ? end - 1 : end;
+    const stop = value.indexOf('\n', last), to = stop < 0 ? value.length : stop;
+    const lines = value.slice(from, to).split('\n');
+    const moved = lines.map(line => back ? line.replace(/^(?: {1,4}|\t)/, '') : line.trim() ? '    ' + line : line);
+    const text = moved.join('\n');
+    if (text === value.slice(from, to)) return;
+    this.insert(text, from, to);
+    const first = Math.max(from, start + moved[0].length - lines[0].length);
+    t.setSelectionRange(start === from ? from : first, Math.max(first, end + text.length - (to - from)), selectionDirection);
+    this.showPosition();
+  }
   insertWithCaret(text, from, to) {
     const caret = text.indexOf('|');
     this.insert(text.replace('|', ''), from, to);
@@ -58,7 +75,8 @@ window.CodeEditor = class {
 
   keydown(e) {
     const t = this.input;
-    if (t.readOnly) return;
+    // Mayús sola no cuenta: así Escape y Mayús + Tab también sale del editor.
+    if (t.readOnly || e.key === 'Shift') return;
     const open = !this.popup.hidden;
     if ((e.ctrlKey || e.metaKey) && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); this.suggest(true); return; }
     if (open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
@@ -70,10 +88,11 @@ window.CodeEditor = class {
     if (e.key === 'Escape') { if (open) { e.preventDefault(); this.hide(); } else this.leaveWithTab = true; return; }
     if (open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End')) this.hide();
     if (e.key === 'Tab') {
-      // Escape y después Tab permiten salir del editor con el teclado.
-      if (this.leaveWithTab || e.shiftKey) { this.leaveWithTab = false; return; }
+      // Escape y después Tab (o Mayús + Tab) permiten salir del editor con el teclado.
+      if (this.leaveWithTab) { this.leaveWithTab = false; return; }
       e.preventDefault();
-      if (open) this.accept(); else this.insert('    ');
+      if (e.shiftKey || t.selectionStart !== t.selectionEnd) this.indent(e.shiftKey);
+      else if (open) this.accept(); else this.insert('    ');
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (open && !this.exact) { this.accept(); return; }
