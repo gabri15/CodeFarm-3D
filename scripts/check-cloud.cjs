@@ -12,7 +12,7 @@ const warn = text => { console.log('::warning::' + text); process.exitCode = 1; 
   if (!external.email || closed) warn('El registro con correo está desactivado en Supabase.');
   if (!auto) warn('Está activado Confirm email: sin un servidor SMTP propio, los jugadores no recibirán el correo.');
   // Sin sesión debe responder «permiso denegado»; si la función no existe, falta ejecutar schema.sql.
-  for (const [name, args] of [['load_game', {}], ['admin_board', {}], ['admin_delete', { p_id: '00000000-0000-0000-0000-000000000000' }]]) {
+  for (const [name, args] of [['load_game', {}], ['admin_board', {}], ['fame_wall', {}], ['league_board', {}], ['mission_histogram', { p_mission: 1 }], ['daily_board', { p_day: '2026-01-01' }], ['admin_delete', { p_id: '00000000-0000-0000-0000-000000000000' }]]) {
     const reply = await fetch(url + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(args) });
     const body = await reply.json().catch(() => ({}));
     if (body?.code === '42501') console.log(name + ': preparada');

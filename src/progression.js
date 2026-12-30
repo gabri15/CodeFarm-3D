@@ -194,6 +194,9 @@
       research: isObject(data.research) ? data.research : {},
       // Mejores marcas de cada reto superado en El Laboratorio.
       lab: Object.fromEntries(Object.entries(isObject(data.lab) ? data.lab : {}).filter(([id, r]) => /^[a-z]{1,20}$/.test(id) && isObject(r) && ['ticks', 'steps', 'lines'].every(k => Number.isInteger(r[k]) && r[k] > 0)).map(([id, { ticks, steps, lines }]) => [id, { ticks, steps, lines }])),
+      // Mejores marcas de cada misión superada, [ciclos, líneas], y del último reto diario.
+      marks: missions.map((_, i) => { const m = list(data.marks)[i]; return stars[i] && Array.isArray(m) && m.length === 2 && m.every(v => Number.isInteger(v) && v > 0) ? m : null; }),
+      mark: isObject(data.mark) && /^\d{4}-\d\d-\d\d$/.test(data.mark.day) && ['ticks', 'lines'].every(k => Number.isInteger(data.mark[k]) && data.mark[k] > 0) ? { day: data.mark.day, ticks: data.mark.ticks, lines: data.mark.lines } : null,
       // Ya ha visto la visita guiada.
       toured: data.toured === true,
       paint: Number.isInteger(data.paint) && data.paint >= 0 && data.paint < 6 ? data.paint : 0,

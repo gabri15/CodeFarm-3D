@@ -272,7 +272,12 @@ Retos de algoritmos en el panel de la campaña. Se eligen en cualquier orden y t
 Con [Supabase](https://supabase.com) configurado, cada jugador entra con correo y contraseña, o con Google, y sigue su partida en cualquier ordenador.
 
 - 💾 **Guardado automático:** cada pocos segundos, y también sin conexión. Si hay dos partidas distintas, el jugador elige cuál conservar.
-- 📊 **Panel de administración:** en `admin.html`, solo para administradores. Muestra la clasificación por estrellas, misiones, retos, racha, compras, logros y tiempo de juego, y el detalle de cada jugador. También permite dar de baja a un jugador con todos sus datos.
+- 🏅 **Clasificación:** en el menú. Solo aparece quien elige un alias, y puede dejar de aparecer cuando quiera.
+  - 🧱 **Muro de la fama:** quienes han acabado las 25 misiones, por orden de llegada y con una frase libre.
+  - 📅 **Reto del día:** tabla por ciclos, sumando las cinco parcelas. Si hay empate, cuentan las líneas.
+  - 🏆 **Liga semanal:** grupos de hasta 30 y cinco divisiones, de lunes a domingo (hora UTC). Cada estrella nueva da 5 puntos, hasta 100 a la semana; cada reto, 20, y hasta 10 más según los ciclos. Sube un tercio del grupo y baja un sexto. Si la semana anterior jugaron 30 o menos, todas las divisiones comparten grupo.
+- 📈 **Comparar:** al superar una misión se ve, sin nombres, cuántos ciclos y líneas gastan los demás. Hacen falta al menos 5 jugadores.
+- 📊 **Panel de administración:** en `admin.html`, solo para administradores. Muestra la clasificación por estrellas, misiones, retos, racha, compras, logros y tiempo de juego, y el detalle de cada jugador. También permite retirar a alguien de la clasificación y dar de baja a un jugador con todos sus datos.
 - 🔌 **Sin configurar,** el juego funciona sin cuentas y guarda la partida en el navegador.
 
 📘 Cómo activarlo: [docs/CUENTAS.md](docs/CUENTAS.md).
@@ -390,6 +395,8 @@ flowchart TD
    laboratorio.js      Retos de El Laboratorio y su comprobación
    laboratorio_textos.js Textos de El Laboratorio, en los cuatro idiomas
    laboratorio_ui.js   Interfaz de El Laboratorio
+   fama.js             Clasificación: muro, reto, liga y comparación
+   fama_textos.js      Textos de la clasificación, en los cuatro idiomas
    yard.js             Interfaz de la tienda, el reto y el bocadillo de NEO
    tour.js             Visita guiada de la primera vez
    config.js           Dirección y clave pública de Supabase
@@ -425,6 +432,7 @@ flowchart TD
 🧪 test.cjs            Pruebas automáticas
 🧪 test-granja.cjs     Pruebas de la economía, las parcelas y los textos
 🧪 test-laboratorio.cjs Pruebas de El Laboratorio
+🧪 test-fama.cjs       Pruebas de la clasificación
 ```
 
 ## 💻 Desarrollo

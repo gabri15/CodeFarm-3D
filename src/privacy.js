@@ -1,6 +1,6 @@
 /* Política de privacidad: los textos están en privacy, dentro de cada idioma. */
 (() => {
-  const UPDATED = '2026-12-29', CONTACT = 'https://github.com/gabri15/CodeFarm-3D/issues';
+  const UPDATED = '2026-12-30', CONTACT = 'https://github.com/gabri15/CodeFarm-3D/issues';
   const $ = id => document.getElementById(id), t = I18n.t;
   const el = (tag, content, className = '') => Object.assign(document.createElement(tag), { textContent: content, className });
   let stored = null;

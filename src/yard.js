@@ -166,15 +166,18 @@ function dailyBriefing(task) {
   if (!yard.champion) body.push(el('p', 'muted', ui('dailyRule', Market.STREAK_GOAL)));
   return { icon: '📅', kind: ui('daily'), title: dailyText(task, 'title'), body, brief: true };
 }
-// El programa vale si resuelve todas las parcelas del reto: devuelve la primera en la que falla, o null.
-function failingPlot(task, source) {
+// El programa vale si resuelve todas las parcelas del reto. Lo prueba en las demás y devuelve
+// la primera en la que falla (failed) o los ciclos que gasta entre todas (ticks).
+function checkPlots(task, source) {
+  let ticks = 0;
   for (let plot = 0; plot < Daily.PLOTS; plot++) {
     if (plot === task.plot) continue;
     const other = Daily.challenge(task.day, plot), test = new Farm(other, everything.owned);
-    try { for (const _ of execute(everything.validate(parse(source)), test)); test.ended = true; } catch { return other; }
-    if (!test.complete) return other;
+    try { for (const _ of execute(everything.validate(parse(source)), test)); test.ended = true; } catch { return { failed: other }; }
+    if (!test.complete) return { failed: other };
+    ticks += test.ticks;
   }
-  return null;
+  return { ticks };
 }
 function drawDaily() {
   const day = today(), won = yard.won === day, streak = yard.streakOn(day), label = yard.champion ? ui('dailyBest', streak, yard.best) : ui('dailyStreak', streak, Market.STREAK_GOAL);
@@ -192,6 +195,7 @@ function completeDaily() {
   if (champion) body.push(el('p', 'lessonBranch', ui('dailyChampion')));
   else if (!yard.champion) body.push(el('p', '', ui('dailyLeft', Market.STREAK_GOAL - streak)));
   body.push(el('p', 'muted', counted ? ui('earned', points) + ' ' + ui('dailyWon') : ui('dailyRepeat')));
+  if (Cloud.user) body.push(dailyPlace());
   lessons.push({ icon: champion ? '🏆' : '📅', kind: ui('dailyDone'), title: dailyText(daily, 'title'), body });
   drawDaily();
   drawLook();

@@ -22,6 +22,7 @@
   // Columnas que se pueden ordenar. Empates: estrellas, retos y nombre.
   const columns = {
     name: { show: p => p.name },
+    alias: { show: p => p.alias },
     stars: { show: p => '⭐ ' + p.stars + '/' + total * 3 },
     missions: { show: p => p.missions + '/' + total },
     challenges: { show: p => p.challenges },
@@ -39,19 +40,20 @@
     $('heads').replaceChildren(el('th', '', '#'), ...Object.keys(columns).map(key => {
       const th = el('th'), button = el('button', '', t('col_' + key) + (key === sort ? (down ? ' ↓' : ' ↑') : ''));
       if (key === sort) th.setAttribute('aria-sort', down ? 'descending' : 'ascending');
-      button.onclick = () => { down = key === sort ? !down : key !== 'name'; sort = key; draw(); };
+      button.onclick = () => { down = key === sort ? !down : key !== 'name' && key !== 'alias'; sort = key; draw(); };
       th.append(button);
       return th;
     }));
     const ranked = [...players].sort((a, b) => (down ? -1 : 1) * compare(a, b, sort) || b.stars - a.stars || b.challenges - a.challenges || compare(a, b, 'name'));
     const wanted = $('search').value.trim().toLowerCase();
-    const shown = ranked.map((p, i) => [p, i + 1]).filter(([p]) => (p.name + ' ' + (p.email || '')).toLowerCase().includes(wanted));
+    const shown = ranked.map((p, i) => [p, i + 1]).filter(([p]) => (p.name + ' ' + (p.email || '') + ' ' + p.alias + ' ' + (p.phrase || '')).toLowerCase().includes(wanted));
     $('rows').replaceChildren(...shown.map(([p, place]) => {
       const row = el('tr');
-      row.append(el('td', '', down && sort !== 'name' && sort !== 'last_seen' ? ['🥇', '🥈', '🥉'][place - 1] || place : place));
+      row.append(el('td', '', down && sort !== 'name' && sort !== 'alias' && sort !== 'last_seen' ? ['🥇', '🥈', '🥉'][place - 1] || place : place));
       for (const key of Object.keys(columns)) {
         const cell = el('td');
         if (key === 'name') cell.append(el('button', 'who', p.name + (p.admin ? ' 🛡️' : '')), el('small', '', p.email || ''));
+        else if (key === 'alias') cell.append((p.hidden ? '🚫 ' : '') + p.alias, el('small', '', p.phrase || ''));
         else cell.textContent = columns[key].show(p);
         row.append(cell);
       }
@@ -71,7 +73,7 @@
   async function open(p) {
     $('playerName').textContent = p.name;
     $('playerBody').replaceChildren(el('p', 'muted', t('loading')));
-    $('player').showModal();
+    if (!$('player').open) $('player').showModal();
     const { data, error } = await Cloud.client.rpc('admin_player', { p_id: p.id });
     if ($('playerName').textContent !== p.name) return;
     if (error) return $('playerBody').replaceChildren(el('p', '', t('failed', error.message)));
@@ -84,6 +86,19 @@
       ...list(t('col_purchases'), of('purchase').map(e => [names.purchase(e.item), date(e.at)])),
       ...list(t('col_missions'), of('mission').sort((a, b) => a.item - b.item).map(e => [names.mission(e.item) + ' ' + '★'.repeat(data.stars[e.item] || 0), date(e.at)])),
       ...list(t('col_achievements'), of('achievement').map(e => [names.achievement(e.item), date(e.at)])));
+    if (p.alias) {
+      const hide = el('button', '', t(p.hidden ? 'showDo' : 'hideDo'));
+      hide.onclick = async () => {
+        hide.disabled = true;
+        const { error } = await Cloud.client.rpc('admin_hide', { p_id: p.id, p_hidden: !p.hidden });
+        hide.disabled = false;
+        if (error) { hide.after(el('p', 'gateNote bad', t('failed', error.message))); return; }
+        p.hidden = !p.hidden;
+        draw();
+        open(p);
+      };
+      $('playerBody').append(el('h3', '', p.alias + (p.hidden ? ' · ' + t('isHidden') : '')), el('p', '', p.phrase || ''), hide);
+    }
     // Los administradores no se pueden dar de baja desde aquí.
     if (p.admin) return $('playerBody').append(el('p', 'muted', t('isAdmin')));
     const button = el('button', 'danger', t('deleteDo'));
@@ -113,7 +128,8 @@
     $('refresh').disabled = false;
     if (error) return message(error.code === '42501' ? t('notAdmin') : t('failed', error.message));
     message('');
-    players = data;
+    // Si la base de datos es anterior a la clasificación, no hay alias.
+    players = data.map(p => ({ ...p, alias: p.alias || '' }));
     draw();
   }
   $('search').oninput = draw;

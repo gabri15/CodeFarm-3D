@@ -60,13 +60,25 @@ El botón aparece solo cuando se activa en Supabase.
 
 | Tabla | Contenido |
 | --- | --- |
-| `profiles` | Nombre de jugador, alta y última visita |
+| `profiles` | Nombre de jugador, alta y última visita. También el alias y la frase de quien aparece en la clasificación |
 | `saves` | La partida completa, incluido el código de cada misión |
 | `playtime` | Segundos jugados cada día |
-| `events` | Fecha de cada misión, reto, compra y logro |
+| `events` | Fecha de cada misión, estrella, reto, compra y logro |
+| `marks` | Mejores ciclos y líneas de cada misión y de cada reto diario |
+| `leagues` | Grupo y división de cada jugador, por semana |
 | `admins` | Quién puede ver el panel |
 
 El correo y la contraseña los guarda Supabase, y la contraseña va cifrada con un hash.
+
+## Clasificación
+
+Incluye el muro de la fama, la tabla del reto, las ligas y la comparación de programas.
+
+- **Si ya tenías la base de datos preparada, ejecuta otra vez `supabase/schema.sql` entero** en el SQL Editor. No borra nada. Hasta entonces, el juego sigue guardando las partidas y la ventana de la clasificación avisa de que falta este paso.
+- **No necesita tareas programadas.** Los grupos se forman cuando alguien consigue su primer punto de la semana, y los ascensos se calculan al entrar en la siguiente.
+- **La frase es libre.** Se rechazan los enlaces y los correos, pero no hay filtro de insultos. En el panel de administración, la columna **Alias y frase** las enseña todas. Pulsa a un jugador y después **Retirar de la clasificación** para que nadie más lo vea. Se puede deshacer.
+- **Para entrar en el muro** hacen falta 10 minutos de juego con la cuenta.
+- **Las marcas empiezan de cero:** antes no se guardaban ciclos ni líneas. Se apuntan al volver a superar cada misión.
 
 ## Dar de baja a un jugador
 
@@ -78,7 +90,7 @@ En el panel de administración, pulsa al jugador y después **Dar de baja**. Se 
 
 ## Límites
 
-- **Las trampas son posibles.** El juego se ejecuta en el navegador, así que alguien con conocimientos puede enviar una partida falsa. El servidor sí comprueba el tiempo jugado y la fecha de los retos. No uses la clasificación para poner notas.
+- **Las trampas son posibles.** El juego se ejecuta en el navegador, así que alguien con conocimientos puede enviar una partida falsa. El servidor sí comprueba el tiempo jugado y la fecha de los retos, pero no repite los programas: los ciclos y las líneas son los que envía el navegador. Si una marca es imposible, retira al jugador desde el panel. No uses la clasificación para poner notas.
 - **El plan gratuito se pausa** tras [una semana sin actividad](https://supabase.com/pricing). Se reactiva desde el panel de Supabase. Mientras tanto, se puede jugar sin cuenta.
 - **Política de privacidad:** está en `privacy.html` y sus textos, en el grupo `privacy` de `src/i18n/`. Si cambias lo que se guarda, actualízala.
 - **Datos personales:** se guardan correos y nombres. Si juegan menores o lo usas en un centro, consulta antes con quien lleve la protección de datos.

@@ -29,7 +29,7 @@
     global: { fetch: (url, options = {}) => fetch(url, keepalive && String(options.body || '').length < 60000 ? { ...options, keepalive: true } : options) }
   }) : null;
 
-  const Cloud = root.Cloud = { enabled, client, user: null, name: '', admin: false, saveKey: GUEST_KEY, saved() {} };
+  const Cloud = root.Cloud = { enabled, client, user: null, name: '', admin: false, saveKey: GUEST_KEY, saved() {}, async flush() {} };
   client?.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') recovering = true;
     // La sesión se ha cerrado o cambiado en otra pestaña: esta ya no puede seguir guardando.
@@ -215,6 +215,8 @@
     if (!Cloud.user || !last || !(meta.dirty || meta.seconds)) return sending;
     return sending ||= send().finally(() => { sending = null; });
   }
+  // Sube lo pendiente ya, incluido lo que cambie mientras se envía lo anterior.
+  Cloud.flush = async () => { await flush(); if (meta.dirty) await flush(); };
   Cloud.saved = text => {
     if (!Cloud.user || leaving || text === last) return;
     last = text;

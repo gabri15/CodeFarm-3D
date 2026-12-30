@@ -28,6 +28,6 @@ td small{display:block;color:var(--muted);font-size:12px;max-width:260px;overflo
 .playerDialog li span:last-child{color:var(--muted);white-space:nowrap}
 .danger{background:#7c2f27;border-color:#c4685b;color:#fff}
 .danger:hover{background:#96392f}
-.playerDialog .danger{margin-top:22px}
+.playerDialog .danger{margin:22px 0 0 10px}
 #confirmDelete .gateNote:empty,.notice:empty{display:none}
 .notice{margin:0;color:var(--green)}

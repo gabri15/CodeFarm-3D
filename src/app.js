@@ -24,7 +24,7 @@ I18n.set(I18n.detect([new URLSearchParams(location.search).get('lang'), read(LAN
 const old = !Cloud.user && read(SAVE_KEY) === null ? readSave(OLD_SAVE_KEY) : null;
 const migrated = !!old?.research;
 const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint } : readSave(SAVE_KEY));
-let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat, toured, lab } = saved;
+let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat, toured, lab, marks, mark } = saved;
 let earned = new Set(saved.achievements);
 let research = new Research(saved.research);
 let yard = new Market.Yard(saved.yard, stats.byType);
@@ -60,7 +60,7 @@ const editor = new CodeEditor({
 });
 
 function save() {
-  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint, hat, toured, lab, yard: yard.json(), research: research.json() });
+  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint, hat, toured, lab, marks, mark, yard: yard.json(), research: research.json() });
   write(SAVE_KEY, text);
   Cloud.saved(text);
 }
@@ -135,6 +135,8 @@ function completion(i, points, bits) {
   const missing = [[2, ui('starFast', ticks)], [4, ui('starShort', lines)]].filter(([b]) => !(stars[i] & b));
   if (seen.includes(missions[i].id)) { if (missing.length) body.push(el('p', 'muted', ui('seenStars'))); }
   else if (missing.length) body.push(el('p', 'muted', ui('improve') + ' ☆ ' + missing.map(m => m[1]).join(' · ☆ ')));
+  if (Cloud.user && marks[i]) body.push(comparison(i, true));
+  if (Cloud.user && i === missions.length - 1) body.push(signWall());
   return { icon: '✓', kind: i === missions.length - 1 ? ui('campaignDone') : ui('missionDone', i + 1), title: text(i, 'title'), body, mission: i };
 }
 function explain(lesson) { lessons.push(lesson); showLesson(); }
@@ -307,7 +309,7 @@ $('newGameBtn').onclick = () => openDialog('confirmNew');
 $('acceptNew').onclick = () => {
   stop();
   research = new Research();
-  ({ unlocked, stars, codes, briefed, seen, stats, paint, hat, lab } = sanitizeSave(null));
+  ({ unlocked, stars, codes, briefed, seen, stats, paint, hat, lab, marks, mark } = sanitizeSave(null));
   yard = new Market.Yard({}, stats.byType);
   drawLook();
   earned = new Set();
@@ -499,6 +501,8 @@ function completeMission() {
   const newStars = starCount(before | bits) - starCount(before);
   const points = (before ? 0 : rewards.mission) + newStars * rewards.star;
   stars[level] = before | bits;
+  // Con la solución a la vista, la marca no es del jugador.
+  if (!seen.includes(missions[level].id)) marks[level] = bestMarks(marks[level], farm.ticks, countLines(editor.value));
   research.add(points);
   unlocked = Math.max(unlocked, Math.min(missions.length - 1, level + 1));
   log(ui('logMission'), 'logok');
@@ -535,6 +539,7 @@ function update(event = null) {
     $('missionStars').replaceChildren(...goals.map(([bit, label]) => el('li', stars[level] & bit ? 'won' : lost(bit) ? 'lost' : '', (stars[level] & bit ? '★ ' : '☆ ') + label)));
     $('missionStars').title = goals.some(([bit]) => lost(bit)) ? ui('seenStars') : '';
   }
+  $('compareBtn').hidden = !canCompare();
   $('nextBtn').hidden = !!daily || !stars[level] || level === missions.length - 1;
   if (!$('nextBtn').hidden) $('nextBtn').textContent = ui(needFor(level + 1).length ? 'nextResearch' : 'next');
   drawResearch();
@@ -604,8 +609,9 @@ function finish() {
   finished = true;
   farm.ended = true;
   if (daily?.daily && farm.complete && !wasComplete) {
-    const other = failingPlot(daily, ran);
-    if (other) { changePlot(other); return; }
+    const { failed, ticks } = checkPlots(daily, ran);
+    if (failed) { changePlot(failed); return; }
+    mark = bestDaily(mark, { day: daily.day, ticks: ticks + farm.ticks, lines: countLines(ran) });
   }
   editor.setLine(null);
   editor.showPosition();
@@ -675,6 +681,12 @@ $('clearBtn').onclick = () => $('log').replaceChildren();
 $('restoreBtn').onclick = () => { if (running) return; delete codes[current().id]; resetFarm(); editor.value = startCode(); save(); update(); log(ui('logRestored')); };
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !document.querySelector('dialog[open]')) { e.preventDefault(); $('runBtn').click(); } });
 
+$('fameBtn').onclick = () => openFame();
+$('dailyBoardBtn').onclick = () => { $('campana').close(); openFame('daily'); };
+$('compareBtn').onclick = openComparison;
+$('fameTabs').onkeydown = moveTab;
+$('fameBtn').hidden = !Cloud.enabled;
+$('dailyBoardBtn').hidden = !Cloud.user;
 $('accountBtn').onclick = () => { Cloud.drawAccount(); openDialog('account'); };
 
 // --- Visita guiada ---

@@ -464,3 +464,54 @@ small{font-size:13px}
 .gateChoices{display:grid;gap:var(--e3);margin-top:var(--e4)}
 .adminLink{color:var(--lima);font-weight:700}
 #accountOut button{width:100%}
+
+/* ---------- Clasificación ---------- */
+.fameDialog{width:min(680px,calc(100vw - 28px))}
+.fameTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2);margin-bottom:var(--e4)}
+.fameTabs .bloque{white-space:normal;line-height:1.2;padding-block:6px}
+.fameTabs [aria-selected=true]{background:var(--lima);color:var(--tinta);box-shadow:var(--canto) var(--lima-canto)}
+.fameBody{display:grid;gap:var(--e3)}
+.fameBody>*{min-width:0}
+.fameBody>.bloque{justify-self:start}
+.fameCard{padding:var(--e3);border-radius:var(--r2);background:var(--noche)}
+.fameAs,.leagueHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 var(--e3)}
+.fameAs b{overflow-wrap:anywhere}
+.leagueHead h3{font-size:18px}
+.fameForm{display:grid;gap:var(--e2)}
+.fameForm label{display:grid;gap:5px;font-size:13px;font-weight:700}
+.fameForm input{width:100%;min-height:44px;padding:0 var(--e3);border:1px solid var(--borde);border-radius:var(--r2);background:var(--bosque);font-size:16px}
+.fameActions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2) var(--e3);margin:var(--e1) 0 3px}
+.fameDays{display:flex;gap:var(--e4)}
+.fameDays .llano{color:var(--musgo)}
+.fameDays [aria-pressed=true]{color:var(--lima);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.wall{list-style:none;display:grid;gap:var(--e2)}
+.wall li{display:grid;grid-template-columns:auto 36px minmax(0,1fr);gap:var(--e3);align-items:center;padding:10px var(--e3);border-radius:var(--r2);background:var(--hoja)}
+.wall .me{box-shadow:inset 0 0 0 2px var(--oro)}
+.wall p,.wallHead b{overflow-wrap:anywhere}
+.wall small{color:var(--musgo);font-size:13px}
+.wallHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 var(--e3)}
+.wallPlace{min-width:34px;color:var(--oro);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.neoFace svg{display:block;width:36px;height:36px}
+.fameTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.fameTable th{padding:4px 8px;color:var(--musgo);font-size:13px;font-weight:400;text-align:left}
+.fameTable td{padding:8px;border-top:1px solid var(--linea);overflow-wrap:anywhere}
+.fameTable :is(th,td):first-child{width:64px}
+.fameTable small{margin-left:6px;color:var(--musgo);white-space:nowrap}
+.fameTable .me td{background:var(--hoja);font-weight:700}
+.goesUp{color:var(--lima);white-space:nowrap}.goesDown{color:var(--coral);white-space:nowrap}
+.dailyCard #dailyBoardBtn{justify-self:start}
+.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--e4)}
+.comparison:empty{display:none}
+.comparison>p{grid-column:1/-1}
+.histogram{margin:0}
+.histogram figcaption{display:flex;justify-content:space-between;gap:var(--e2)}
+.histogram p{margin-top:var(--e1);font-size:14px}
+/* La barra propia se distingue por el color y por la etiqueta con su misma marca */
+.youMark::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:var(--oro)}
+.bars{display:flex;gap:2px;height:90px;margin-top:var(--e2);border-bottom:1px solid var(--borde)}
+.bars i{flex:1;max-width:40px;display:flex;align-items:flex-end}
+.bars b{width:100%;border-radius:4px 4px 0 0;background:var(--borde)}
+.bars i:hover b{background:var(--musgo)}
+.bars .mine b{background:var(--oro)}
+.barsAxis{display:flex;justify-content:space-between;color:var(--musgo);font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.wall li{grid-template-columns:auto minmax(0,1fr)}.neoFace{display:none}}
