@@ -54,18 +54,18 @@
       const pieza = (modelo, padre, parte = '', material = parte && metal ? mats.brillo : mats.liso, color = tinte(look, parte)) => pon(CargarModelo.malla(modelo, MODELOS[modelo], PALETA_MODELOS, scene, material, color), padre);
       const de = slot => byId[look[slot]].model;
       // Con el traje de código (secreto.js), cada pieza del cuerpo se reparte en tres materiales.
-      const deCodigo = (modelo, padre) => {
+      const deCodigo = (modelo, padre, parte) => {
         for (const [material, grupo] of [[code.suit, n => n.startsWith('pintura')], [code.neon, n => n.startsWith('turquesa')], [code.dark, n => !/^(pintura|turquesa)/.test(n)]]) {
           if (!MODELOS[modelo].c.some(grupo)) continue;
           const m = pieza(modelo, padre, '', material, n => grupo(n) ? [1, 1, 1] : null), p = m.getVerticesData(B.VertexBuffer.PositionKind), uv = [];
           // Los modelos no traen coordenadas de textura: se proyecta de lado.
           for (let i = 0; i < p.length; i += 3) uv.push((p[i] + p[i + 2]) * 1.1, p[i + 1] * 1.1);
           m.setVerticesData(B.VertexBuffer.UVKind, uv);
-          // El borde encendido lo distingue de lejos.
-          Object.assign(m, { useVertexColors: false, renderOutline: true, outlineWidth: .014, outlineColor: code.neon.emissiveColor });
+          // El borde encendido lo distingue de lejos. En la cabeza taparía los ojos.
+          Object.assign(m, { useVertexColors: false, renderOutline: parte !== 'cabeza', outlineWidth: .014, outlineColor: code.neon.emissiveColor });
         }
       };
-      const cuerpo = (modelo, padre, parte) => code ? deCodigo(modelo, padre) : pieza(modelo, padre, parte);
+      const cuerpo = (modelo, padre, parte) => code ? deCodigo(modelo, padre, parte) : pieza(modelo, padre, parte);
       cuerpo(de('base'), raiz, 'base');
       cuerpo('neo_torso', torso, 'torso');
       cuerpo(de('head'), head, 'cabeza');
