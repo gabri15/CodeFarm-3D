@@ -20,23 +20,25 @@
 </div>
 
 <header class="hud">
-  <div class="marca"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 15,9 23,12 15,15 12,23 9,15 1,12 9,9"/><polygon points="12,1 15,9 12,12 9,9" fill="#fff" opacity=".45"/><polygon points="1,12 9,9 12,12 9,15" fill="#0F1B16" opacity=".2"/></svg><b>CodeFarm</b></div>
+  <button id="menuBtn" class="bloque" popovertarget="menu" data-label="menu"><i data-icono="menu"></i></button>
   <button id="campanaBtn" class="bloque"><i data-icono="campana"></i><span class="texto" data-t="campaign"></span> <b id="campaignShort"></b></button>
   <button id="treeBtn" class="bloque" data-label="tree"><i data-icono="arbol"></i><span class="texto" data-t="treeShort"></span> <b id="headerRP"></b></button>
-  <button id="menuBtn" class="bloque" popovertarget="menu" data-label="menu"><i data-icono="menu"></i></button>
 </header>
 
 <div class="camara worldtools">
+  <button id="cameraReset" class="rosa" data-label="camera"><span id="compass"><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-10 2.6,-2.6 10,0 2.6,2.6 0,10 -2.6,2.6 -10,0 -2.6,-2.6" fill="#7A9C89"/><polygon points="0,-10 2.6,-2.6 0,0 -2.6,-2.6" fill="#F4C552"/></svg><b></b><i></i><i></i><b></b></span></button>
   <button id="planoBtn" class="bloque" aria-pressed="false" data-label="plan"><i data-icono="plano"></i></button>
   <button id="zoomIn" class="bloque" data-label="zoomIn"><i data-icono="acercar"></i></button>
   <button id="zoomOut" class="bloque" data-label="zoomOut"><i data-icono="alejar"></i></button>
-  <button id="cameraReset" class="bloque" data-label="camera"><i data-icono="centrar"></i></button>
 </div>
 
 <div class="mesa">
 <details class="encargo missionCard" id="encargo" open>
   <summary><h1 id="missionTitle"></h1><b id="objectiveCount"></b></summary>
   <div class="objective"><div class="progress"><div id="objectiveBar"></div></div><span id="objectiveLabel"></span></div>
+  <div id="leccionTexto" class="leccionTexto"></div>
+  <h3 class="toca" data-t="steps"></h3>
+  <p id="missionHave" class="partida" hidden></p>
   <ol id="missionSteps"></ol>
   <p id="missionExtra" class="condicion" hidden></p>
   <p id="missionLimit" class="condicion" hidden></p>
@@ -101,7 +103,6 @@
 
 <!-- El juego los necesita, pero en esta distribución no se ven. -->
 <div hidden>
-  <div class="compass" id="compass"><b></b><div><i></i><i></i></div><b></b></div>
   <button id="rotateL" data-label="turnLeft"></button><button id="rotateR" data-label="turnRight"></button><b id="sideRP"></b><b id="techCount"></b><button id="treeSide"></button>
   <b id="position"></b><b id="harvested"></b><b id="ticks"></b><b id="lines"></b>
 </div>

@@ -59,7 +59,7 @@ for i in range(6):
 | 2 | **En marcha** | Secuencias | Hierba recogida (4) |
 | 3 | **Nada de repetir** | Bucles for | Hierba recogida (6) |
 | 4 | **Toda la pradera** | Bucles anidados | Hierba recogida (16) |
-| 5 | **Primeras semillas** | Sembrar y esperar | Arbustos recogidos (5) |
+| 5 | **Primeras semillas** | Sembrar y recoger | Arbustos recogidos (5) |
 | 6 | **Manos a la tierra** | Preparar el terreno | Zanahorias recogidas (5) |
 
 ### 🧭 Capítulo 2: Decidir y contar
@@ -377,7 +377,7 @@ flowchart TD
    iconos.js           Iconos de la interfaz y de los cultivos
    fallback.js         Vista 2D
    vendor/             Babylon.js (Apache-2.0) y el cliente de Supabase (MIT)
-📁 dist/               Distribución generada desde src/
+📁 dist/               Distribución generada desde src/ (no se guarda en git)
 📁 scripts/build.cjs   Generador de dist/
 📁 scripts/check-cloud.cjs Comprueba Supabase al publicar
 📁 supabase/schema.sql Tablas, permisos y funciones de las cuentas
@@ -394,11 +394,10 @@ Requisitos: Node.js 18 o posterior y Python 3, solo para el servidor local de ej
 ```bash
 git clone https://github.com/gabri15/CodeFarm-3D.git
 cd CodeFarm-3D
-npm run build
-python3 -m http.server 8000 --directory dist
+python3 -m http.server 8000 --directory src
 ```
 
-🌐 Abre http://localhost:8000. Con http://localhost:8000/?todo se abre todo, sin guardar nada. Modifica siempre `src/` y vuelve a ejecutar `npm run build`.
+🌐 Abre http://localhost:8000. Con http://localhost:8000/?todo se abre todo, sin guardar nada. Modifica siempre `src/` y recarga la página. `npm run build` genera `dist/`, que es lo que publica GitHub Actions; para probar en local no hace falta.
 
 ### 🧪 Pruebas
 
@@ -410,7 +409,7 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 
 ### 🧩 Ampliar el juego
 
-- 🗺️ **Misiones:** añade un objeto en `src/missions.js`, con sus tecnologías en `needs`, su medida en `src/parcela.js`, su objetivo en `src/objetivo.js` y sus textos en `src/i18n/`.
+- 🗺️ **Misiones:** añade un objeto en `src/missions.js`, con sus tecnologías en `needs` y un ejemplo en `example`, su medida en `src/parcela.js`, su objetivo en `src/objetivo.js` y sus textos en `src/i18n/`.
 - 🌳 **Tecnologías y logros:** añádelos en `src/progression.js`, ponles precio en `src/economia.js` y descríbelos en `src/i18n/`.
 - 🧰 **Comandos:** impleméntalos en `src/logic.js`, ponles nombre en inglés en `src/i18n.js`, asígnalos a una tecnología en `unlocks` y añade su ficha en `src/autocomplete.js`.
 - 🌾 **Cultivos:** decláralos en `crops` (`src/logic.js`) y dibújalos en `src/world.js` y `src/fallback.js`.

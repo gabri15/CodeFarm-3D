@@ -67,14 +67,18 @@ canvas#farm{position:relative;width:100%;height:100%;display:block;outline:none;
 .avance{position:absolute;left:0;top:0;padding:4px 10px;border-radius:var(--r1);background:var(--oro);color:var(--tinta);font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
 .camara .bloque[aria-pressed=true]{background:var(--crema);color:var(--tinta)}
 .hud{position:fixed;left:14px;top:14px;display:flex;gap:var(--e2);align-items:center;z-index:3}
-.marca{display:flex;align-items:center;gap:6px;height:40px;padding:0 13px 0 9px;border-radius:var(--r2);background:var(--bosque);font-size:18px}
-.marca b{font-weight:800}
-.marca svg{width:24px;height:24px;fill:var(--lima)}
 .conReto{position:relative}
 .conReto::after{content:"";position:absolute;right:-4px;top:-4px;width:12px;height:12px;background:var(--oro);transform:rotate(45deg);border:2px solid var(--bosque)}
 .hud .bloque,.camara .bloque{background:var(--bosque);box-shadow:var(--canto) var(--noche)}
 .hud .bloque:hover,.camara .bloque:hover{background:var(--hoja)}
-.camara{position:fixed;right:14px;bottom:calc(var(--alto,40dvh) + 31px);display:flex;flex-direction:column;gap:9px;z-index:3}
+.camara{position:fixed;right:calc(14px + var(--lado));bottom:calc(var(--alto,40dvh) + 31px);display:flex;flex-direction:column;align-items:center;gap:9px;z-index:3}
+/* Rosa de los vientos: gira con la cámara y, al pulsarla, la vista vuelve a su sitio */
+.rosa{width:48px;height:48px;padding:0;border-radius:50%;background:var(--bosque);box-shadow:var(--canto) var(--noche)}
+.rosa:hover{background:var(--hoja)}
+.rosa>span{position:relative;display:block;width:100%;height:100%;transform:rotate(var(--heading,0rad))}
+.rosa svg{position:absolute;inset:0;width:100%;height:100%}
+.rosa :is(b,i){position:absolute;left:50%;top:50%;width:14px;margin:-7px;font:700 11px/14px var(--texto);text-align:center;color:var(--crema);transform:translate(var(--x,0),var(--y,0)) rotate(calc(-1*var(--heading,0rad)))}
+.rosa svg+b{--y:-16px;color:var(--oro)}.rosa b:last-child{--y:16px}.rosa b+i{--x:-16px}.rosa i+i{--x:16px}
 .camara .bloque{width:40px;padding:0}
 
 /* ---------- Encargo: flota sobre la granja, en el ancho que a la parcela le sobra ---------- */
@@ -89,8 +93,43 @@ canvas#farm{position:relative;width:100%;height:100%;display:block;outline:none;
 .encargo .objective{margin-top:0}
 .ayudas{display:flex;flex-wrap:wrap;gap:0 var(--e4)}
 
+/* ---------- Pantalla ancha: el encargo es una columna a la derecha, con la explicación dentro ---------- */
+body{--lado:0px;--leccion:clamp(360px,29vw,480px)}
+body.conLeccion{--lado:calc(var(--leccion) + 12px)}
+.leccionTexto,.encargo .toca{display:none}
+@media(min-width:1200px) and (min-height:561px){
+  .encargo{left:auto;right:14px;top:14px;width:var(--leccion)}
+  .encargo[open]{height:calc(100dvh - 28px);max-height:none;scrollbar-gutter:stable}
+  .encargo summary{z-index:1}
+  .encargo summary h1{font-size:20px}
+  .leccionTexto{display:grid;gap:8px}
+  .leccionTexto>*{min-width:0}
+  .encargo .toca{display:block}
+  .leccionTexto h3,.encargo .toca{color:var(--musgo);font-size:13px;font-weight:400}
+  .leccionTexto .tema{color:var(--lima);font-weight:700}
+  .leccionTexto .story{color:var(--musgo)}
+  .ayudas{position:sticky;bottom:0;padding-block:8px;margin-bottom:calc(-1*var(--e3));background:var(--bosque)}
+  .pistas{scroll-margin-bottom:56px}.pistas>*{scroll-margin-bottom:64px}
+  #explainBtn{display:none}
+}
+/* Portátil bajo: lo mismo más apretado, para no tener que desplazarse. Los comandos siguen en el autocompletado. */
+@media(min-width:1200px) and (min-height:561px) and (max-height:859px){
+  .encargo{font-size:14px;line-height:1.38}
+  .encargo>*+*{margin-top:6px}.leccionTexto{gap:5px}.leccionTexto h3{margin-top:2px}
+  .encargo summary{min-height:42px}.encargo summary h1{font-size:18px}
+  .ejemplo{padding:7px 10px;font-size:14px;line-height:1.4}
+  .partida{padding:5px 10px}.ayudas{padding-block:2px}
+}
+@media(min-width:1200px) and (min-height:561px) and (max-height:739px){
+  body{--leccion:clamp(400px,33vw,480px)}
+  .encargo #quickCommands,.leccionTexto .tema{display:none}
+}
+.ejemplo{margin:0;padding:var(--e3);border-radius:var(--r2);background:var(--noche);font:15px/1.55 var(--mono);overflow-x:auto}
+:is(.leccionTexto,#lessonBody) :is(p,li) code{font:.94em var(--mono);color:var(--verde-llamada)}
+.partida{padding:8px 10px;border-radius:var(--r2);background:var(--hoja);font-size:14px}
+
 /* ---------- Banco de trabajo: todo el ancho para el código ---------- */
-.banco{position:fixed;z-index:4;inset:auto 14px 14px;height:var(--alto);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(230px,26%,440px);border-radius:var(--r3);background:var(--bosque);box-shadow:var(--flota);overflow:hidden}
+.banco{position:fixed;z-index:4;inset:auto calc(14px + var(--lado)) 14px 14px;height:var(--alto);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(230px,26%,440px);border-radius:var(--r3);background:var(--bosque);box-shadow:var(--flota);overflow:hidden}
 .tirador{position:absolute;z-index:2;inset:0 0 auto;height:12px;cursor:ns-resize;touch-action:none}
 .tirador::after{content:"";position:absolute;left:50%;top:4px;width:48px;height:4px;margin-left:-24px;border-radius:2px;background:var(--linea)}
 .tirador:hover::after,.tirador:focus-visible::after{background:var(--crema)}
@@ -328,7 +367,7 @@ small{font-size:13px}
 }
 @media(max-width:1000px){.hud .texto{display:none}}
 @media(max-width:900px){.mandos #restoreBtn,.velocidad label{display:none}}
-@media(max-width:759px){#apiList>div{grid-template-columns:1fr}#apiList>div{gap:2px}.marca b{display:none}.marca{padding:0 9px}}
+@media(max-width:759px){#apiList>div{grid-template-columns:1fr}#apiList>div{gap:2px}}
 /* Móvil en vertical: granja, encargo plegable, mandos, código y salida */
 @media(max-width:759px) and (min-height:561px){
   .mesa{position:fixed;z-index:4;inset:34dvh 0 0;display:flex;flex-direction:column;background:var(--bosque);border-radius:var(--r3) var(--r3) 0 0;box-shadow:var(--flota);overflow:hidden}
@@ -339,7 +378,7 @@ small{font-size:13px}
   .estado{flex-basis:100%;margin:0;font-size:13px;line-height:18px}
   #toasts{inset:auto auto calc(66dvh + 13px) 10px}
   .hud{left:10px;top:10px}.camara{right:10px;bottom:calc(66dvh + 13px)}
-  .camara .bloque:nth-child(n+2):nth-child(-n+3){display:none}
+  .camara .bloque:nth-child(n+3){display:none}
   #lineNums,#highlight,#code{font-size:14px}#lineNums{width:32px;padding-right:8px}.codeArea{left:34px}
   .lessonDialog{width:auto;margin:auto 0 0;max-width:none;border-radius:var(--r3) var(--r3) 0 0}
 }
@@ -350,9 +389,9 @@ small{font-size:13px}
   .mandos{padding-block:10px 7px}.mandos .bloque{min-height:36px}
   .hud{left:8px;top:8px}.encargo{left:auto;right:8px;top:8px;width:300px;max-height:calc(100dvh - 16px);z-index:5}
   .encargo summary{min-height:40px}.encargo summary h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .camara{display:none}.marca b{display:none}.marca{padding:0 9px}
+  .camara{display:none}
 }
-@media(max-height:560px) and (max-width:759px){.marca{display:none}.encargo{width:270px}}
+@media(max-height:560px) and (max-width:759px){.encargo{width:270px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [data-estado=error] #lineStatus{visibility:hidden}
 

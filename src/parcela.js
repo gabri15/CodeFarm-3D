@@ -53,7 +53,7 @@
     fr: [['South', 'North'], ['sud', 'nord'], ['descend', 'monte'], ['descends', 'monte'], ['Descends', 'Monte'], ['redescends', 'remonte'], ['redescendre', 'remonter']],
     pt: [['South', 'North'], ['sul', 'norte'], ['desce', 'sobe'], ['Desce', 'Sobe'], ['descer', 'subir'], ['abaixo', 'acima']]
   };
-  const sitios = ['missions.meadow.steps.2', 'missions.meadow.hints.1', 'missions.function.steps.2', 'missions.function.hints.0', 'missions.params.steps.1', 'missions.params.hints.0', 'missions.corridor.steps.0', 'missions.corridor.steps.1', 'missions.corridor.c.0', 'missions.master.steps.1', 'missions.master.hints.0', 'missions.master.c.0', 'daily.path.steps.2', 'daily.columns.steps.2', 'daily.orchard.hints.1', 'tech.sensors.2'];
+  const sitios = ['daily.path.steps.2', 'daily.columns.steps.2', 'daily.orchard.hints.1', 'tech.sensors.2'];
   for (const [idioma, pares] of Object.entries(parejas)) {
     const cambio = Object.fromEntries([...pares.map(([a, b]) => [b, a]), ...pares]);
     for (const sitio of sitios) {

@@ -81,6 +81,18 @@ function el(tag, className, content) {
   return node;
 }
 
+// En los textos, lo que va entre acentos graves se ve como código.
+function prose(tag, className, content) {
+  const node = el(tag, className);
+  content.split('`').forEach((part, i) => node.append(i % 2 ? el('code', '', part) : part));
+  return node;
+}
+function codeBlock(source) {
+  const pre = el('pre', 'ejemplo');
+  pre.append(CodeEditor.color(I18n.code(source)));
+  return pre;
+}
+
 // --- Explicaciones ---
 const starLine = bits => [1, 2, 4].map(b => bits & b ? '★' : '☆').join('');
 function commandTable(ids) {
@@ -100,10 +112,16 @@ function techLesson(id, fresh = true) {
   if (example) body.push(el('h3', '', ui('example')), el('pre', '', example));
   return { icon: tech.icon, kind: ui(fresh ? 'techUnlocked' : 'tech'), title: techName(id), body, example, tech: fresh };
 }
+// Lo que la misión da ya hecho, si da algo.
+const given = i => Locales.es.missions[missions[i].id].have ? text(i, 'have') : '';
+// La idea y un ejemplo: lo que se queda a la vista en el panel.
+const idea = i => [prose('p', 'story', text(i, 'story')), el('h3', '', ui('concept')), prose('p', '', text(i, 'concept')), el('h3', '', ui('example')), codeBlock(missions[i].example)];
 function briefing(i) {
   const steps = el('ol');
-  steps.append(...text(i, 'steps').map(s => el('li', '', s)));
-  const body = [el('p', 'story', text(i, 'story')), el('h3', '', ui('concept')), el('p', '', text(i, 'concept')), el('h3', '', ui('steps')), steps];
+  steps.append(...text(i, 'steps').map(s => prose('li', '', s)));
+  const body = idea(i);
+  if (given(i)) body.push(el('h3', '', ui('have')), prose('p', '', given(i)));
+  body.push(el('h3', '', ui('steps')), steps);
   return { icon: i + 1, kind: text(i, 'topic'), title: text(i, 'title'), body, brief: true };
 }
 function completion(i, points, bits) {
@@ -408,7 +426,9 @@ function drawMission() {
   editor.value = codes[m.id] ?? startCode();
   editor.showPosition();
   $('missionTitle').textContent = (daily ? '📅 ' : (level + 1) + '. ') + here('title');
-  $('missionSteps').replaceChildren(...here('steps').map(s => el('li', '', s)));
+  $('missionHave').textContent = daily ? '' : given(level);
+  $('missionHave').hidden = !$('missionHave').textContent;
+  $('missionSteps').replaceChildren(...here('steps').map(s => prose('li', '', s)));
   $('objectiveLabel').textContent = here('goal');
   const reference = Autocomplete.reference();
   $('quickCommands').replaceChildren(...m.show.map(id => {

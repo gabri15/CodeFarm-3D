@@ -47,7 +47,13 @@
     hasta = performance.now() + DURA;
     seguir();
   }
-  const poner = (nodo, [px, py]) => { nodo.style.transform = `translate(${Math.round(Math.max(6, Math.min(innerWidth - nodo.offsetWidth - 6, px - nodo.offsetWidth / 2)))}px, ${Math.round(Math.max(6, py - nodo.offsetHeight - 12))}px)`; };
+  // Si coincide con los botones de arriba, se aparta por el lado más corto.
+  const poner = (nodo, [px, py]) => {
+    let x = Math.max(6, Math.min(innerWidth - nodo.offsetWidth - 6, px - nodo.offsetWidth / 2)), y = Math.max(6, py - nodo.offsetHeight - 12);
+    const hud = document.querySelector('.hud').getBoundingClientRect(), dx = hud.right + 8 - x, dy = hud.bottom + 8 - y;
+    if (dx > 0 && dy > 0) { if (dx < dy) x += dx; else y += dy; }
+    nodo.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  };
   // Un solo bucle, y solo mientras hay algo que mover.
   function pinta() {
     cuadro = 0;

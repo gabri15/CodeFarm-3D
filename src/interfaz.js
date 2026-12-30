@@ -1,13 +1,13 @@
 /* Se carga después del juego: conecta la distribución nueva sin tocar app.js. */
 (() => {
   const banco = $('banco'), encargo = $('encargo'), mesa = document.querySelector('.mesa');
-  const vertical = matchMedia('(max-width: 759px) and (min-height: 561px)'), baja = matchMedia('(max-height: 560px)');
+  const vertical = matchMedia('(max-width: 759px) and (min-height: 561px)'), baja = matchMedia('(max-height: 560px)'), ancha = matchMedia('(min-width: 1200px) and (min-height: 561px)');
 
   // La cámara centra la parcela en el hueco que dejan el encargo y el banco de trabajo.
   function encajar() {
     if (!view?.camera) return;
     const abajo = innerHeight - (vertical.matches ? mesa : banco).getBoundingClientRect().top;
-    view.margen = vertical.matches || baja.matches ? { left: 0, top: baja.matches ? 4 : 44, bottom: abajo } : { left: encargo.getBoundingClientRect().right, right: 58, top: 4, bottom: abajo };
+    view.margen = vertical.matches || baja.matches ? { left: 0, top: baja.matches ? 4 : 44, bottom: abajo } : ancha.matches ? { left: 0, right: 68 + (encargo.open ? encargo.offsetWidth + 12 : 0), top: 40, bottom: abajo } : { left: encargo.getBoundingClientRect().right, right: 68, top: 4, bottom: abajo };
     view.engine.resize();
     view.resetCamera();
   }
@@ -27,6 +27,30 @@
   if (baja.matches) encargo.open = false;
   new ResizeObserver(encajar).observe(banco);
   addEventListener('resize', encajar);
+
+  // --- Explicación siempre a la vista ---
+  // Si la pantalla es ancha, el encargo es una columna a la derecha con la idea, el ejemplo y los pasos, y la ventana sobra.
+  const LECCION = 'codefarm-leccion';
+  function pintarLeccion() {
+    // Los pasos ya salen debajo: del reto diario solo se toma el resto.
+    const body = daily ? dailyBriefing(daily).body.filter(n => !['H3', 'OL'].includes(n.tagName)) : [el('p', 'tema', text(level, 'topic')), ...idea(level)];
+    $('leccionTexto').replaceChildren(...body);
+    encargo.scrollTop = 0;
+  }
+  function colocarLeccion() {
+    document.body.classList.toggle('conLeccion', ancha.matches && encargo.open);
+    encajar();
+  }
+  encargo.addEventListener('toggle', () => { if (ancha.matches) write(LECCION, encargo.open ? 'si' : 'no'); colocarLeccion(); });
+  ancha.addEventListener('change', colocarLeccion);
+  if (ancha.matches) encargo.open = read(LECCION) !== 'no';
+  const enVentana = explain;
+  explain = l => { if (l.brief && ancha.matches) encargo.open = true; else enVentana(l); };
+  // Al arrancar, app.js ya ha pedido la ventana de la primera misión: aquí sobra.
+  if (ancha.matches && lessons[0]?.brief) { if ($('lessonDialog').open) $('lessonDialog').close(); else lessons.shift(); }
+  const dibujarMision = drawMission;
+  drawMission = () => { dibujarMision(); pintarLeccion(); };
+  colocarLeccion();
 
   // --- Estado: un color por situación, y un error nunca se anuncia como «finalizado» ---
   const estado = document.querySelector('.estado'), avisoError = $('fallo');

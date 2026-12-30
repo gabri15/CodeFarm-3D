@@ -42,6 +42,9 @@ for (const lang of Object.keys(I18n.languages)) {
     const codigo = I18n.code(m.solution), f = jugar(codigo, i, r);
     assert.equal(f.cells.length, f.size * f.alto);
     assert.equal(starsFor(f, codigo), 7, `${lang} ${m.id}: ${f.progress}/${m.target}, ${f.ticks} ciclos de ${m.par[0]}`);
+    // El ejemplo funciona con lo desbloqueado hasta aquí y, salvo en la primera, no resuelve la misión.
+    const muestra = jugar(I18n.code(m.example), i, r);
+    assert.equal(muestra.complete, m.id === 'hello', `${lang} ${m.id}: ejemplo`);
     const inicial = new Farm(i, r.owned);
     try { for (const _ of execute(parse(I18n.code(m.code, I18n.t('missions.' + m.id + '.c'))), inicial)); } catch (e) { assert.equal(e.key, 'steps'); }
     inicial.ended = true;
@@ -63,4 +66,9 @@ console.log('Parcelas: OK');
 const textos = require('./src/textos.js'), huecos = v => typeof v === 'string' ? (v.match(/\{\d\}/g) || []).sort().join() : Object.fromEntries(Object.entries(v).sort().map(([k, x]) => [k, huecos(x)]));
 for (const l of ['en', 'fr', 'pt']) assert.deepEqual(huecos(textos[l]), huecos(textos.es), l);
 assert.deepEqual(Object.keys(textos.es.goals).sort(), missions.map(m => m.id).sort());
+// Los acentos graves marcan código: van por parejas y solo en los textos que los convierten.
+for (const l of Object.keys(I18n.languages)) for (const [id, m] of Object.entries(globalThis.Locales[l].missions)) for (const [campo, v] of Object.entries(m)) {
+  const n = [v].flat().map(s => s.split('`').length - 1);
+  assert.ok(n.every(k => ['story', 'concept', 'steps'].includes(campo) ? k % 2 === 0 : k === 0), `${l} ${id}.${campo}`);
+}
 console.log('Textos de la interfaz: OK');

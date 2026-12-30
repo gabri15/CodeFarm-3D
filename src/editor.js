@@ -172,21 +172,25 @@ window.CodeEditor = class {
   draw() {
     const lines = this.value.split('\n');
     this.numbers.textContent = lines.map((_, i) => i + 1).join('\n');
+    this.colored.replaceChildren(CodeEditor.color(this.value));
+    this.sync();
+  }
+  // Colorea un programa; también lo usan los ejemplos de las explicaciones.
+  static color(text) {
     const token = /(#.*)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|\b(for|in|if|elif|else|while|def|return|break|continue|pass|and|or|not|global|True|False|None)\b|([\p{L}_][\p{L}\p{N}_]*)(?=\s*\()|\b(\d+(?:\.\d+)?)\b/gu;
     const kinds = ['comment', 'string', 'keyword', 'call', 'number'];
     const out = document.createDocumentFragment();
     let last = 0;
-    for (const m of this.value.matchAll(token)) {
-      out.append(this.value.slice(last, m.index));
+    for (const m of text.matchAll(token)) {
+      out.append(text.slice(last, m.index));
       const span = document.createElement('span');
       span.className = 'tk-' + kinds[m.slice(1).findIndex(g => g !== undefined)];
       span.textContent = m[0];
       out.append(span);
       last = m.index + m[0].length;
     }
-    out.append(this.value.slice(last) + '\n');
-    this.colored.replaceChildren(out);
-    this.sync();
+    out.append(text.slice(last) + '\n');
+    return out;
   }
   sync() {
     const { scrollTop, scrollLeft } = this.input;

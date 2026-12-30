@@ -4,7 +4,7 @@
   if (isNode) require('./i18n.js');
   const nuevos = {
     es: {
-      loading: 'Cargando la granja…', treeShort: 'Árbol', menu: 'Menú', plan: 'Plano: un icono por casilla', editorHeight: 'Alto del editor', sound: 'Sonido', showGoal: 'Ver en la granja',
+      loading: 'Cargando la granja…', treeShort: 'Árbol', menu: 'Menú', plan: 'Plano: un icono por casilla', editorHeight: 'Alto del editor', sound: 'Sonido', showGoal: 'Ver en la granja', have: 'Punto de partida',
       showLog: 'Ver salida', hideLog: 'Ocultar salida', errorLine: 'Error en la línea {0}', errorPlain: 'Error', runKeys: 'Ejecutar (Ctrl + Intro)', treeHelp: 'Árbol de progreso. PI: puntos de investigación', campaignHelp: 'Campaña y reto diario',
       soundOn: 'Todo', soundEffects: 'Solo efectos', soundOff: 'Silencio', undoRestore: 'Recuperar lo que había',
       starSolved: 'Resuelta', cycles: '{0} / {1} ciclos', codeLines: '{0} / {1} líneas', starSolvedHelp: 'Estrella por resolver la misión', starFastHelp: 'Estrella por la rapidez: {0} ciclos como mucho', starShortHelp: 'Estrella por la brevedad: {0} líneas como mucho',
@@ -18,7 +18,7 @@
       }
     },
     en: {
-      loading: 'Loading the farm…', treeShort: 'Tree', menu: 'Menu', plan: 'Map: one icon per tile', editorHeight: 'Editor height', sound: 'Sound', showGoal: 'Show on the farm',
+      loading: 'Loading the farm…', treeShort: 'Tree', menu: 'Menu', plan: 'Map: one icon per tile', editorHeight: 'Editor height', sound: 'Sound', showGoal: 'Show on the farm', have: 'Starting point',
       showLog: 'Show output', hideLog: 'Hide output', errorLine: 'Error on line {0}', errorPlain: 'Error', runKeys: 'Run (Ctrl + Enter)', treeHelp: 'Progress tree. RP: research points', campaignHelp: 'Campaign and daily challenge',
       soundOn: 'All', soundEffects: 'Effects only', soundOff: 'Muted', undoRestore: 'Bring back what I had',
       starSolved: 'Solved', cycles: '{0} / {1} cycles', codeLines: '{0} / {1} lines', starSolvedHelp: 'Star for solving the mission', starFastHelp: 'Star for speed: {0} cycles at most', starShortHelp: 'Star for short code: {0} lines at most',
@@ -32,7 +32,7 @@
       }
     },
     fr: {
-      loading: 'Chargement de la ferme…', treeShort: 'Arbre', menu: 'Menu', plan: 'Plan : une icône par case', editorHeight: 'Hauteur de l’éditeur', sound: 'Son', showGoal: 'Voir sur la ferme',
+      loading: 'Chargement de la ferme…', treeShort: 'Arbre', menu: 'Menu', plan: 'Plan : une icône par case', editorHeight: 'Hauteur de l’éditeur', sound: 'Son', showGoal: 'Voir sur la ferme', have: 'Point de départ',
       showLog: 'Voir la sortie', hideLog: 'Masquer la sortie', errorLine: 'Erreur à la ligne {0}', errorPlain: 'Erreur', runKeys: 'Exécuter (Ctrl + Entrée)', treeHelp: 'Arbre de progression. PR : points de recherche', campaignHelp: 'Campagne et défi du jour',
       soundOn: 'Tout', soundEffects: 'Effets seulement', soundOff: 'Muet', undoRestore: 'Récupérer ce que j’avais',
       starSolved: 'Résolue', cycles: '{0} / {1} cycles', codeLines: '{0} / {1} lignes', starSolvedHelp: 'Étoile pour avoir résolu la mission', starFastHelp: 'Étoile de rapidité : {0} cycles au plus', starShortHelp: 'Étoile de concision : {0} lignes au plus',
@@ -46,7 +46,7 @@
       }
     },
     pt: {
-      loading: 'A carregar a quinta…', treeShort: 'Árvore', menu: 'Menu', plan: 'Planta: um ícone por casa', editorHeight: 'Altura do editor', sound: 'Som', showGoal: 'Ver na quinta',
+      loading: 'A carregar a quinta…', treeShort: 'Árvore', menu: 'Menu', plan: 'Planta: um ícone por casa', editorHeight: 'Altura do editor', sound: 'Som', showGoal: 'Ver na quinta', have: 'Ponto de partida',
       showLog: 'Ver saída', hideLog: 'Ocultar saída', errorLine: 'Erro na linha {0}', errorPlain: 'Erro', runKeys: 'Executar (Ctrl + Enter)', treeHelp: 'Árvore de progresso. PI: pontos de investigação', campaignHelp: 'Campanha e desafio diário',
       soundOn: 'Tudo', soundEffects: 'Só efeitos', soundOff: 'Silêncio', undoRestore: 'Recuperar o que tinha',
       starSolved: 'Resolvida', cycles: '{0} / {1} turnos', codeLines: '{0} / {1} linhas', starSolvedHelp: 'Estrela por resolver a missão', starFastHelp: 'Estrela pela rapidez: {0} turnos no máximo', starShortHelp: 'Estrela pela brevidade: {0} linhas no máximo',
@@ -79,13 +79,14 @@
   Object.assign(es.missions.hello, {
     title: 'La primera instrucción',
     steps: ['Escribe recolectar() y ejecuta el programa.'],
-    story: 'El robot hace exactamente lo que diga tu código, ni más ni menos.',
-    concept: 'recolectar() es una llamada a una función: el nombre dice qué hacer y los paréntesis lo ejecutan.',
+    story: 'NEO es el robot de la granja. Hace exactamente lo que diga tu código, ni más ni menos.',
+    concept: '`recolectar()` es una función: le dice a NEO qué hacer. No olvides los paréntesis del final.',
     learned: 'Un programa es una lista de instrucciones. Este tiene una.'
   });
   Object.assign(es.missions.walk, {
     title: 'Una detrás de otra',
-    steps: ['Recoge las cuatro casillas de la primera fila.', 'mover(Este) avanza una casilla a la derecha.'],
+    story: 'La hierba de esta fila está lista. NEO tiene que ir casilla por casilla.',
+    steps: ['Recoge la hierba de la casilla.', 'Muévete a la siguiente con `mover(Este)`.', 'Repite hasta recoger las cuatro.'],
     learned: 'Las instrucciones se ejecutan en orden. Si cambias el orden, cambia el resultado.'
   });
   if (isNode) module.exports = nuevos;
