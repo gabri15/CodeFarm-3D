@@ -466,39 +466,105 @@ small{font-size:13px}
 #accountOut button{width:100%}
 
 /* ---------- Clasificación ---------- */
-.fameDialog{width:min(680px,calc(100vw - 28px))}
-.fameTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e2);margin-bottom:var(--e4)}
-.fameTabs .bloque{white-space:normal;line-height:1.2;padding-block:6px}
-.fameTabs [aria-selected=true]{background:var(--lima);color:var(--tinta);box-shadow:var(--canto) var(--lima-canto)}
-.fameBody{display:grid;gap:var(--e3)}
-.fameBody>*{min-width:0}
-.fameBody>.bloque{justify-self:start}
-.fameCard{padding:var(--e3);border-radius:var(--r2);background:var(--noche)}
-.fameAs,.leagueHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 var(--e3)}
-.fameAs b{overflow-wrap:anywhere}
-.leagueHead h3{font-size:18px}
-.fameForm{display:grid;gap:var(--e2)}
+.fameDialog{width:min(880px,calc(100vw - 28px));height:min(880px,calc(100dvh - 28px));padding:0;overflow:hidden}
+.fameDialog[open]{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.fameDialog .dialoghead{align-items:center;margin:0;padding:var(--e3) var(--e4) var(--e3) var(--e5)}
+.fameDialog .cerrar{margin:0}
+.fameTabs{display:flex;gap:2px;padding:3px;border-radius:var(--r2);background:var(--noche)}
+.fameTabs button{display:flex;align-items:center;justify-content:center;gap:var(--e2);min-height:38px;padding:0 14px;border-radius:7px;color:var(--musgo);font-weight:700;line-height:1.15}
+.fameTabs button:hover{color:var(--crema)}
+.fameTabs [aria-selected=true]{background:var(--hoja-alta);color:var(--crema)}
+.fameTabs [aria-selected=true] .icono{color:var(--lima)}
+.fameTabs .icono{width:18px;height:18px}
+.fameBody{overflow:auto;overscroll-behavior:contain;padding-bottom:var(--e3)}
+.fameBody:focus-visible{outline-offset:-3px}
+.fameBody>.bloque{margin:var(--e2) var(--e5)}
+.fameNote{padding:var(--e3) var(--e5) 0}
+/* La escena: el paisaje y los NEO son imágenes sacadas de los modelos del juego */
+.fameScene{position:relative;overflow:hidden;aspect-ratio:1760/600;background:var(--hoja)}
+.fameScene>img:first-child{display:block;width:100%;height:100%}
+.fameScene .neo{position:absolute;height:54%;transform:translate(-50%,7.5%)}
+.fameScene.league .neo{height:39%}
+.fameDays{position:absolute;left:var(--e4);top:var(--e4);display:flex;padding:3px;border-radius:var(--r2);background:var(--noche)}
+.fameDays button{min-height:30px;padding:0 var(--e3);border-radius:7px;color:var(--musgo);font-size:14px;font-weight:700}
+.fameDays button:hover{color:var(--crema)}
+.fameDays [aria-pressed=true]{background:var(--hoja-alta);color:var(--crema)}
+/* Cada nombre queda justo debajo de su escalón */
+.podium{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:var(--e3) 10.5% var(--e1);text-align:center}
+.podium li{display:grid;align-content:start;padding:0 var(--e1);line-height:1.3;overflow-wrap:anywhere}
+.podium li:nth-child(1){order:2}.podium li:nth-child(2){order:1}.podium li:nth-child(3){order:3}
+.podium b{font-size:17px}
+.podium strong{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.podium small{color:var(--musgo);font-size:13px}
+.podium .me b{color:var(--oro)}
+.tiers{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--noche);text-align:center;font-size:14px;line-height:1.2}
+.tiers li{display:grid;place-items:center;padding:10px var(--e1)}
+.tiers .now{background:var(--lima);color:var(--tinta);font-weight:700}
+.tiers .later{color:var(--musgo)}
+.leagueHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 var(--e4);padding:var(--e4) var(--e5) 0}
+.leagueHead h3{font-size:21px;font-weight:800;line-height:1.3}
+.leagueHead .ends{font-weight:700}
+/* Tablas */
+.fameTable{width:calc(100% - 2*var(--e4));margin:var(--e3) var(--e4) 0;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.fameTable :is(th,td){padding:9px var(--e2);text-align:right}
+.fameTable :is(th,td):first-child{width:72px;text-align:center}
+.fameTable :is(th,td):nth-child(2){text-align:left;overflow-wrap:anywhere}
+.fameTable thead th{padding-block:4px;color:var(--musgo);font-size:13px;font-weight:400}
+.fameTable td{border-top:1px solid var(--hoja)}
+.fameTable td:first-child{color:var(--musgo);font-weight:700}
+.fameTable small{margin:0 10px;color:var(--musgo);font-size:13px;font-weight:400}
+.fameTable .zone th{width:auto;padding:14px var(--e2) 6px;text-align:left;font-size:14px;color:var(--musgo)}
+.goesUp .zone th,.goesUp td:first-child{color:var(--lima)}.goesDown .zone th,.goesDown td:first-child{color:var(--coral)}
+.zone+tr td{border-top:0}
+.points{--barra:var(--borde);display:grid;grid-template-columns:1fr 32px;align-items:center;gap:var(--e3)}
+.points i{height:6px;border-radius:3px;background:linear-gradient(var(--barra),var(--barra)) 0/var(--part) 100% no-repeat var(--noche)}
+.fameTable td:has(.points){width:46%}
+.goesUp .points{--barra:var(--lima)}.goesDown .points{--barra:var(--coral)}
+/* La fila propia no se pierde al desplazarse: se queda pegada al borde */
+:is(.fameTable tr,.wall li).me{position:sticky;top:0;bottom:calc(-1*var(--e3));z-index:1}
+.fameTable .me td{border-top-color:transparent;background:var(--hoja-alta);color:var(--crema);font-weight:700}
+.fameTable .me td:first-child{border-radius:var(--r2) 0 0 var(--r2);color:var(--oro)}
+.fameTable .me td:last-child{border-radius:0 var(--r2) var(--r2) 0}
+.fameTable .me .points{--barra:var(--oro)}
+.fameTable .me small{color:var(--crema)}
+/* Muro: la frase es lo que se ha venido a leer */
+ol.wall{list-style:none;margin:var(--e2) var(--e4) 0}
+.wall li{display:grid;grid-template-columns:40px 48px minmax(0,1fr) auto;gap:var(--e3);align-items:center;padding:10px var(--e3) 10px 0;border-top:1px solid var(--hoja)}
+.wall li:first-child{border-top:0}
+.wall .me{border-color:transparent;border-radius:var(--r2);background:var(--hoja-alta)}
+.wall .me :is(b,.wallPlace){color:var(--oro)}
+.wall p{font-size:17px;line-height:1.35;text-wrap:pretty}
+.wall :is(p,b){overflow-wrap:anywhere}
+.wall small{color:var(--musgo);font-size:13px}.wall .me small{color:var(--crema)}
+.wallPlace{color:var(--musgo);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.wallFacts{display:grid;justify-items:end;line-height:1.35;font-variant-numeric:tabular-nums}
+.wallStars{display:flex;align-items:center;gap:5px;font-weight:700}
+.wallStars small{order:-1;margin-right:var(--e2);font-weight:400}
+.wallStars .icono{width:15px;height:15px;color:var(--oro)}
+.neoFace{width:44px;height:44px;border-radius:var(--r2);background:var(--hoja) 50% 5%/165% auto no-repeat;flex:none}
+/* Con qué nombre se aparece, siempre en el mismo sitio */
+.fameFoot{display:flex;align-items:center;gap:var(--e3);padding:var(--e3) var(--e5) 14px;background:var(--noche)}
+.fameFoot:empty{display:none}
+.fameFoot>p{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}
+.fameForm{flex:1;display:grid;gap:var(--e2);max-height:60dvh;overflow:auto;padding:3px}
 .fameForm label{display:grid;gap:5px;font-size:13px;font-weight:700}
 .fameForm input{width:100%;min-height:44px;padding:0 var(--e3);border:1px solid var(--borde);border-radius:var(--r2);background:var(--bosque);font-size:16px}
 .fameActions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e2) var(--e3);margin:var(--e1) 0 3px}
-.fameDays{display:flex;gap:var(--e4)}
-.fameDays .llano{color:var(--musgo)}
-.fameDays [aria-pressed=true]{color:var(--lima);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-.wall{list-style:none;display:grid;gap:var(--e2)}
-.wall li{display:grid;grid-template-columns:auto 36px minmax(0,1fr);gap:var(--e3);align-items:center;padding:10px var(--e3);border-radius:var(--r2);background:var(--hoja)}
-.wall .me{box-shadow:inset 0 0 0 2px var(--oro)}
-.wall p,.wallHead b{overflow-wrap:anywhere}
-.wall small{color:var(--musgo);font-size:13px}
-.wallHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 var(--e3)}
-.wallPlace{min-width:34px;color:var(--oro);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
-.neoFace svg{display:block;width:36px;height:36px}
-.fameTable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.fameTable th{padding:4px 8px;color:var(--musgo);font-size:13px;font-weight:400;text-align:left}
-.fameTable td{padding:8px;border-top:1px solid var(--linea);overflow-wrap:anywhere}
-.fameTable :is(th,td):first-child{width:64px}
-.fameTable small{margin-left:6px;color:var(--musgo);white-space:nowrap}
-.fameTable .me td{background:var(--hoja);font-weight:700}
-.goesUp{color:var(--lima);white-space:nowrap}.goesDown{color:var(--coral);white-space:nowrap}
+/* Pantalla baja: se recorta cielo para que quepan más filas */
+@media(min-width:701px) and (max-height:800px){.fameScene{margin-top:-4%}.fameDays{top:calc(13.6% + var(--e2))}.fameNote{padding-top:var(--e2)}.leagueHead{padding-top:var(--e2)}}
+@media(max-width:700px){
+  .fameDialog .dialoghead{display:grid;grid-template-columns:1fr auto;gap:var(--e2) var(--e3);padding:var(--e3)}
+  .fameTabs{grid-area:2/1/auto/span 2}.fameTabs button{flex:1;min-width:0;padding:4px 6px;font-size:14px}.fameTabs i{display:none}
+  .fameDays{left:auto;right:var(--e1);top:var(--e1);padding:2px}.fameDays button{min-height:26px;padding-inline:var(--e2);font-size:13px}
+  .podium{padding-inline:var(--e2)}.podium b{font-size:15px}
+  .tiers{font-size:12px}.tiers li{padding-inline:2px}
+  .fameNote,.leagueHead,.fameFoot{padding-inline:var(--e4)}
+  .fameTable{width:calc(100% - 2*var(--e2));margin-inline:var(--e2)}
+  .fameTable :is(th,td):first-child{width:52px}
+  .fameTable td:has(.points){width:38%}
+  ol.wall{margin-inline:var(--e2)}.wall li{grid-template-columns:26px 44px minmax(0,1fr);gap:4px 10px}
+  .wallFacts{grid-column:3;display:flex;flex-wrap:wrap;gap:0 var(--e3);align-items:center}
+}
 .dailyCard #dailyBoardBtn{justify-self:start}
 .comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--e4)}
 .comparison:empty{display:none}
@@ -514,4 +580,3 @@ small{font-size:13px}
 .bars i:hover b{background:var(--musgo)}
 .bars .mine b{background:var(--oro)}
 .barsAxis{display:flex;justify-content:space-between;color:var(--musgo);font-size:13px;font-variant-numeric:tabular-nums}
-@media(max-width:480px){.wall li{grid-template-columns:auto minmax(0,1fr)}.neoFace{display:none}}

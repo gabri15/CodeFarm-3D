@@ -1,7 +1,6 @@
 /* Clasificación: muro de la fama, tabla del reto diario, liga semanal y comparación de marcas.
    Se carga antes que app.js y usa sus funciones cuando ya existen. Todo lo calcula el servidor (supabase/schema.sql). */
 const fama = (key, ...values) => t('fama.' + key, ...values);
-const TIER_ICONS = ['🌱', '🌿', '🌻', '🎃', '🏆'];
 const MIN_PLAYERS = 5;
 async function ask(name, args) {
   const { data, error } = await Cloud.client.rpc(name, args);
@@ -11,17 +10,21 @@ async function ask(name, args) {
 const button = (className, label, action) => { const b = el('button', className, label); b.type = 'button'; b.onclick = action; return b; };
 
 // --- Ventana con tres pestañas ---
-const fame = { tab: 'wall', day: 0, turn: 0 };
+const FAME_TABS = { daily: 'diario', league: 'podio', wall: 'logros' };
+const fame = { tab: 'daily', day: 0, turn: 0 };
 function openFame(tab = fame.tab) {
   fame.day = 0;
   openDialog('fame');
   drawFame(tab);
 }
 async function drawFame(tab = fame.tab, focus = false) {
+  const turn = ++fame.turn, views = { daily: drawDailyBoard, league: drawLeague, wall: drawWall }, body = $('fameBody');
+  if (tab !== fame.tab) body.scrollTop = 0;
   fame.tab = tab;
-  const turn = ++fame.turn, views = { wall: drawWall, daily: drawDailyBoard, league: drawLeague };
-  $('fameTabs').replaceChildren(...Object.keys(views).map(id => {
-    const b = button('bloque', fama(id), () => drawFame(id, true));
+  $('fameTabs').replaceChildren(...Object.keys(FAME_TABS).map(id => {
+    const b = button('', '', () => drawFame(id, true)), icon = el('i');
+    icon.innerHTML = Iconos.interfaz[FAME_TABS[id]];
+    b.append(icon, fama(id));
     b.id = 'fameTab-' + id;
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', id === tab);
@@ -29,36 +32,58 @@ async function drawFame(tab = fame.tab, focus = false) {
     b.tabIndex = id === tab ? 0 : -1;
     return b;
   }));
-  $('fameBody').setAttribute('aria-labelledby', 'fameTab-' + tab);
+  body.setAttribute('aria-labelledby', 'fameTab-' + tab);
   if (focus) $('fameTab-' + tab).focus();
-  if (!Cloud.user) { $('fameBody').replaceChildren(el('p', '', fama('guest')), button('bloque principal', t('cloud.enterDo'), () => location.reload())); return; }
-  $('fameBody').replaceChildren(el('p', 'muted', t('cloud.loading')));
-  let content;
+  if (!Cloud.user) {
+    $('fameFoot').replaceChildren();
+    body.replaceChildren(fameScene(tab), el('p', 'fameNote', fama('guest')), button('bloque principal', t('cloud.enterDo'), () => location.reload()));
+    return;
+  }
+  body.replaceChildren(fameScene(tab), el('p', 'fameNote muted', t('cloud.loading')));
+  let content, foot = [];
   try {
     // Lo último que se ha conseguido tiene que estar ya en el servidor.
     await Cloud.flush();
     const card = await ask('fame_card');
-    content = [fameCard(card), ...await views[tab](card)];
+    content = await views[tab](card);
+    foot = fameCard(card);
   } catch (error) {
-    content = [el('p', '', error.code === 'PGRST202' ? t('cloud.needSchema') : fama('error')), button('bloque', fama('retry'), () => drawFame())];
+    content = [fameScene(tab), el('p', 'fameNote', error.code === 'PGRST202' ? t('cloud.needSchema') : fama('error')), button('bloque', fama('retry'), () => drawFame())];
   }
   // Mientras cargaba se ha podido cambiar de pestaña.
-  if (turn === fame.turn) $('fameBody').replaceChildren(...content);
+  if (turn !== fame.turn) return;
+  body.replaceChildren(...content);
+  $('fameFoot').replaceChildren(...foot);
 }
 function moveTab(event) {
-  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key], tabs = ['wall', 'daily', 'league'];
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key], tabs = Object.keys(FAME_TABS);
   if (step) { event.preventDefault(); drawFame(tabs[(tabs.indexOf(fame.tab) + step + tabs.length) % tabs.length], true); }
+}
+
+// --- La escena de cada pestaña: un paisaje de la granja y los NEO encima ---
+// Las imágenes salen de los modelos del juego. x e y son el sitio de las ruedas, en % desde abajo a la izquierda.
+const neoFile = color => 'img/neo-' + (paints[color] ? color : 0) + '.webp';
+const neoFace = color => { const face = el('span', 'neoFace'); face.style.backgroundImage = 'url(' + neoFile(color) + ')'; return face; };
+const myPaint = () => research.has('paint') ? paint : 0;
+function fameScene(tab, robots = [], ...over) {
+  const scene = el('div', 'fameScene ' + tab);
+  scene.append(Object.assign(el('img'), { src: 'img/fama-' + { daily: 'reto', league: 'liga', wall: 'muro' }[tab] + '.webp', alt: '', width: 1760, height: 600 }));
+  for (const { x, y, color } of robots) {
+    const robot = Object.assign(el('img', 'neo'), { src: neoFile(color), alt: '' });
+    robot.style.left = x + '%';
+    robot.style.bottom = y + '%';
+    scene.append(robot);
+  }
+  scene.append(...over);
+  return scene;
 }
 
 // --- Alias y frase: nadie aparece sin haberlo elegido ---
 function fameCard(card) {
-  const box = el('section', 'fameCard');
-  if (!card.alias) { box.append(fameForm(card)); return box; }
-  const row = el('div', 'fameAs');
-  row.append(el('b', '', fama('as', card.alias)), button('llano', card.finished && !card.phrase ? fama('sign') : fama('edit'), () => box.replaceChildren(fameForm(card))));
-  box.append(row);
-  if (card.hidden) box.append(el('p', 'gateNote bad', fama('hidden')));
-  return box;
+  const text = el('p'), open = label => button(card.alias ? 'llano' : 'bloque principal', label, () => { $('fameFoot').replaceChildren(fameForm(card)); $('fameFoot').querySelector('input').focus(); });
+  text.append(el('b', '', card.alias ? fama('as', card.alias) : fama('joinTitle')));
+  if (card.hidden) text.append(el('span', 'gateNote bad', fama('hidden')));
+  return [neoFace(myPaint()), text, open(fama(!card.alias ? 'join' : card.finished && !card.phrase ? 'sign' : 'edit'))];
 }
 function fameForm(card) {
   const form = el('form', 'fameForm'), note = el('p', 'gateNote bad'), actions = el('div', 'fameActions');
@@ -83,81 +108,136 @@ function fameForm(card) {
   };
   const submit = el('button', 'bloque principal', fama(card.alias ? 'save' : 'join'));
   actions.append(submit);
-  if (card.alias) actions.append(button('bloque', fama('cancel'), () => drawFame()), button('llano', fama('leave'), () => send('', '')));
+  actions.append(button('bloque', fama('cancel'), () => $('fameFoot').replaceChildren(...fameCard(card))));
+  if (card.alias) actions.append(button('llano', fama('leave'), () => send('', '')));
   form.onsubmit = event => { event.preventDefault(); send(alias.value, phrase ? phrase.value : card.phrase); };
   form.append(note, actions);
   return form;
 }
 
-// --- Muro ---
-// La cara de NEO, con la pintura de cada jugador.
-function neoFace(paint) {
-  const face = el('span', 'neoFace');
-  face.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2" stroke="#7A9C89" stroke-width="2"/><rect x="3" y="5" width="18" height="16" rx="4" fill="' + (paints[paint] || paints[0]) + '"/><rect x="6" y="9" width="12" height="7" rx="2" fill="#182A14"/><path d="M9.5 11v3M14.5 11v3" stroke="#C7EB83" stroke-width="2"/></svg>';
-  return face;
-}
-async function drawWall(card) {
-  const rows = await ask('fame_wall'), body = [el('p', 'muted', fama('wallIntro'))];
-  if (!card.finished) body.push(el('p', 'lessonBranch', fama('wallLocked')));
-  else if (card.alias && card.wait) body.push(el('p', 'lessonBranch', fama('wallWait', Math.ceil(card.wait / 60))));
-  if (!rows.length) return [...body, el('p', '', fama('wallEmpty'))];
-  const list = el('ol', 'wall');
-  list.append(...rows.map(row => {
-    const item = el('li', row.me ? 'me' : ''), text = el('div'), head = el('div', 'wallHead');
-    head.append(el('b', '', row.alias), el('small', '', new Date(row.at).toLocaleDateString(I18n.lang, { dateStyle: 'medium' })));
-    text.append(head);
-    if (row.phrase) text.append(el('p', '', row.phrase));
-    text.append(el('small', '', '⭐ ' + row.stars + '/' + missions.length * 3 + (row.streak > 1 ? ' · ' + fama('streak', row.streak) : '')));
-    item.append(el('span', 'wallPlace', '#' + row.place), neoFace(row.paint), text);
-    return item;
-  }));
-  return [...body, list];
-}
-
 // --- Tablas del reto y de la liga ---
-function fameTable(heads, rows) {
-  const table = el('table', 'fameTable'), top = el('tr'), body = el('tbody'), head = el('thead');
+// groups: [{ title, className, rows }]. La fila propia se queda siempre a la vista (ver .fameTable .me).
+function fameTable(heads, groups) {
+  const table = el('table', 'fameTable'), top = el('tr'), head = el('thead');
   top.append(...heads.map(text => { const th = el('th', '', text); th.scope = 'col'; return th; }));
   head.append(top);
-  body.append(...rows.map(({ me, cells }) => {
-    const row = el('tr', me ? 'me' : '');
-    if (me) row.setAttribute('aria-current', 'true');
-    row.append(...cells.map(cell => { const td = el('td'); td.append(cell); return td; }));
-    return row;
+  table.append(head, ...groups.filter(g => g.rows.length).map(({ title, className, rows }) => {
+    const body = el('tbody', className);
+    if (title) {
+      const row = el('tr', 'zone'), th = el('th', '', title);
+      th.colSpan = heads.length;
+      th.scope = 'rowgroup';
+      row.append(th);
+      body.append(row);
+    }
+    body.append(...rows.map(({ me, cells }) => {
+      const row = el('tr', me ? 'me' : '');
+      if (me) row.setAttribute('aria-current', 'true');
+      row.append(...cells.map(cell => { const td = el('td'); td.append(cell); return td; }));
+      return row;
+    }));
+    return body;
   }));
-  table.append(head, body);
   return table;
 }
 const dayBefore = (day, n) => new Date(Date.parse(day) - n * 864e5).toISOString().slice(0, 10);
+// Quién va en cada escalón. Puede faltar un puesto (alguien sin alias) o repetirse (un empate).
+function podium(rows) {
+  const steps = [null, null, null];
+  let free = 0;
+  for (const row of rows) {
+    const at = Math.max(free, row.place - 1);
+    if (at > 2) break;
+    steps[at] = row;
+    free = at + 1;
+  }
+  return steps;
+}
+const STEPS = [{ x: 50, y: 37 }, { x: 23.7, y: 27.5 }, { x: 76.3, y: 20 }];
 async function drawDailyBoard() {
   const data = await ask('daily_board', { p_day: dayBefore(today(), fame.day) }), days = el('div', 'fameDays');
   days.append(...['today', 'yesterday'].map((key, i) => {
-    const b = button('llano', fama(key), () => { fame.day = i; drawFame(); });
+    const b = button('', fama(key), () => { fame.day = i; drawFame(); });
     b.setAttribute('aria-pressed', i === fame.day);
     return b;
   }));
-  const body = [days, el('p', 'muted', fama('dailyIntro'))];
-  if (data.mine) body.push(el('p', 'lessonBranch', fama('dailyMine', data.mine.place, data.total, data.mine.ticks, data.mine.lines)));
-  else if (!fame.day) body.push(el('p', 'lessonBranch', fama('dailyNone')));
-  if (data.rows.length) body.push(fameTable([fama('place'), fama('player'), fama('ticks'), fama('lines')], data.rows.map(r => ({ me: r.me, cells: [r.place, r.alias, r.ticks, r.lines] }))));
-  else if (!data.total) body.push(el('p', '', fama('dailyEmpty')));
+  const steps = podium(data.rows), rest = data.rows.filter(r => !steps.includes(r)), best = data.rows[0]?.ticks;
+  const robots = steps.flatMap((row, i) => row ? [{ ...STEPS[i], color: row.me ? myPaint() : 0 }] : []);
+  const body = [fameScene('daily', robots, days)];
+  if (data.total) {
+    const list = el('ol', 'podium');
+    list.append(...steps.map((row, i) => {
+      const item = el('li', row?.me ? 'me' : '');
+      if (!row) { item.append(el('span', 'muted', fama(data.total > i ? 'noAlias' : 'free'))); return item; }
+      const ticks = el('span');
+      ticks.append(el('strong', '', row.ticks), ' ' + fama('ticks').toLowerCase());
+      item.append(el('b', '', row.alias), ticks, el('small', '', row.lines + ' ' + fama('lines').toLowerCase() + (row.place <= i ? ', ' + fama('tie', row.place) : '')));
+      return item;
+    }));
+    body.push(list);
+  }
+  body.push(el('p', 'fameNote', data.mine ? fama('dailyMine', data.mine.place, data.total, data.mine.ticks, data.mine.lines) : fama(fame.day ? data.total ? 'dailyIntro' : 'dailyEmpty' : 'dailyNone')));
+  if (rest.length) body.push(fameTable([fama('place'), fama('player'), fama('ticks'), fama('lines')], [{ rows: rest.map(r => {
+    const ticks = el('span');
+    ticks.append(el('small', '', '+' + (r.ticks - best)), r.ticks);
+    return { me: r.me, cells: [r.place, r.alias, ticks, r.lines] };
+  }) }]));
+  if (data.mine || !fame.day) body.push(el('p', 'fameNote muted', fama('dailyIntro')));
   return body;
 }
-const tierName = tier => TIER_ICONS[tier - 1] + ' ' + fama('tiers.' + (tier - 1));
 async function drawLeague(card) {
-  const data = await ask('league_board'), hours = Math.max(0, Math.floor((Date.parse(data.ends) - Date.now()) / 36e5));
-  const head = el('div', 'leagueHead');
-  head.append(el('h3', '', TIER_ICONS[data.tier - 1] + ' ' + fama('tier', fama('tiers.' + (data.tier - 1)))), el('span', 'muted', fama('ends', Math.floor(hours / 24), hours % 24)));
-  const body = [head, el('p', 'muted', fama('leagueIntro'))], { last } = data;
-  if (last) body.push(el('p', 'lessonBranch', fama(last.moved > 0 ? 'lastUp' : last.moved < 0 ? 'lastDown' : 'lastSame', last.place, last.size)));
-  if (!data.rows.some(r => r.me) && !card.hidden) body.push(el('p', 'lessonBranch', fama(card.alias ? 'leagueStart' : 'leagueJoin')));
-  if (card.alias && data.rows.length) body.push(fameTable([fama('place'), fama('player'), fama('points'), ''], data.rows.map(r => {
-    const name = el('span');
-    // En un grupo que mezcla divisiones se dice la de cada uno.
-    name.append(r.alias, el('small', '', ' ' + tierName(r.tier)));
-    return { me: r.me, cells: [r.place, name, r.points, el('span', r.moved > 0 ? 'goesUp' : 'goesDown', r.moved > 0 ? '▲ ' + fama('up') : r.moved < 0 ? '▼ ' + fama('down') : '')] };
-  })));
+  const data = await ask('league_board'), hours = Math.max(0, Math.floor((Date.parse(data.ends) - Date.now()) / 36e5)), { last, rows, tier } = data;
+  const tiers = el('ol', 'tiers'), head = el('div', 'leagueHead'), text = el('div');
+  tiers.append(...[1, 2, 3, 4, 5].map(n => {
+    const item = el('li', n === tier ? 'now' : n > tier ? 'later' : '', fama('tiers.' + (n - 1)));
+    if (n === tier) item.setAttribute('aria-current', 'true');
+    return item;
+  }));
+  text.append(el('h3', '', fama('tier', fama('tiers.' + (tier - 1)))));
+  if (last) text.append(el('p', 'muted', fama(last.moved > 0 ? 'lastUp' : last.moved < 0 ? 'lastDown' : 'lastSame', last.place, last.size)));
+  head.append(text, el('span', 'ends', fama('ends', Math.floor(hours / 24), hours % 24)));
+  // NEO espera en el bancal de su división, a la derecha del cultivo.
+  const body = [fameScene('league', [{ x: 13.3 + 20.2 * (tier - 1), y: 17 + 6.1 * (tier - 1), color: myPaint() }]), tiers, head];
+  if (!rows.some(r => r.me) && !card.hidden) body.push(el('p', 'fameNote', fama(card.alias ? 'leagueStart' : 'leagueJoin')));
+  if (card.alias && rows.length) {
+    const most = Math.max(1, ...rows.map(r => r.points)), moving = rows.some(r => r.moved);
+    const zone = (moved, key, className) => ({ title: moving && fama(key), className, rows: rows.filter(r => r.moved === moved).map(r => {
+      const name = el('span', '', r.alias), points = el('span', 'points'), bar = el('i');
+      // En un grupo que mezcla divisiones se dice la de quien no comparte la propia.
+      if (r.tier !== tier) name.append(el('small', '', fama('tiers.' + (r.tier - 1))));
+      bar.style.setProperty('--part', 100 * r.points / most + '%');
+      points.append(bar, el('b', '', r.points));
+      return { me: r.me, cells: [r.place, name, points] };
+    }) });
+    body.push(fameTable([fama('place'), fama('player'), fama('points')], [zone(1, 'up', 'goesUp'), zone(0, 'stay', ''), zone(-1, 'down', 'goesDown')]));
+  }
+  body.push(el('p', 'fameNote muted', fama('leagueIntro')));
   return body;
+}
+
+// --- Muro ---
+async function drawWall(card) {
+  const rows = await ask('fame_wall'), front = rows.slice(0, 7), mine = rows.find(r => r.me);
+  // Posan los últimos en llegar, y siempre quien mira si está en el muro.
+  if (mine && !front.includes(mine)) front[3] = mine;
+  const robots = front.map((row, i) => ({ x: 50 + (i - (front.length - 1) / 2) * 12.6, y: i % 2 ? 11 : 6, color: row.paint })).sort((a, b) => b.y - a.y);
+  const body = [fameScene('wall', robots), el('p', 'fameNote', fama('wallIntro'))];
+  if (!card.finished) body.push(el('p', 'fameNote muted', fama('wallLocked')));
+  else if (card.alias && card.wait) body.push(el('p', 'fameNote muted', fama('wallWait', Math.ceil(card.wait / 60))));
+  if (!rows.length) return [...body, el('p', 'fameNote', fama('wallEmpty'))];
+  const list = el('ol', 'wall');
+  list.append(...rows.map(row => {
+    const item = el('li', row.me ? 'me' : ''), text = el('div'), facts = el('div', 'wallFacts'), stars = el('span', 'wallStars'), star = el('i');
+    text.append(el('b', '', row.alias));
+    if (row.phrase) text.append(el('p', '', row.phrase));
+    star.innerHTML = Iconos.interfaz.estrella;
+    stars.append(star, row.stars + '/' + missions.length * 3);
+    if (row.streak > 1) stars.append(el('small', '', fama('streak', row.streak)));
+    facts.append(stars, el('small', '', new Date(row.at).toLocaleDateString(I18n.lang, { dateStyle: 'medium' })));
+    item.append(el('span', 'wallPlace', row.place), neoFace(row.paint), text, facts);
+    return item;
+  }));
+  return [...body, list];
 }
 
 // --- Comparación con los demás, sin nombres ---

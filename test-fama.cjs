@@ -15,7 +15,7 @@ assert.deepEqual(clean({ mark: { day: '2026-12-30', ticks: 200, lines: 9, extra:
 for (const mark of [null, {}, { day: 'hoy', ticks: 1, lines: 1 }, { day: '2026-12-30', ticks: 0, lines: 1 }]) assert.equal(clean({ mark }).mark, null);
 
 // --- Funciones de la interfaz que no tocan la página ---
-const { histogramBins, bestMarks, bestDaily, dayBefore } = vm.runInNewContext(fs.readFileSync('./src/fama.js', 'utf8') + '\n({ histogramBins, bestMarks, bestDaily, dayBefore })', { Cloud: {} });
+const { histogramBins, bestMarks, bestDaily, dayBefore, podium } = vm.runInNewContext(fs.readFileSync('./src/fama.js', 'utf8') + '\n({ histogramBins, bestMarks, bestDaily, dayBefore, podium })', { Cloud: {} });
 const plain = value => JSON.parse(JSON.stringify(value));
 assert.deepEqual(plain(bestMarks(null, 10, 4)), [10, 4]);
 assert.deepEqual(plain(bestMarks([10, 4], 8, 6)), [8, 4]);
@@ -26,6 +26,12 @@ assert.equal(bestDaily(first, { day, ticks: 100, lines: 8 }).lines, 8);
 assert.equal(bestDaily(first, { day: '2026-12-31', ticks: 900, lines: 30 }).ticks, 900);
 assert.equal(bestDaily(null, first), first);
 assert.equal(dayBefore('2027-01-01', 1), '2026-12-31');
+const steps = (...places) => plain(podium(places.map(place => ({ place })))).map(r => r && r.place);
+assert.deepEqual(steps(1, 2, 3, 4), [1, 2, 3]);
+assert.deepEqual(steps(), [null, null, null]);
+assert.deepEqual(steps(2, 5), [null, 2, null], 'el primero no tiene alias');
+assert.deepEqual(steps(1, 1, 3), [1, 1, 3], 'empate');
+assert.deepEqual(steps(1, 1, 1, 1), [1, 1, 1]);
 
 for (const [data, mine] of [[[[6, 5]], 6], [[[6, 3], [7, 1], [40, 1]], 7], [[[10, 50], [20, 48], [5000, 2]], 10], [[[3, 1], [900, 4]], 900], [[[8, 4], [9, 1]], 5]]) {
   const h = histogramBins(data, mine), total = data.reduce((n, [, players]) => n + players, 0);

@@ -7,7 +7,7 @@
       ui: { fame: 'Clasificación', compare: 'Comparar', dailyBoard: 'Ver la tabla' },
       cloud: { col_alias: 'Alias y frase', hideDo: 'Retirar de la clasificación', showDo: 'Devolver a la clasificación', isHidden: 'Retirado de la clasificación' },
       fama: {
-        wall: 'Muro de la fama', daily: 'Reto de hoy', league: 'Liga',
+        wall: 'Muro de la fama', daily: 'Reto diario', league: 'Liga',
         guest: 'Entra con tu cuenta para ver la clasificación y aparecer en ella.',
         error: 'No se ha podido cargar.', retry: 'Reintentar',
         joinTitle: 'Aparece en la clasificación', joinText: 'Los jugadores con cuenta verán tu alias, tus marcas del reto y tus puntos de la liga. Si acabas la campaña, también tu frase, tus estrellas, tu racha y el color de tu NEO. Mejor no uses tu nombre real. Puedes salir cuando quieras.',
@@ -22,7 +22,7 @@
         tiers: ['Semilla', 'Brote', 'Girasol', 'Calabaza', 'Calabaza de oro'], tier: 'División {0}',
         leagueIntro: 'Cada estrella nueva da 5 puntos, hasta 100 a la semana. Cada reto diario da 20, y hasta 10 más si gastas menos ciclos que los demás.', ends: 'Termina en {0} d {1} h',
         leagueJoin: 'Elige un alias para competir.', leagueStart: 'Consigue una estrella nueva o gana el reto de hoy para entrar en la liga de esta semana.',
-        up: 'Sube', down: 'Baja', lastUp: 'La semana pasada quedaste en el puesto {0} de {1} y subiste de división.', lastDown: 'La semana pasada quedaste en el puesto {0} de {1} y bajaste de división.', lastSame: 'La semana pasada quedaste en el puesto {0} de {1}.',
+        up: 'Suben de división', stay: 'Siguen en su división', down: 'Bajan de división', free: 'Puesto libre', noAlias: 'Jugador sin alias', tie: 'empate en el puesto {0}', lastUp: 'La semana pasada quedaste en el puesto {0} de {1} y subiste de división.', lastDown: 'La semana pasada quedaste en el puesto {0} de {1} y bajaste de división.', lastSame: 'La semana pasada quedaste en el puesto {0} de {1}.',
         compareTitle: 'Tu programa y los demás', few: 'Aún no hay bastantes jugadores para comparar: {0} de 5.', best: 'Nadie lo ha hecho con menos.', beats: 'Mejor que el {0} % de los jugadores.', you: 'Tú: {0}', bar: '{0}: {1} jugadores'
       }
     },
@@ -30,7 +30,7 @@
       ui: { fame: 'Leaderboards', compare: 'Compare', dailyBoard: 'See the table' },
       cloud: { col_alias: 'Alias and phrase', hideDo: 'Remove from the leaderboards', showDo: 'Return to the leaderboards', isHidden: 'Removed from the leaderboards' },
       fama: {
-        wall: 'Hall of fame', daily: 'Today’s challenge', league: 'League',
+        wall: 'Hall of fame', daily: 'Daily challenge', league: 'League',
         guest: 'Sign in to see the leaderboards and appear on them.',
         error: 'It could not be loaded.', retry: 'Try again',
         joinTitle: 'Appear on the leaderboards', joinText: 'Players with an account will see your alias, your challenge results and your league points. If you finish the campaign, also your phrase, your stars, your streak and the colour of your NEO. Better not to use your real name. You can leave whenever you like.',
@@ -45,7 +45,7 @@
         tiers: ['Seed', 'Sprout', 'Sunflower', 'Pumpkin', 'Golden pumpkin'], tier: '{0} division',
         leagueIntro: 'Each new star gives 5 points, up to 100 a week. Each daily challenge gives 20, and up to 10 more if you use fewer cycles than the others.', ends: 'Ends in {0} d {1} h',
         leagueJoin: 'Choose an alias to compete.', leagueStart: 'Earn a new star or win today’s challenge to join this week’s league.',
-        up: 'Goes up', down: 'Goes down', lastUp: 'Last week you finished in place {0} of {1} and went up a division.', lastDown: 'Last week you finished in place {0} of {1} and went down a division.', lastSame: 'Last week you finished in place {0} of {1}.',
+        up: 'Going up a division', stay: 'Staying in their division', down: 'Going down a division', free: 'Open spot', noAlias: 'Player without an alias', tie: 'tied for place {0}', lastUp: 'Last week you finished in place {0} of {1} and went up a division.', lastDown: 'Last week you finished in place {0} of {1} and went down a division.', lastSame: 'Last week you finished in place {0} of {1}.',
         compareTitle: 'Your program and the others', few: 'There are not enough players to compare yet: {0} of 5.', best: 'Nobody has done it with fewer.', beats: 'Better than {0}% of players.', you: 'You: {0}', bar: '{0}: {1} players'
       }
     },
@@ -68,7 +68,7 @@
         tiers: ['Graine', 'Pousse', 'Tournesol', 'Citrouille', 'Citrouille d’or'], tier: 'Division {0}',
         leagueIntro: 'Chaque nouvelle étoile donne 5 points, jusqu’à 100 par semaine. Chaque défi du jour en donne 20, et jusqu’à 10 de plus si tu utilises moins de cycles que les autres.', ends: 'Fin dans {0} j {1} h',
         leagueJoin: 'Choisis un pseudo pour participer.', leagueStart: 'Gagne une nouvelle étoile ou réussis le défi du jour pour entrer dans la ligue de cette semaine.',
-        up: 'Monte', down: 'Descend', lastUp: 'La semaine dernière, tu as fini à la place {0} sur {1} et tu es monté d’une division.', lastDown: 'La semaine dernière, tu as fini à la place {0} sur {1} et tu es descendu d’une division.', lastSame: 'La semaine dernière, tu as fini à la place {0} sur {1}.',
+        up: 'Montent d’une division', stay: 'Restent dans leur division', down: 'Descendent d’une division', free: 'Place libre', noAlias: 'Joueur sans alias', tie: 'à égalité à la place {0}', lastUp: 'La semaine dernière, tu as fini à la place {0} sur {1} et tu es monté d’une division.', lastDown: 'La semaine dernière, tu as fini à la place {0} sur {1} et tu es descendu d’une division.', lastSame: 'La semaine dernière, tu as fini à la place {0} sur {1}.',
         compareTitle: 'Ton programme et les autres', few: 'Il n’y a pas encore assez de joueurs pour comparer : {0} sur 5.', best: 'Personne n’a fait avec moins.', beats: 'Mieux que {0} % des joueurs.', you: 'Toi : {0}', bar: '{0} : {1} joueurs'
       }
     },
@@ -76,7 +76,7 @@
       ui: { fame: 'Classificações', compare: 'Comparar', dailyBoard: 'Ver a tabela' },
       cloud: { col_alias: 'Alcunha e frase', hideDo: 'Retirar das classificações', showDo: 'Devolver às classificações', isHidden: 'Retirado das classificações' },
       fama: {
-        wall: 'Mural da fama', daily: 'Desafio de hoje', league: 'Liga',
+        wall: 'Mural da fama', daily: 'Desafio diário', league: 'Liga',
         guest: 'Entra com a tua conta para veres as classificações e apareceres nelas.',
         error: 'Não foi possível carregar.', retry: 'Tentar de novo',
         joinTitle: 'Aparece nas classificações', joinText: 'Os jogadores com conta verão a tua alcunha, os teus resultados do desafio e os teus pontos da liga. Se acabares a campanha, também a tua frase, as tuas estrelas, a tua série e a cor do teu NEO. É melhor não usares o teu nome verdadeiro. Podes sair quando quiseres.',
@@ -91,7 +91,7 @@
         tiers: ['Semente', 'Rebento', 'Girassol', 'Abóbora', 'Abóbora de ouro'], tier: 'Divisão {0}',
         leagueIntro: 'Cada estrela nova dá 5 pontos, até 100 por semana. Cada desafio diário dá 20, e até mais 10 se gastares menos ciclos do que os outros.', ends: 'Termina em {0} d {1} h',
         leagueJoin: 'Escolhe uma alcunha para competires.', leagueStart: 'Consegue uma estrela nova ou ganha o desafio de hoje para entrares na liga desta semana.',
-        up: 'Sobe', down: 'Desce', lastUp: 'Na semana passada ficaste no lugar {0} de {1} e subiste de divisão.', lastDown: 'Na semana passada ficaste no lugar {0} de {1} e desceste de divisão.', lastSame: 'Na semana passada ficaste no lugar {0} de {1}.',
+        up: 'Sobem de divisão', stay: 'Continuam na sua divisão', down: 'Descem de divisão', free: 'Lugar livre', noAlias: 'Jogador sem alcunha', tie: 'empate no lugar {0}', lastUp: 'Na semana passada ficaste no lugar {0} de {1} e subiste de divisão.', lastDown: 'Na semana passada ficaste no lugar {0} de {1} e desceste de divisão.', lastSame: 'Na semana passada ficaste no lugar {0} de {1}.',
         compareTitle: 'O teu programa e os outros', few: 'Ainda não há jogadores suficientes para comparar: {0} de 5.', best: 'Ninguém o fez com menos.', beats: 'Melhor do que {0} % dos jogadores.', you: 'Tu: {0}', bar: '{0}: {1} jogadores'
       }
     }
