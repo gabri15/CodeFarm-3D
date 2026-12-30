@@ -26,6 +26,7 @@ const migrated = !!old?.research;
 const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint } : readSave(SAVE_KEY));
 let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat, toured, lab, marks, mark } = saved;
 let earned = new Set(saved.achievements);
+let { coded } = saved;
 let research = new Research(saved.research);
 let yard = new Market.Yard(saved.yard, stats.byType);
 // Reto diario o de El Laboratorio (laboratorio_ui.js) en curso, o null en la campaña.
@@ -60,7 +61,7 @@ const editor = new CodeEditor({
 });
 
 function save() {
-  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint, hat, toured, lab, marks, mark, yard: yard.json(), research: research.json() });
+  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], coded, paint, hat, toured, lab, marks, mark, yard: yard.json(), research: research.json() });
   write(SAVE_KEY, text);
   Cloud.saved(text);
 }
@@ -192,23 +193,24 @@ function showToast(icon, kind, name, description) {
 }
 function checkAchievements(error = null) {
   checkVip();
-  const state = { farm, stats, stars, completed: completed(), research, error, yard };
+  const state = { farm, stats, stars, completed: completed(), research, error, yard, visited: secret.visited };
   const fresh = achievements.filter(a => !earned.has(a.id) && a.check(state));
   if (!fresh.length) return;
   for (const a of fresh) { earned.add(a.id); toast(a); log(ui('achievement') + ': ' + t('achievement.' + a.id + '.0'), 'logok'); }
   sound.play('achievement');
   drawTrophies();
   save();
+  for (const a of fresh) reveal(a.id);
 }
 function drawTrophies() {
   $('trophyCount').textContent = earned.size + '/' + achievements.length;
   $('trophyList').replaceChildren(...achievements.map(a => {
     const has = earned.has(a.id);
     const row = el('div', 'trophy' + (has ? '' : ' missing'));
-    const [name, description, how] = t('achievement.' + a.id);
+    const [title, description, how] = t('achievement.' + a.id), name = a.secret && !has ? '???' : title;
     const body = el('div');
     body.append(el('b', '', name), el('p', has ? '' : 'how', has ? description : how));
-    row.append(el('span', '', a.icon), body);
+    row.append(el('span', '', a.secret && !has ? '❓' : a.icon), body);
     if (!has) {
       // La pista aparece al pasar el ratón, con el teclado o al tocar el candado.
       const lock = el('button', 'lock', '🔒');
@@ -311,6 +313,7 @@ $('acceptNew').onclick = () => {
   research = new Research();
   ({ unlocked, stars, codes, briefed, seen, stats, paint, hat, lab, marks, mark } = sanitizeSave(null));
   yard = new Market.Yard({}, stats.byType);
+  coded = secret.visited = false;
   drawLook();
   earned = new Set();
   pending = null;
@@ -341,7 +344,7 @@ function drawPerks() {
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', i === paint);
     // Elegir un color vuelve al aspecto clásico.
-    b.onclick = () => { paint = i; yard.skin = false; save(); drawPerks(); drawLook(); };
+    b.onclick = () => { paint = i; yard.skin = coded = false; save(); drawPerks(); drawLook(); };
     return b;
   }));
   $('hatRow').hidden = !research.has('hats');
@@ -770,6 +773,7 @@ updateCompass();
 drawLanguage();
 loadLevel(level);
 drawLook();
+startSecrets();
 checkAchievements();
 if (!toured) startTour();
 say('hello', { mood: 'wave', seconds: 4 });

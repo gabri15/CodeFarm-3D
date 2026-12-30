@@ -71,7 +71,7 @@
       this.perks = perks;
       this.size = mission.size;
       this.random = generator(mission.seed ?? level * 97 + 13);
-      Object.assign(this, { x: 0, z: 0, ticks: 0, harvested: 0, planted: 0, fails: 0, spoiled: 0, bumps: 0, giant: 0, sorted: 0, last: '', event: null, direction: 'Este', onTime: null, ended: false });
+      Object.assign(this, { x: 0, z: 0, ticks: 0, harvested: 0, planted: 0, fails: 0, spoiled: 0, bumps: 0, giant: 0, sorted: 0, last: '', path: '', event: null, direction: 'Este', onTime: null, ended: false });
       this.byType = Object.fromEntries(Object.keys(crops).map(type => [type, 0]));
       this.sown = new Set();
       this.measured = [];
@@ -162,7 +162,7 @@
     mover(direction) {
       const next = this.beside(direction);
       this.direction = I18n.canonical.directions[direction] || direction;
-      if (next) { [this.x, this.z] = next; this.emit('move', 'move', {}, I18n.direction(this.direction)); }
+      if (next) { [this.x, this.z] = next; this.path = (this.path + this.direction[0]).slice(-8); this.emit('move', 'move', {}, I18n.direction(this.direction)); }
       else { this.bumps++; this.emit('bump', 'bump'); }
       // El barro frena: entrar en la casilla cuesta más ciclos.
       this.tick(next && this.mission.mud ? this.mission.mud[this.index()] : 1);

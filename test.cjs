@@ -291,6 +291,15 @@ const state = { farm: null, stats: { runs: 0, harvested: 0, byType: {} }, stars:
 assert.deepEqual(achievements.filter(a => a.check(state)).map(a => a.id), []);
 const done = { ...state, stars: missions.map(() => 7), completed: new Set(missions.keys()) };
 for (const id of ['maze', 'campaign', 'stars75', 'perfect']) assert.ok(achievements.find(a => a.id === id).check(done), id);
+// Secretos: el programa los descubre al escribir o al moverse.
+const found = code => achievements.filter(a => a.secret && a.check({ ...state, farm: run(code).farm })).map(a => a.id);
+for (const words of ['Despierta, NEO', 'Wake up, Neo!', 'Réveille-toi, NEO…', 'acorda neo']) assert.deepEqual(found('print("' + words + '")'), ['matrix'], words);
+assert.deepEqual(found('print(6 * 7)'), ['answer']);
+assert.deepEqual(found('print(420)'), []);
+const konami = ['Norte', 'Norte', 'Sur', 'Sur', 'Oeste', 'Este', 'Oeste', 'Este'].map(d => 'mover(' + d + ')');
+assert.deepEqual(found(['mover(Este)', ...konami].join('\n')), ['konami']);
+assert.deepEqual(found(konami.slice(1).join('\n')), []);
+assert.deepEqual([{ coded: true }, { coded: true, achievements: ['matrix'] }].map(d => sanitizeSave(d).coded), [false, true]);
 console.log('Estrellas y logros: OK');
 
 // --- Autocompletado ---

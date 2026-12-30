@@ -593,3 +593,8 @@ ol.wall{list-style:none;margin:var(--e2) var(--e4) 0}
 .bars i:hover b{background:var(--musgo)}
 .bars .mine b{background:var(--oro)}
 .barsAxis{display:flex;justify-content:space-between;color:var(--musgo);font-size:13px;font-variant-numeric:tabular-nums}
+
+/* ---------- NEO despierta (secreto.js) ---------- */
+#awaken{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#020a05;overflow:hidden;cursor:pointer}
+#awaken canvas{position:absolute;inset:0;width:100%;height:100%}
+#awaken p{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;font:700 clamp(26px,5vw,60px)/1.2 var(--mono);color:#dcffe6;text-shadow:0 0 18px #2bff77;background:radial-gradient(ellipse at center,rgba(2,10,5,.92) 20%,transparent 70%)}

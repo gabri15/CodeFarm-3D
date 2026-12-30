@@ -222,7 +222,7 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 
 👑 **Bandera VIP:** la máxima distinción. Exige las 75 estrellas y ganar 7 retos diarios seguidos.
 
-🏠 La bandera de [ESALAB](https://esalab.es) ondea en el tejado del granero.
+🏠 La bandera de [ESALAB](https://esalab.es) ondea en el tejado del granero. Al pulsarla se abre su web.
 
 ## 📅 Reto diario
 

@@ -41,7 +41,8 @@ function watchIdle() {
 
 // --- Aspecto ---
 function drawLook() {
-  view?.setSkin(yard.skin);
+  view?.setSkin(yard.skin && !coded);
+  view?.setCode(coded);
   view?.setFlag(yard.shownFlag);
   view?.setDecor([...yard.placed]);
 }
@@ -87,12 +88,12 @@ function itemCard({ id, icon, cost }) {
   return card;
 }
 function skinCard(champion) {
-  const locked = champion && !yard.champion, on = yard.skin === champion;
+  const locked = champion && !yard.champion, on = !coded && yard.skin === champion;
   const card = shopCard(champion ? '🌟' : '🤖', ui(champion ? 'skinChampion' : 'skinClassic'), champion ? ui('skinText') : ui('color') + ' · ' + t('paints.' + (research.has('paint') ? paint : 0)), on ? 'has' : '');
   const button = el('button', '', locked ? '🔒 ' + ui('skinLocked') : on ? '✓' : ui('putOut'));
   button.style.whiteSpace = 'normal';
   button.disabled = locked || on;
-  button.onclick = () => { yard.skin = champion; save(); drawShop(); drawLook(); if (champion) say('champion', { mood: 'wave', force: true }); };
+  button.onclick = () => { yard.skin = champion; coded = false; save(); drawShop(); drawLook(); if (champion) say('champion', { mood: 'wave', force: true }); };
   card.append(button);
   return card;
 }
@@ -125,7 +126,7 @@ function drawShop() {
   if (!stock.length) $('pantry').append(el('p', 'muted', ui('pantryEmpty')));
   $('shopFarm').replaceChildren(...Market.items.filter(i => i.group === 'farm').map(itemCard));
   $('shopNeo').replaceChildren(...Market.items.filter(i => i.group === 'neo').map(itemCard));
-  $('shopSkins').replaceChildren(skinCard(false), skinCard(true));
+  $('shopSkins').replaceChildren(skinCard(false), skinCard(true), codeCard());
   $('shopFlags').replaceChildren(...['vip', ...Market.freeFlags, 'auto', ...Object.keys(Market.flags)].map(flagButton));
 }
 function openShop() {

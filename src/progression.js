@@ -72,6 +72,8 @@
   const total = stars => stars.reduce((sum, bits) => sum + starCount(bits || 0), 0);
   const sowed = type => s => !!s.farm?.sown.has(type);
   const done = id => s => s.completed.has(missions.findIndex(m => m.id === id));
+  // Lo que NEO acaba de escribir con print, sin mayúsculas, tildes ni signos.
+  const said = s => s.farm?.event?.type === 'print' ? String(s.farm.last).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '') : '';
   const achievements = [
     { id: 'hello', icon: '👋', check: s => s.stats.runs > 0 },
     { id: 'oops', icon: '🩹', check: s => !!s.error },
@@ -102,7 +104,12 @@
     { id: 'flags', icon: '🚩', check: s => !!s.yard && Object.keys(flags).filter(f => s.yard.hasFlag(f)).length >= 5 },
     { id: 'daily', icon: '📅', check: s => (s.yard?.best || 0) >= 1 },
     { id: 'streak7', icon: '🔥', check: s => (s.yard?.best || 0) >= STREAK_GOAL },
-    { id: 'vip', icon: '💎', check: s => !!s.yard?.vip }
+    { id: 'vip', icon: '💎', check: s => !!s.yard?.vip },
+    // Secretos: salen como ??? hasta que se consiguen (secreto.js).
+    { id: 'matrix', icon: '🕶️', secret: true, check: s => /(despierta|wakeup|reveilletoi|acorda)neo/.test(said(s)) },
+    { id: 'konami', icon: '🎮', secret: true, check: s => s.farm?.path === 'NNSSOEOE' },
+    { id: 'answer', icon: '🌌', secret: true, check: s => said(s) === '42' },
+    { id: 'esalab', icon: '🔭', secret: true, check: s => !!s.visited }
   ];
 
   class Research {
@@ -197,6 +204,8 @@
       // Mejores marcas de cada misión superada, [ciclos, líneas], y del último reto diario.
       marks: missions.map((_, i) => { const m = list(data.marks)[i]; return stars[i] && Array.isArray(m) && m.length === 2 && m.every(v => Number.isInteger(v) && v > 0) ? m : null; }),
       mark: isObject(data.mark) && /^\d{4}-\d\d-\d\d$/.test(data.mark.day) && ['ticks', 'lines'].every(k => Number.isInteger(data.mark[k]) && data.mark[k] > 0) ? { day: data.mark.day, ticks: data.mark.ticks, lines: data.mark.lines } : null,
+      // NEO lleva el traje de código: solo si se ha descubierto.
+      coded: data.coded === true && list(data.achievements).includes('matrix'),
       // Ya ha visto la visita guiada.
       toured: data.toured === true,
       paint: Number.isInteger(data.paint) && data.paint >= 0 && data.paint < 6 ? data.paint : 0,
