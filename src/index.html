@@ -11,9 +11,13 @@
 <meta name="description" content="Juego educativo gratuito para aprender a programar en Python cultivando una granja 3D: 25 misiones, árbol de tecnologías y logros. En español, inglés, francés y portugués.">
 <link rel="stylesheet" href="sistema.css">
 </head>
-<body>
+<body class="cargando">
+<!-- Tapa la interfaz, aún sin textos ni granja, hasta que el juego está listo. -->
+<div class="carga" role="status">
+  <i></i>
+  <b>CodeFarm</b>
+</div>
 <div class="escena viewport">
-  <p class="cargando" data-t="loading"></p>
   <canvas id="farm" tabindex="0" data-label="farmLabel"></canvas>
   <div id="bubble" class="bubble" aria-hidden="true" hidden></div>
   <div id="cartel" class="cartel" role="status" hidden><i></i><b></b></div>
@@ -190,7 +194,14 @@
 // app.js lee la partida al cargarse: espera a que la cuenta esté lista. Los demás completan el juego, en este orden.
 Cloud.start(() => {
   const partes = [{ src: 'app.js' }, { src: 'arbol.js' }, { src: 'objetivo.js' }, { src: 'interfaz.js' }, { src: 'manual.js' }];
-  document.body.append(...partes.map(parte => Object.assign(document.createElement('script'), { async: false }, parte)));
+  const scripts = partes.map(parte => Object.assign(document.createElement('script'), { async: false }, parte));
+  // Con el último ya puesto, se destapa cuando la granja y las letras se pueden dibujar; si algo falla, a los 4 segundos.
+  const destapar = () => document.body.classList.remove('cargando');
+  scripts.at(-1).onload = scripts.at(-1).onerror = () => {
+    setTimeout(destapar, 4000);
+    Promise.all([document.fonts.ready, view?.scene?.whenReadyAsync()]).then(destapar);
+  };
+  document.body.append(...scripts);
 });
 </script>
 </body>

@@ -51,9 +51,22 @@ i:has(>.icono){display:inline-flex}
 .llano{color:var(--lima);font-size:13px;font-weight:700;min-height:28px;white-space:nowrap}
 .llano:hover{text-decoration:underline;text-underline-offset:3px}
 
+/* ---------- Carga: tapa todo menos la entrada con cuenta ---------- */
+.carga{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:var(--e5);background:var(--noche);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.cargando .carga{opacity:1;visibility:visible}
+.carga b{color:var(--crema);font-size:21px;font-weight:800}
+/* Dos bloques que saltan por turnos, con la luz y el canto de los botones */
+.carga i{--s:44px;--d:calc(.353*var(--s));display:flex;width:calc(var(--s) + var(--d));aspect-ratio:1}
+.carga i::before,.carga i::after{content:"";flex:1;clip-path:polygon(var(--d) 0,100% 0,100% calc(100% - var(--d)),calc(100% - var(--d)) 100%,0 100%,0 var(--d));background:conic-gradient(from -90deg at calc(100% - var(--d)) var(--d),var(--lima-alta) 135deg,var(--lima-canto) 0 270deg,var(--lima) 0)}
+.carga i::before{margin-right:calc(var(--d)/-2 - 1px)}
+.carga i::after{margin-left:calc(var(--d)/-2 - 1px)}
+.cargando .carga i::before,.cargando .carga i::after{animation:carga 1.2s infinite}
+.cargando .carga i::after{animation-delay:.6s}
+@keyframes carga{16.67%{transform:translateY(-14px)}33.33%{transform:translateY(14px)}0%,50%,100%{transform:none}}
+.cargando dialog:not(.gate),.cargando dialog:not(.gate)::backdrop{opacity:0}
+
 /* ---------- Escena ---------- */
 .escena{position:fixed;inset:0}
-.cargando{position:absolute;inset:0 0 40dvh;display:grid;place-content:center;color:var(--musgo)}
 .escena:has(#farm:focus-visible)::after{content:"";position:absolute;inset:4px;border:3px solid var(--crema);border-radius:var(--r2);pointer-events:none}
 canvas#farm{position:relative;width:100%;height:100%;display:block;outline:none;touch-action:none}
 #sceneError{position:absolute;inset:30% 10%;padding:var(--e5);border-radius:var(--r3);background:var(--bosque)}
