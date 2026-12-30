@@ -370,30 +370,16 @@ broken.win(days[6]);
 assert.deepEqual([broken.streak, broken.champion], [1, false]);
 console.log('Tienda y racha: OK');
 
-// --- Reto diario: el mismo para todos y siempre con solución ---
-const { challenge, templates } = require('./src/daily.js');
-const seenDaily = new Set();
-const complete = new Research({ owned: [...ids] });
-for (let d = 0; d < 400; d++) {
-  const day = dayKey(new Date(2026, 0, 1 + d));
-  const task = challenge(day);
-  seenDaily.add(task.template);
-  I18n.set(d % 2 ? 'en' : 'es');
-  const f = new Farm(task, complete.owned);
-  for (const _ of execute(complete.validate(parse(I18n.code(task.solution))), f));
-  f.ended = true;
-  assert.ok(f.complete && task.target > 0, day + ' ' + task.template + ' ' + f.progress + '/' + task.target);
-  assert.ok(!new Farm(task, complete.owned).complete);
-  // Solo depende de la fecha, y cambia de tipo de un día a otro.
-  assert.equal(JSON.stringify(challenge(day)), JSON.stringify(task));
-  assert.notEqual(challenge(dayKey(new Date(2026, 0, 2 + d))).template, task.template);
-}
+// --- Reto diario: textos de cada variante (los retos se juegan en test-granja.cjs) ---
+const { templates } = require('./src/daily.js');
 I18n.set('es');
-assert.equal(seenDaily.size, templates.length);
 for (const lang of ['es', 'en', 'fr', 'pt']) {
   I18n.set(lang);
-  for (const t of templates) for (const field of ['title', 'goal', 'idea']) assert.ok(I18n.t('daily.' + t.id + '.' + field).length > 5 && !I18n.t('daily.' + t.id + '.' + field).startsWith('daily.'), lang + t.id + field);
-  for (const t of templates) assert.ok(I18n.t('daily.' + t.id + '.steps').length === 3 && I18n.t('daily.' + t.id + '.hints').length === 2);
+  for (const t of templates) {
+    const texts = globalThis.Locales[lang].daily[t.id];
+    assert.ok(texts.title && texts.steps.length > 1 && texts.hints.length === 2, lang + t.id);
+    for (const field of ['goal', 'idea']) assert.ok(texts[field].length === t.variants && texts[field].every(s => s.length > 5), lang + t.id + field);
+  }
   for (const g of goods) assert.equal(I18n.t('goods.' + g.id).length, 2);
   for (const c of Object.keys(banners)) assert.equal(typeof I18n.t('flag.' + c), 'string');
 }

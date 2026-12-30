@@ -142,9 +142,11 @@ function makeChallenge() {
 }
 function dailyText(task, field) {
   if (task.lab) return labText(task, field);
-  const values = task.crop ? [t('crops.' + task.crop)] : task.values, key = 'daily.' + task.template + '.' + field;
+  const { values } = task, key = 'daily.' + task.template + '.' + field;
   if (field === 'c') return [ui('dailyCode')];
-  if (field === 'rule' || field === 'extra') return t('daily.' + task.template + '.idea', ...values);
+  if (field === 'rule' || field === 'extra') return dailyText(task, 'idea');
+  // Lo que se pide y su explicación dependen de la variante.
+  if (field === 'goal' || field === 'idea') return t(key + '.' + task.variant, ...values);
   const list = t(key);
   return Array.isArray(list) ? list.map((_, i) => t(key + '.' + i, ...values)) : t(key, ...values);
 }
@@ -156,13 +158,23 @@ function dailyBriefing(task) {
   if (task.lab) return labBriefing(task);
   const steps = el('ol');
   steps.append(...dailyText(task, 'steps').map(s => el('li', '', s)));
-  const body = [el('p', '', dailyText(task, 'idea')), el('h3', '', ui('steps')), steps, el('p', 'lessonBranch', ui('dailySame'))];
+  const body = [el('p', '', dailyText(task, 'idea')), el('h3', '', ui('dailyRules')), steps, el('p', 'lessonBranch', ui('dailyPlots', Daily.PLOTS)), el('p', 'muted', ui('dailySame'))];
   // Se explica lo que el jugador todavía no ha desbloqueado.
   const fresh = task.show.filter(id => !research.has(Progression.requirement[id]));
   if (fresh.length) body.push(commandTable(fresh));
   body.push(streakDots(el('div', 'dailyDots streakDots'), yard.streakOn(today())));
   if (!yard.champion) body.push(el('p', 'muted', ui('dailyRule', Market.STREAK_GOAL)));
   return { icon: '📅', kind: ui('daily'), title: dailyText(task, 'title'), body, brief: true };
+}
+// El programa vale si resuelve todas las parcelas del reto: devuelve la primera en la que falla, o null.
+function failingPlot(task, source) {
+  for (let plot = 0; plot < Daily.PLOTS; plot++) {
+    if (plot === task.plot) continue;
+    const other = Daily.challenge(task.day, plot), test = new Farm(other, everything.owned);
+    try { for (const _ of execute(everything.validate(parse(source)), test)); test.ended = true; } catch { return other; }
+    if (!test.complete) return other;
+  }
+  return null;
 }
 function drawDaily() {
   const day = today(), won = yard.won === day, streak = yard.streakOn(day), label = yard.champion ? ui('dailyBest', streak, yard.best) : ui('dailyStreak', streak, Market.STREAK_GOAL);

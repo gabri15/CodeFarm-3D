@@ -31,6 +31,8 @@
   function generator(seed) {
     return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
+  // Copia propia: parcela.js da la vuelta al norte de compass, y los muros se levantan siempre con el norte en la fila 0.
+  const plan = { Norte: [0, -1, 1], Este: [1, 0, 2], Sur: [0, 1, 4], Oeste: [-1, 0, 8] };
   // Muros de cada casilla como bits: norte 1, este 2, sur 4, oeste 8.
   function buildMaze(kind, size, random) {
     const walls = Array(size * size).fill(15);
@@ -40,8 +42,8 @@
     };
     if (kind === 'snake') {
       for (let z = 0; z < size; z++) {
-        for (let x = 0; x < size - 1; x++) open(x, z, compass.Este);
-        if (z < size - 1) open(z % 2 ? 0 : size - 1, z, compass.Sur);
+        for (let x = 0; x < size - 1; x++) open(x, z, plan.Este);
+        if (z < size - 1) open(z % 2 ? 0 : size - 1, z, plan.Sur);
       }
       return walls;
     }
@@ -51,7 +53,7 @@
     const path = [[0, 0]];
     while (path.length) {
       const [x, z] = path.at(-1);
-      const options = Object.values(compass).filter(([dx, dz]) => x + dx >= 0 && z + dz >= 0 && x + dx < size && z + dz < size && !visited.has((z + dz) * size + x + dx));
+      const options = Object.values(plan).filter(([dx, dz]) => x + dx >= 0 && z + dz >= 0 && x + dx < size && z + dz < size && !visited.has((z + dz) * size + x + dx));
       if (!options.length) { path.pop(); continue; }
       const next = options[Math.floor(random() * options.length)];
       open(x, z, next);
@@ -355,6 +357,6 @@
     get complete() { return this.goal && !this.failure && (!this.mission.atEnd || this.ended); }
   }
 
-  root.CodeFarm = { Farm, missions, parse, execute, directions, crops };
+  root.CodeFarm = { Farm, missions, parse, execute, directions, crops, buildMaze, generator };
   if (isNode) module.exports = root.CodeFarm;
 })(typeof window !== 'undefined' ? window : globalThis);

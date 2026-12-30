@@ -235,7 +235,23 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 - **Premio de los 7 días:** NEO estrena una coraza dorada con aro de energía y estela de chispas. Se puede cambiar en la tienda.
 - **Si se salta un día,** la racha vuelve a empezar, pero lo que ya se ha ganado no se pierde.
 
-Hay 9 tipos de reto: el camino de maíz, columnas alternas, encargo de arbustos, plantas sedientas, jardín en cruz, pedido especial, solo los más grandes, cactus en fila, el laberinto de hoy.
+Son problemas de algoritmo, del nivel de la misión 15 en adelante: el enunciado dice qué se pide, no cómo hacerlo. Al terminar, el programa se prueba en 5 parcelas con las mismas reglas y otro reparto, así que no sirve anotar posiciones a mano. Si falla en una, NEO te lleva a ella.
+
+| Reto | Qué hay que resolver | Variantes |
+| --- | --- | --- |
+| Por riguroso orden | Cortar girasoles por tamaño con ciclos limitados | 2 |
+| La pareja exacta | Encontrar los dos que suman, o se llevan, una cantidad | 2 |
+| Doble corona | Los mayores, o menores, de su fila y su columna a la vez | 2 |
+| Buenas vecinas | Contar vecinas antes de que la cosecha cambie la cuenta | 3 |
+| La racha más larga | La serie de plantas iguales más larga, por filas o columnas | 2 |
+| El mosaico | Completar un dibujo por simetría o por giro | 3 |
+| El censo | Lo más escaso, o abundante, de cada fila o columna | 4 |
+| Sigue la pista | Cada girasol dice dónde está el siguiente | 2 |
+| Piezas únicas | Separar los tamaños únicos de los repetidos | 2 |
+| Ida y vuelta | Volver del laberinto por el camino más corto | 1 |
+| La mancha | Recorrer el maíz conectado con NEO | 2 |
+
+Cada 11 días salen las 11 familias, en un orden nuevo, y cada una vuelve con su siguiente variante.
 
 ## 🧪 El Laboratorio
 
@@ -378,6 +394,7 @@ flowchart TD
    tour.js             Visita guiada de la primera vez
    config.js           Dirección y clave pública de Supabase
    cloud.js            Cuentas, sincronización y tiempo de juego
+   manual.js           Manual del jardinero: una ficha por planta
    admin.html/js/css   Panel de administración
    privacy.html/js     Política de privacidad
    logic.js            Simulación de la granja y comandos de NEO
@@ -394,7 +411,6 @@ flowchart TD
    sound.js            Efectos de sonido
    flag.js             Dibujos de las banderas
    world.js            Escena 3D: motor, animaciones y decorado
-   manual.js           Manual del jardinero: una ficha por planta
    mundo.js            Escena 3D: modelos, terreno, cámara y plano
    modelos.js          Convierte modelos_datos.js en mallas
    iconos.js           Iconos de la interfaz y de los cultivos

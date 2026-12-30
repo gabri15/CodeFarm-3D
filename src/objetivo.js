@@ -43,7 +43,8 @@
     cartel.firstElementChild.innerHTML = Iconos.cosechas[o.icono] || '';
     cartel.lastElementChild.textContent = o.texto;
     cartel.hidden = false;
-    marcas = casillas.map(marca);
+    // En el reto diario, averiguar qué casillas cuentan es el problema: solo sale el cartel.
+    marcas = daily?.daily ? [] : casillas.map(marca);
     hasta = performance.now() + DURA;
     seguir();
   }

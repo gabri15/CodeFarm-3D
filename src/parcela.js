@@ -3,7 +3,7 @@
 (function (root) {
   const isNode = typeof module !== 'undefined';
   const C = isNode ? require('./logic.js') : root.CodeFarm, P = isNode ? require('./progression.js') : root.Progression;
-  const Daily = isNode ? require('./daily.js') : root.Daily, I18n = isNode ? require('./i18n.js') : root.I18n;
+  const I18n = isNode ? require('./i18n.js') : root.I18n;
   const { missions, directions } = C;
 
   // --- Medidas: [ancho, alto]. Las que faltan usan la parcela entera. ---
@@ -17,14 +17,6 @@
   // La mano en la pared sirve igual en cualquier orientación: esos programas no cambian.
   for (const m of missions) if (m.id !== 'maze') for (const k of ['code', 'solution']) m[k] = girar(m[k]);
   for (const t of P.techs) t.example = girar(t.example);
-  const { challenge } = Daily;
-  Daily.challenge = day => {
-    const reto = challenge(day);
-    if (reto.template !== 'labyrinth') reto.solution = girar(reto.solution);
-    if (reto.template === 'orchard') reto.alto = reto.target / reto.size;
-    if (reto.template === 'cacti') reto.alto = 1;
-    return reto;
-  };
 
   C.Farm = class extends C.Farm {
     constructor(...datos) {
@@ -53,7 +45,7 @@
     fr: [['South', 'North'], ['sud', 'nord'], ['descend', 'monte'], ['descends', 'monte'], ['Descends', 'Monte'], ['redescends', 'remonte'], ['redescendre', 'remonter']],
     pt: [['South', 'North'], ['sul', 'norte'], ['desce', 'sobe'], ['Desce', 'Sobe'], ['descer', 'subir'], ['abaixo', 'acima']]
   };
-  const sitios = ['daily.path.steps.2', 'daily.columns.steps.2', 'daily.orchard.hints.1', 'tech.sensors.2'];
+  const sitios = ['tech.sensors.2'];
   for (const [idioma, pares] of Object.entries(parejas)) {
     const cambio = Object.fromEntries([...pares.map(([a, b]) => [b, a]), ...pares]);
     for (const sitio of sitios) {

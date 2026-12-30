@@ -30,6 +30,8 @@ let research = new Research(saved.research);
 let yard = new Market.Yard(saved.yard, stats.byType);
 // Reto diario o de El Laboratorio (laboratorio_ui.js) en curso, o null en la campaña.
 let daily = null;
+// Programa en marcha: el editor puede cambiar durante una pausa.
+let ran = '';
 // En el reto diario todos juegan con todas las tecnologías.
 const everything = new Research({ owned: techs.map(tech => tech.id) });
 const labTools = new Research({ owned: techs.map(tech => tech.id) });
@@ -440,7 +442,7 @@ function drawMission() {
   $('missionHave').textContent = daily ? '' : given(level);
   $('missionHave').hidden = !$('missionHave').textContent;
   $('missionSteps').replaceChildren(...here('steps').map(s => prose('li', '', s)));
-  $('stepsTitle').dataset.t = daily?.lab ? 'labRules' : 'steps';
+  $('stepsTitle').dataset.t = daily?.lab ? 'labRules' : daily ? 'dailyRules' : 'steps';
   $('stepsTitle').textContent = ui($('stepsTitle').dataset.t);
   $('objectiveLabel').textContent = here('goal');
   const reference = Autocomplete.reference();
@@ -582,13 +584,29 @@ function start() {
   // La vista parte de la granja nueva antes de la primera acción: así solo se mueve lo que toca NEO.
   view?.update(farm);
   hush();
-  try { iterator = execute(tools().validate(parse(editor.value)), farm); stats.runs++; return true; } catch (e) { fail(e); return false; }
+  ran = editor.value;
+  try { iterator = execute(tools().validate(parse(ran)), farm); stats.runs++; return true; } catch (e) { fail(e); return false; }
+}
+function changePlot(other) {
+  daily = other;
+  resetFarm();
+  log(ui('logDone'));
+  log(ui('dailyOther'));
+  editor.showPosition();
+  update();
+  say('finish', { force: true });
+  save();
+  explain({ icon: '📅', kind: ui('daily'), title: ui('dailyOther'), body: [el('p', '', ui('dailyOtherText', Daily.PLOTS))] });
 }
 function finish() {
   stop();
   iterator = null;
   finished = true;
   farm.ended = true;
+  if (daily?.daily && farm.complete && !wasComplete) {
+    const other = failingPlot(daily, ran);
+    if (other) { changePlot(other); return; }
+  }
   editor.setLine(null);
   editor.showPosition();
   log(ui('logDone'));

@@ -29,10 +29,9 @@ const vieja = new Research({ owned: ['loops'], points: 900 }); vieja.ajustar();
 assert.ok(vieja.points < 175);
 console.log('Economía: OK. Sin estrellas extra:', justo.r.owned.size + '/' + techs.length, 'tecnologías; saldo máximo con todas:', pleno.ocioso, 'PI');
 
-// --- Las 25 misiones y 400 retos con las parcelas a medida, en los cuatro idiomas ---
+// --- Las 25 misiones con las parcelas a medida, en los cuatro idiomas ---
 const { starsFor } = require('./src/progression.js');
 const { Farm, missions, parse, execute } = require('./src/parcela.js');
-const Daily = require('./src/daily.js');
 const jugar = (codigo, nivel, r) => { const f = new Farm(nivel, r.owned); for (const _ of execute(r.validate(parse(codigo)), f)); f.ended = true; return f; };
 for (const lang of Object.keys(I18n.languages)) {
   I18n.set(lang);
@@ -51,11 +50,41 @@ for (const lang of Object.keys(I18n.languages)) {
     assert.ok(!inicial.complete, m.id + ': el código inicial ya la resuelve');
   });
 }
-const todo = new Research({ owned: techs.map(t => t.id) });
-for (let d = 0; d < 400; d++) {
-  const dia = new Date(Date.UTC(2026, 0, 1 + d)).toISOString().slice(0, 10), reto = Daily.challenge(dia);
-  assert.ok(jugar(I18n.code(reto.solution), reto, todo).complete, dia + ' ' + reto.template);
+
+// --- Reto diario: el mismo para todos, con solución en todas sus parcelas y sin atajos ---
+const { challenge, templates, PLOTS } = require('./src/daily.js');
+const { dayKey } = require('./src/market.js');
+const seenDaily = new Set();
+const complete = new Research({ owned: techs.map(t => t.id) });
+const solve = (code, task) => {
+  const f = new Farm(task, complete.owned);
+  try { for (const _ of execute(complete.validate(parse(code)), f)); } catch (e) { if (e.key !== 'steps') throw e; return false; }
+  f.ended = true;
+  return f.complete;
+};
+// Atajos que no deben bastar: recogerlo todo, cortar por tamaños a base de pasadas y volver del laberinto pegado a la pared.
+const everything = 'for y in range(tamaño()):\n    for x in range(tamaño()):\n        recolectar()\n        mover(Este)\n    mover(Norte)';
+const passes = 'for n in range(15, 6, -1):\n    for y in range(6):\n        for x in range(6):\n            if medir() == n:\n                recolectar()\n            mover(Este)\n        mover(Norte)';
+const wall = 'direcciones = [Norte, Este, Sur, Oeste]\nd = 1\nhecho = False\nwhile not hecho or pos_x() + pos_y() > 0:\n    d = (d + 1) % 4\n    while not puede_mover(direcciones[d]):\n        d = (d - 1) % 4\n    mover(direcciones[d])\n    if cultivo() == "tesoro":\n        recolectar()\n        hecho = True';
+for (let d = 0; d < 132; d++) {
+  const day = dayKey(new Date(2026, 0, 1 + d)), task = challenge(day), plots = Array.from({ length: PLOTS }, (_, p) => challenge(day, p));
+  seenDaily.add(task.template + task.variant);
+  I18n.set(['es', 'en', 'fr', 'pt'][d % 4]);
+  for (const other of plots) {
+    // Mismo enunciado en todas las parcelas, y la solución vale para todas.
+    assert.deepEqual([other.template, other.variant, other.size, other.values], [task.template, task.variant, task.size, task.values]);
+    assert.ok(solve(I18n.code(other.solution), other) && other.target > 0, day + ' ' + other.template + other.variant + ' parcela ' + other.plot);
+    assert.equal(other.solution, task.solution);
+    assert.ok(!new Farm(other, complete.owned).complete);
+  }
+  I18n.set('es');
+  for (const cheat of task.maze ? [wall] : [everything, passes]) assert.ok(!plots.every(p => solve(cheat, p)), day + ' ' + task.template + ': basta un atajo');
+  // Solo depende de la fecha, y cambia de tipo de un día a otro.
+  assert.equal(JSON.stringify(challenge(day)), JSON.stringify(task));
+  assert.notEqual(challenge(dayKey(new Date(2026, 0, 2 + d))).template, task.template);
 }
+I18n.set('es');
+assert.equal(seenDaily.size, templates.reduce((n, t) => n + t.variants, 0));
 I18n.set('es');
 const f = new Farm(3); f.mover('Norte');
 assert.deepEqual([f.x, f.z], [0, 1]);
@@ -66,12 +95,12 @@ console.log('Parcelas: OK');
 const textos = require('./src/textos.js'), huecos = v => typeof v === 'string' ? (v.match(/\{\d\}/g) || []).sort().join() : Object.fromEntries(Object.entries(v).sort().map(([k, x]) => [k, huecos(x)]));
 for (const l of ['en', 'fr', 'pt']) assert.deepEqual(huecos(textos[l]), huecos(textos.es), l);
 assert.deepEqual(Object.keys(textos.es.goals).sort(), missions.map(m => m.id).sort());
+// El manual del jardinero tiene un consejo para cada planta que se cultiva.
+const { crops } = require('./src/parcela.js');
+assert.deepEqual(Object.keys(textos.es.manual.tips).sort(), Object.keys(crops).filter(c => c !== 'tesoro').sort());
 // Los acentos graves marcan código: van por parejas y solo en los textos que los convierten.
 for (const l of Object.keys(I18n.languages)) for (const [id, m] of Object.entries(globalThis.Locales[l].missions)) for (const [campo, v] of Object.entries(m)) {
   const n = [v].flat().map(s => s.split('`').length - 1);
   assert.ok(n.every(k => ['story', 'concept', 'steps'].includes(campo) ? k % 2 === 0 : k === 0), `${l} ${id}.${campo}`);
 }
 console.log('Textos de la interfaz: OK');
-// El manual del jardinero tiene un consejo para cada planta que se cultiva.
-const { crops } = require('./src/parcela.js');
-assert.deepEqual(Object.keys(textos.es.manual.tips).sort(), Object.keys(crops).filter(c => c !== 'tesoro').sort());
