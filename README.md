@@ -45,7 +45,9 @@ for i in range(6):
     mover(Este)
 ```
 
-💡 Cada misión da 8 PI y cada estrella nueva, 1 más. También se gana 1 PI por cada 5 cultivos, hasta 5 por programa.
+💡 Resolver una misión da 5 PI, que pagan lo que piden las siguientes, y cada estrella más da 1, para las mejoras. Con las 75 estrellas se paga el árbol justo.
+
+🧭 La casilla (0, 0) está abajo a la izquierda: `mover(Este)` va a la derecha y `mover(Norte)`, hacia arriba. La parcela mide lo que pide cada misión.
 
 ## 🧭 Misiones
 
@@ -96,56 +98,56 @@ for i in range(6):
 
 ## 🌳 Árbol de progreso
 
-🎯 Se empieza con **Control básico** (`recolectar` y `mover`) y se avanza por cuatro ramas.
+🎯 Se empieza con **Control básico** (`recolectar` y `mover`) y cada rama sale de la tecnología que necesita. Arriba va lo que las misiones piden antes.
 
 ### 🔁 Automatización
 
 | Tecnología | Desbloquea | Coste | Requiere |
 | --- | --- | --- | --- |
-| **Repetición** | `for` `range` `pass` | 5 PI | Control básico |
+| **Repetición** | `for` `range` `pass` | 6 PI | Control básico |
 | **Decisiones** | `if` `else` `puede_recolectar` `not` | 5 PI | Repetición |
-| **Repetir mientras** | `while` | 7 PI | Decisiones, Variables |
-| **Funciones** | `def` `global` | 8 PI | Repetir mientras |
-| **Parámetros** | `def nombre(valor)` `return` | 7 PI | Funciones |
+| **Repetir mientras** | `while` | 5 PI | Decisiones, Variables |
+| **Funciones** | `def` `global` | 5 PI | Repetir mientras |
+| **Parámetros** | `def nombre(valor)` `return` | 5 PI | Funciones |
 | **Varias opciones** | `elif` | 4 PI | Decisiones, Posición |
-| **Depuración** | `print` `break` `continue` | 4 PI | Repetición |
+| **Depuración** | `print` `break` `continue` | 5 PI | Repetición |
 
 ### 🌿 Agronomía
 
 | Tecnología | Desbloquea | Coste | Requiere |
 | --- | --- | --- | --- |
-| **Siembra** | `sembrar` `esperar` | 5 PI | Control básico |
+| **Siembra** | `sembrar` `esperar` | 6 PI | Control básico |
 | **Arado** | `arar` | 5 PI | Siembra |
-| **Riego** | `regar` | 6 PI | Arado |
-| **Árboles** | Dan tres unidades de madera. | 6 PI | Siembra |
-| **Reconocer plantas** | `cultivo` `madurez` | 6 PI | Arado, Decisiones |
-| **Calabazas** | Caprichosas, pero se fusionan. | 8 PI | Reconocer plantas |
-| **Abono** | `abonar` | 7 PI | Riego |
-| **Cactus** | `intercambiar` | 8 PI | Medir |
-| **Semillas selectas** | Todo lo sembrado madura un ciclo antes. | 9 PI | Abono |
+| **Riego** | `regar` | 4 PI | Arado |
+| **Árboles** | Dan tres unidades de madera. | 4 PI | Siembra |
+| **Reconocer plantas** | `cultivo` `madurez` | 4 PI | Arado, Decisiones |
+| **Calabazas** | Caprichosas, pero se fusionan. | 4 PI | Reconocer plantas |
+| **Abono** | `abonar` | 4 PI | Riego |
+| **Cactus** | `intercambiar` | 6 PI | Medir |
+| **Semillas selectas** | Todo lo sembrado madura un ciclo antes. | 20 PI | Abono |
 
 ### 📊 Datos y sensores
 
 | Tecnología | Desbloquea | Coste | Requiere |
 | --- | --- | --- | --- |
 | **Posición** | `pos_x` `pos_y` `tamano` | 5 PI | Control básico |
-| **Variables** | `=` `+=` | 6 PI | Posición |
-| **Cálculo y lógica** | `%` `//` `and` `or` `min` `max` `abs` `int` `str` | 6 PI | Variables |
-| **Listas** | `[ ]` `len` `append` `pop` `in` | 8 PI | Variables, Repetición |
-| **Medir** | `medir` | 8 PI | Listas |
-| **Inventario y reloj** | `inventario` `ciclo` | 5 PI | Variables |
+| **Variables** | `=` `+=` | 5 PI | Posición |
+| **Cálculo y lógica** | `%` `//` `and` `or` `min` `max` `abs` `int` `str` | 5 PI | Variables |
+| **Listas** | `[ ]` `len` `append` `pop` `in` | 6 PI | Variables, Repetición |
+| **Medir** | `medir` | 5 PI | Listas |
+| **Inventario y reloj** | `inventario` `ciclo` | 8 PI | Variables |
 
 ### 🤖 Ingeniería de NEO
 
 | Tecnología | Desbloquea | Coste | Requiere |
 | --- | --- | --- | --- |
-| **Motor ágil** | Muestra el control de velocidad. | 7 PI | Control básico |
-| **Taller de pintura** | Elige el color de NEO. | 3 PI | Control básico |
-| **Sombrerería** | Cuatro sombreros para NEO. | 5 PI | Taller de pintura |
-| **Motor turbo** | Velocidad 5×. | 10 PI | Motor ágil, Repetición |
-| **GPS** | `ir_a` | 8 PI | Posición |
-| **Radar** | `explorar` | 6 PI | GPS, Decisiones |
-| **Explorador de laberintos** | `puede_mover` | 9 PI | GPS, Repetir mientras |
+| **Motor ágil** | Muestra el control de velocidad. | 5 PI | Control básico |
+| **Taller de pintura** | Elige el color de NEO. | 4 PI | Control básico |
+| **Sombrerería** | Cuatro sombreros para NEO. | 6 PI | Taller de pintura |
+| **Motor turbo** | Velocidad 5×. | 12 PI | Motor ágil, Repetición |
+| **GPS** | `ir_a` | 5 PI | Posición |
+| **Radar** | `explorar` | 10 PI | GPS, Decisiones |
+| **Explorador de laberintos** | `puede_mover` | 7 PI | GPS, Repetir mientras |
 
 ## 🏆 Logros
 
@@ -186,9 +188,9 @@ for i in range(6):
 
 | Lo que haces | Lo que ganas |
 | --- | --- |
-| ✅ Completar una misión por primera vez | 8 puntos de investigación (PI) |
+| ✅ Completar una misión por primera vez | 4 puntos de investigación (PI), más el de la primera estrella |
 | ⭐ Conseguir una estrella nueva (completar, ciclos o líneas) | 1 PI por estrella, hasta 75 estrellas |
-| 🌾 Cosechar | 1 PI por cada 5 unidades, hasta 5 PI por programa, y la cosecha va a la despensa |
+| 🌾 Cosechar | La cosecha va a la despensa, para la tienda |
 | 📅 Ganar el reto diario | 6 PI, una vez al día, y un día más de racha |
 | 🔥 Ganar 7 retos en 7 días seguidos | Aspecto de **NEO campeón**, para siempre |
 | 🚩 Reunir suficientes unidades de una cosecha | La bandera de esa cosecha |
@@ -281,8 +283,8 @@ Los nombres en español y en inglés funcionan siempre, sea cual sea el idioma e
 | `cultivo()` | `crop()` | Nombre de la planta: "hierba", "maiz", "podrida", "vacio"... |
 | `madurez()` | `ripeness()` | Etapas que ha crecido la planta. |
 | `medir(dirección)` | `measure()` | Tamaño de la planta actual o de la vecina. |
-| `pos_x()` | `pos_x()` | Columna de NEO, desde 0. |
-| `pos_y()` | `pos_y()` | Fila de NEO, desde 0. |
+| `pos_x()` | `pos_x()` | Columna de NEO, desde 0, contando desde el oeste. |
+| `pos_y()` | `pos_y()` | Fila de NEO, desde 0, contando desde el sur. |
 | `tamano()` | `world_size()` | Casillas por lado de la parcela. |
 | `inventario("cultivo")` | `stock()` | Unidades recogidas, en total o de un cultivo. |
 | `ciclo()` | `tick_count()` | Ciclos transcurridos. |
@@ -340,7 +342,9 @@ flowchart TD
 ```text
 📁 src/                Fuente editable
    index.html          Interfaz y punto de entrada
-   style.css           Estilos adaptables
+   sistema.css         Estilos del juego
+   style.css           Estilos de la administración y la política de privacidad
+   fonts/              Atkinson Hyperlegible (OFL 1.1)
    app.js              Interfaz, ejecución y persistencia
    i18n.js             Idiomas y nombres de los comandos
    i18n/               Textos: es.js, en.js, fr.js y pt.js
@@ -356,12 +360,21 @@ flowchart TD
    privacy.html/js     Política de privacidad
    logic.js            Simulación de la granja y comandos de NEO
    progression.js      Árbol, estrellas, logros y partida guardada
+   economia.js         Precios del árbol y puntos de investigación
+   parcela.js          Medidas de cada parcela y orientación
+   arbol.js            Dibujo del árbol de progreso
+   objetivo.js         Cartel y marcas del objetivo sobre los cultivos
+   interfaz.js         Distribución de la pantalla
+   textos.js           Textos de la interfaz, en los cuatro idiomas
    autocomplete.js     Catálogo de comandos y sugerencias
    editor.js           Colores, línea en ejecución y sugerencias
    music.js            Música de fondo generada
    sound.js            Efectos de sonido
    flag.js             Dibujos de las banderas
-   world.js            Escena 3D
+   world.js            Escena 3D: motor, animaciones y decorado
+   mundo.js            Escena 3D: modelos, terreno, cámara y plano
+   modelos.js          Convierte modelos_datos.js en mallas
+   iconos.js           Iconos de la interfaz y de los cultivos
    fallback.js         Vista 2D
    vendor/             Babylon.js (Apache-2.0) y el cliente de Supabase (MIT)
 📁 dist/               Distribución generada desde src/
@@ -371,6 +384,7 @@ flowchart TD
 📁 docs/CUENTAS.md     Guía para activar las cuentas
 📁 .github/workflows/  Pruebas y publicación
 🧪 test.cjs            Pruebas automáticas
+🧪 test-granja.cjs     Pruebas de la economía, las parcelas y los textos
 ```
 
 ## 💻 Desarrollo
@@ -384,7 +398,7 @@ npm run build
 python3 -m http.server 8000 --directory dist
 ```
 
-🌐 Abre http://localhost:8000. Modifica siempre `src/` y vuelve a ejecutar `npm run build`.
+🌐 Abre http://localhost:8000. Con http://localhost:8000/?todo se abre todo, sin guardar nada. Modifica siempre `src/` y vuelve a ejecutar `npm run build`.
 
 ### 🧪 Pruebas
 
@@ -396,8 +410,8 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 
 ### 🧩 Ampliar el juego
 
-- 🗺️ **Misiones:** añade un objeto en `src/missions.js`, con sus tecnologías en `needs`, y sus textos en `src/i18n/`.
-- 🌳 **Tecnologías y logros:** añádelos en `src/progression.js` y descríbelos en `src/i18n/`.
+- 🗺️ **Misiones:** añade un objeto en `src/missions.js`, con sus tecnologías en `needs`, su medida en `src/parcela.js`, su objetivo en `src/objetivo.js` y sus textos en `src/i18n/`.
+- 🌳 **Tecnologías y logros:** añádelos en `src/progression.js`, ponles precio en `src/economia.js` y descríbelos en `src/i18n/`.
 - 🧰 **Comandos:** impleméntalos en `src/logic.js`, ponles nombre en inglés en `src/i18n.js`, asígnalos a una tecnología en `unlocks` y añade su ficha en `src/autocomplete.js`.
 - 🌾 **Cultivos:** decláralos en `crops` (`src/logic.js`) y dibújalos en `src/world.js` y `src/fallback.js`.
 - 🌍 **Idiomas:** copia `src/i18n/en.js`, tradúcelo y añádelo a `src/i18n.js`, `src/index.html`, `src/admin.html` y `src/privacy.html`.
@@ -409,6 +423,14 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 📌 En una copia del repositorio, activa **Settings → Pages → Source: GitHub Actions**. Con una cuenta gratuita, el repositorio debe ser público.
 
 ## 📝 Historial de cambios
+
+### 🌾 3.5: gráficos e interfaz nuevos
+- Modelos nuevos para NEO, los cultivos, los árboles, el granero y los adornos.
+- La granja ocupa toda la pantalla, con el código debajo y las ventanas en el centro.
+- El objetivo se señala sobre los cultivos y el avance sale sobre NEO.
+- El árbol es una jerarquía por requisitos, y los puntos ya no sobran.
+- Cada misión tiene una parcela a su medida, y NEO empieza abajo a la izquierda.
+- La bandera de NEO ya no le atraviesa la cabeza.
 
 ### 👤 3.4: cuentas y clasificación
 - Música de fondo original y relajante.

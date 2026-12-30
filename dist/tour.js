@@ -2,7 +2,7 @@
    Los textos están en src/i18n/, en tour.steps. Se carga antes que app.js. */
 const Tour = (() => {
   // Paso y elemento que señala. Sin elemento, la tarjeta sale en el centro.
-  const places = { welcome: null, farm: '.viewport', missions: '#missionList', goal: '.missionCard', editor: '#coding', console: '.console', daily: '.dailyCard', tree: '#treeBtn', shop: '#shopBtn', trophies: '#trophyBtn', guide: '#helpBtn', account: '#accountBtn', finish: null };
+  const places = { welcome: null, farm: '.viewport', missions: '#campanaBtn', goal: '.missionCard', editor: '#coding', console: '.salida', daily: '.dailyCard', tree: '#treeBtn', shop: '#shopBtn', trophies: '#trophyBtn', guide: '#helpBtn', account: '#accountBtn', finish: null };
   let steps = [], at = 0, dialog = null, spot, card, after = null;
   const target = () => places[steps[at]] && document.querySelector(places[steps[at]]);
 
