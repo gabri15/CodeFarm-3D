@@ -8,7 +8,7 @@
   I18n.set(I18n.detect([new URLSearchParams(location.search).get('lang'), stored, ...(navigator.languages || [])].filter(Boolean)));
   function draw() {
     document.documentElement.lang = I18n.lang;
-    document.title = 'CodeFarm 3D · ' + t('privacy.title');
+    document.title = 'CodeFarm · ' + t('privacy.title');
     $('toGame').textContent = t('cloud.toGame');
     $('language').setAttribute('aria-label', t('ui.language'));
     const date = new Date(UPDATED + 'T12:00').toLocaleDateString(I18n.lang, { dateStyle: 'long' });
