@@ -24,10 +24,10 @@ Funciona en el navegador, sin instalar nada, y muestra siempre la última versi�
 - 🎃 **Cultivos con reglas propias**, laberintos y calabazas gigantes.
 - 🎵 **Música relajante** original que el juego compone mientras suena. El altavoz alterna entre música y efectos, solo efectos y silencio.
 - 🔊 **Sonidos** y crecimiento animado de las plantas.
-- 🛒 **Tienda** para gastar la cosecha en adornos, prendas y mascota, y 🚩 **banderas** que se ganan cultivando.
+- 🛒 **Tienda** para gastar la cosecha en adornos y en el aspecto de NEO, y 🚩 **banderas** que se ganan cultivando.
 - 📅 **Reto diario** con racha y un aspecto de campeón a los 7 días.
 - 🧪 **El Laboratorio:** retos de algoritmos sueltos, para hacer en cualquier orden.
-- 🤖 **NEO con carácter:** saluda, celebra, se extraña y se duerme. También se personaliza con colores y sombreros.
+- 🤖 **NEO con carácter:** saluda, celebra, se extraña y se duerme. También se personaliza en su taller, con más de cien opciones.
 - 💾 **Guardado automático** en el navegador y, si se activan las cuentas, también en la nube.
 - 📱 **Diseño adaptable** y vista 2D si no hay WebGL.
 
@@ -143,7 +143,7 @@ for i in range(6):
 | Tecnología | Desbloquea | Coste | Requiere |
 | --- | --- | --- | --- |
 | **Motor ágil** | Muestra el control de velocidad. | 5 PI | Control básico |
-| **Taller de pintura** | Elige el color de NEO. | 4 PI | Control básico |
+| **Taller de pintura** | Cinco colores más para NEO. | 4 PI | Control básico |
 | **Sombrerería** | Cuatro sombreros para NEO. | 6 PI | Taller de pintura |
 | **Motor turbo** | Velocidad 5×. | 12 PI | Motor ágil, Repetición |
 | **GPS** | `ir_a` | 5 PI | Posición |
@@ -214,11 +214,10 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 | 🐝 | **Colmenas** | 🌳 6 · 🌻 2 | Con abejas que revolotean. |
 | 🌬️ | **Molino de viento** | 🌳 15 · 🌽 40 | Sus aspas giran detrás del granero. |
 | 🏆 | **Calabaza de oro** | 🎃 27 · 🌵 20 | Un monumento para granjeros expertos. |
-| 🧣 | **Bufanda** | 🌾 12 | Roja y abrigada. |
-| 🕶️ | **Gafas de sol** | 🌿 5 · 🥕 8 | Para programar con estilo. |
-| 🐥 | **Pollito** | 🌽 20 · 🥕 5 | Sigue a NEO a todas partes. |
 
-🚩 **Banderas:** NEO empieza con la original, roja y blanca. También se pueden elegir desde el principio tres divertidas: 🔥 llamas, 🏴‍☠️ robopirata y 🦆 pato a reacción. Además, consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
+🤖 **Taller de NEO** (en el menú): 104 opciones para que cada robot sea distinto. Pintura, detalles, acabado, ojos y su luz, cabeza, base, sombrero, cara, cuello, espalda y compañero. Se prueban antes de comprarlas y se pagan con la cosecha. Algunas llegan con el árbol (cinco colores y cuatro sombreros) o con un logro: la medalla, el birrete y la coraza de campeón. El aspecto se ve en la clasificación.
+
+🚩 **Banderas:** se eligen en el taller, y también se puede ir sin ninguna. NEO empieza con la original, roja y blanca. También se pueden elegir desde el principio tres divertidas: 🔥 llamas, 🏴‍☠️ robopirata y 🦆 pato a reacción. Además, consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
 
 👑 **Bandera VIP:** la máxima distinción. Exige las 75 estrellas y ganar 7 retos diarios seguidos.
 
@@ -232,7 +231,7 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 
 - **Es distinto cada día:** se genera con la fecha y cambia a medianoche. Ese día es el mismo para todo el mundo.
 - **Se juega en igualdad:** durante el reto todos tienen todos los comandos, aunque no los hayan desbloqueado. Hay pistas, pero no solución.
-- **Premio de los 7 días:** NEO estrena una coraza dorada con aro de energía y estela de chispas. Se puede cambiar en la tienda.
+- **Premio de los 7 días:** NEO estrena una coraza dorada con aro de energía y estela de chispas. Se puede cambiar en el taller de NEO.
 - **Si se salta un día,** la racha vuelve a empezar, pero lo que ya se ha ganado no se pierde.
 
 Son problemas de algoritmo, del nivel de la misión 15 en adelante: el enunciado dice qué se pide, no cómo hacerlo. Al terminar, el programa se prueba en 5 parcelas con las mismas reglas y otro reparto, así que no sirve anotar posiciones a mano. Si falla en una, NEO te lleva a ella.
@@ -391,6 +390,10 @@ flowchart TD
    interpreter.js      Intérprete educativo de Python
    missions.js         Parcela, objetivo, código inicial y solución
    market.js           Tienda, banderas y racha
+   skins.js            Catálogo de aspectos de NEO: precios y partes
+   skins_textos.js     Nombres de los aspectos, en los cuatro idiomas
+   neo.js              Monta a NEO con su aspecto y saca sus retratos
+   taller.js           Interfaz del taller de NEO
    daily.js            Generador del reto diario
    laboratorio.js      Retos de El Laboratorio y su comprobación
    laboratorio_textos.js Textos de El Laboratorio, en los cuatro idiomas
@@ -471,6 +474,11 @@ Resuelven las 25 misiones en los cuatro idiomas usando solo las tecnologías que
 📌 En una copia del repositorio, activa **Settings → Pages → Source: GitHub Actions**. Con una cuenta gratuita, el repositorio debe ser público.
 
 ## 📝 Historial de cambios
+
+### 🤖 3.6: taller de NEO
+- 104 opciones de aspecto que se pagan con la cosecha, con vista previa que gira.
+- La bandera se puede quitar o cambiar por mochila, capa, alas, propulsor y más.
+- En la clasificación, cada jugador sale con su propio NEO.
 
 ### 🌾 3.5: gráficos e interfaz nuevos
 - Modelos nuevos para NEO, los cultivos, los árboles, el granero y los adornos.

@@ -26,9 +26,13 @@ window.FallbackView = class {
     this.farm = f;
     this.giants = f.cells.some(c => c?.type === 'calabaza') ? f.giants() : [];
   }
-  setPaint(hex) { this.coat = hex; this.dress(); }
-  setSkin(champion) { this.champion = champion; this.dress(); }
-  dress() { this.paint = this.champion ? '#f3b62f' : this.coat; }
+  setLook(look) {
+    this.look = look;
+    this.champion = look.finish === 'champion';
+    this.paint = this.champion ? '#f3b62f' : look.finish === 'code' ? '#1f9d4d' : Skins.byId[look.paint].hex;
+    // Esta vista solo sabe dibujar los cuatro primeros sombreros.
+    this.hat = Math.max(0, ['straw', 'cap', 'crown', 'wizard'].indexOf(look.hat) + 1);
+  }
   setFlag(id) { this.cloth = id; }
   setDecor(ids) { this.decor = ids; }
   setMood(name, seconds = 0) { this.moodName = name; this.moodUntil = seconds ? performance.now() + seconds * 1000 : Infinity; }
@@ -41,7 +45,6 @@ window.FallbackView = class {
     c.fillStyle = '#26372b';
     c.fillText(icon, x, y);
   }
-  setHat(index) { this.hat = index; }
   celebrate() { this.party = performance.now(); }
   turn(angle) { this.camera.alpha += angle; }
   zoom(amount) { this.camera.radius = Math.min(23, Math.max(7, this.camera.radius + amount)); }
@@ -139,7 +142,7 @@ window.FallbackView = class {
       const [cx, cy] = this.point(x, z, 1 + y);
       const c = this.ctx;
       c.fillStyle = '#153a45'; c.fillRect(cx - s * .19, cy - s * .08, s * .38, s * .14);
-      const asleep = this.moodName === 'sleep' && performance.now() < this.moodUntil, wears = id => this.decor?.includes(id);
+      const asleep = this.moodName === 'sleep' && performance.now() < this.moodUntil, wears = id => this.look?.face === id || this.look?.neck === id;
       c.fillStyle = '#7ed6bc'; for (const e of [-.12, .06]) c.fillRect(cx + s * e, cy - s * (asleep ? .02 : .045), s * .06, s * (asleep ? .015 : .055));
       if (wears('glasses')) { c.fillStyle = '#11181c'; for (const e of [-.19, .02]) c.fillRect(cx + s * e, cy - s * .08, s * .17, s * .11); c.fillRect(cx - s * .05, cy - s * .06, s * .1, s * .025); }
       if (wears('scarf')) { const [bx, by] = this.point(x, z, .86 + y); c.fillStyle = '#c9483d'; c.fillRect(bx - s * .3, by - s * .05, s * .6, s * .1); c.fillRect(bx + s * .08, by, s * .12, s * .3); }
@@ -224,7 +227,7 @@ window.FallbackView = class {
     items.push({ x: bx, z: bz, draw: () => this.barn(bx, bz) });
     // Adornos de la tienda: aquí se dibujan como figuras planas.
     const middle = (n - 1) / 2, places = Market.spots(n);
-    for (const id of this.decor || []) {
+    for (const id of [...this.decor || [], this.look?.pet]) {
       if (id === 'chick') { this.px = (this.px ?? this.rx) + (this.rx - .55 - (this.px ?? this.rx)) * Math.min(1, dt * 6); this.pz = (this.pz ?? this.rz) + (this.rz + .3 - (this.pz ?? this.rz)) * Math.min(1, dt * 6); const x = this.px, z = this.pz; items.push({ x, z, draw: () => this.emoji(this.point(x, z, .2), '🐥', this.frame.s * .4) }); }
       if (!places[id]) continue;
       const { icon } = Market.itemById[id], big = { windmill: 1.5, statue: 1.1, flowers: .42, hens: .6, hives: .55 }[id] || .9;

@@ -62,8 +62,8 @@
     if (hasta && ahora > hasta) quitar();
     if (hasta) {
       const arriba = Math.max(...casillas.map(c => c.z)), primera = casillas.filter(c => c.z === arriba), x = primera.reduce((s, c) => s + c.x, 0) / primera.length;
-      poner(cartel, view.puntoDe(x, arriba, casillas.length === 1 ? 1.7 : primera[0].alto + .3));
-      marcas.forEach((m, i) => { const c = casillas[i], neo = c.x === farm.x && c.z === farm.z; m.position.copyFrom(view.at(c.x, c.z, (neo ? 1.4 : c.alto) + (lento.matches ? 0 : Math.sin(ahora / 260 - (c.x + c.z) * .6) * .06))); m.rotation.y = lento.matches ? 0 : ahora / 700; });
+      poner(cartel, view.puntoDe(x, arriba, casillas.length === 1 ? (look.hat === 'noHat' ? 1.7 : 2) : primera[0].alto + .3));
+      marcas.forEach((m, i) => { const c = casillas[i], neo = c.x === farm.x && c.z === farm.z; m.position.copyFrom(view.at(c.x, c.z, (neo ? (look.hat === 'noHat' ? 1.4 : 1.72) : c.alto) + (lento.matches ? 0 : Math.sin(ahora / 260 - (c.x + c.z) * .6) * .06))); m.rotation.y = lento.matches ? 0 : ahora / 700; });
     }
     avance.hidden = ahora > avanceHasta;
     if (!avance.hidden) poner(avance, view.headPoint());

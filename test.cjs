@@ -299,7 +299,7 @@ assert.deepEqual(found('print(420)'), []);
 const konami = ['Norte', 'Norte', 'Sur', 'Sur', 'Oeste', 'Este', 'Oeste', 'Este'].map(d => 'mover(' + d + ')');
 assert.deepEqual(found(['mover(Este)', ...konami].join('\n')), ['konami']);
 assert.deepEqual(found(konami.slice(1).join('\n')), []);
-assert.deepEqual([{ coded: true }, { coded: true, achievements: ['matrix'] }].map(d => sanitizeSave(d).coded), [false, true]);
+assert.deepEqual([{ coded: true }, { coded: true, achievements: ['matrix'] }].map(d => sanitizeSave(d).paint.finish), ['plain', 'code']);
 console.log('Estrellas y logros: OK');
 
 // --- Autocompletado ---
@@ -323,7 +323,7 @@ console.log('Autocompletado: OK');
 const blank = sanitizeSave(null);
 assert.equal(blank.stars.length, 25);
 for (const raw of [undefined, 5, 'x', [], { stars: 5 }, { stars: {}, codes: null, stats: 3 }, { level: 'a', unlocked: {}, research: [], achievements: 'x', briefed: 4 }]) assert.deepEqual(sanitizeSave(raw), blank);
-const good = { ...blank, level: 2, unlocked: 3, stars: missions.map((_, i) => i < 2 ? 7 : 0), codes: { hello: 'recolectar()' }, briefed: [0, 1], seen: ['loop'], achievements: ['hello'], stats: { runs: 4, harvested: 9, byType: { hierba: 9 } }, research: { owned: ['core', 'loops'], points: 7 }, paint: 2, hat: 1 };
+const good = { ...blank, level: 2, unlocked: 3, stars: missions.map((_, i) => i < 2 ? 7 : 0), codes: { hello: 'recolectar()' }, briefed: [0, 1], seen: ['loop'], achievements: ['hello'], stats: { runs: 4, harvested: 9, byType: { hierba: 9 } }, research: { owned: ['core', 'loops'], points: 7 }, paint: { ...blank.paint, paint: 'blue', hat: 'straw' } };
 assert.deepEqual(sanitizeSave(JSON.parse(JSON.stringify(good))), good);
 assert.equal(sanitizeSave({ level: 99 }).level, 24);
 assert.deepEqual([{}, { toured: 'x' }, { toured: true }].map(d => sanitizeSave(d).toured), [false, false, true]);
@@ -355,7 +355,7 @@ assert.equal(new Yard({ flag: 'vip' }, store).flag, 'classic');
 yard.harvested('hierba');
 assert.equal(yard.shownFlag, 'hierba');
 assert.deepEqual(new Yard(JSON.parse(JSON.stringify(yard.json())), store).json(), yard.json());
-for (const raw of [null, 3, [], { spent: 4, items: 'x', placed: ['hens'], flag: 'cactus', won: 'ayer', streak: 9, skin: true }]) assert.deepEqual(new Yard(raw, store).json(), new Yard({}, store).json());
+for (const raw of [null, 3, [], { spent: 4, items: 'x', placed: ['hens'], flag: 'cactus', won: 'ayer', streak: 9 }]) assert.deepEqual(new Yard(raw, store).json(), new Yard({}, store).json());
 for (const g of goods) assert.ok(Object.keys(g.cost).every(c => cropIcons[c] && banners[c]), g.id);
 const days = Array.from({ length: 12 }, (_, i) => dayKey(new Date(2026, 1, 24 + i, 23, 30)));
 const player = new Yard({}, {});
@@ -364,7 +364,7 @@ assert.equal(player.win(days[5]).counted, false);
 assert.equal(player.win(days[2]).counted, false);
 assert.equal(player.streakOn(days[6]), 6);
 assert.deepEqual(player.win(days[6]), { counted: true, unlocked: true });
-assert.deepEqual([player.streak, player.skin, player.streakOn(days[8])], [7, true, 0]);
+assert.deepEqual([player.streak, player.champion, player.streakOn(days[8])], [7, true, 0]);
 player.win(days[9]);
 assert.deepEqual([player.streak, player.best, player.champion], [1, 7, true]);
 // VIP: hacen falta las dos cosas, y se conserva.
@@ -378,6 +378,33 @@ days.slice(0, 5).forEach(d => broken.win(d));
 broken.win(days[6]);
 assert.deepEqual([broken.streak, broken.champion], [1, false]);
 console.log('Tienda y racha: OK');
+
+// --- Aspecto de NEO ---
+const Skins = require('./src/skins.js');
+require('./src/skins_textos.js');
+global.window = globalThis;
+require('./src/modelos_datos.js');
+const plainLook = Skins.clean(null), option = id => Skins.byId[id];
+for (const raw of [null, 7, 'x', [], { hat: 3, paint: {} }, { hat: 'constructor', face: 'straw' }]) assert.deepEqual(Skins.clean(raw), plainLook);
+assert.equal(Skins.clean(2).paint, 'blue', 'el número de color de antes');
+assert.deepEqual([Skins.clean({ hat: 'viking' }).hat, Skins.clean({ hat: 'viking' }, o => !o.cost).hat], ['viking', 'noHat'], 'lo que no se tiene no se lleva');
+const veteran = sanitizeSave({ paint: 3, hat: 2, stats: { byType: { hierba: 12 } }, yard: { items: ['scarf', 'glasses'], placed: ['scarf'], skin: true } });
+assert.deepEqual([veteran.paint.paint, veteran.paint.hat, veteran.paint.neck, veteran.paint.face, veteran.paint.finish], ['yellow', 'cap', 'scarf', 'noFace', 'champion'], 'la partida anterior conserva su aspecto');
+assert.deepEqual([veteran.yard.items.length, veteran.yard.placed.length], [2, 0]);
+assert.deepEqual(sanitizeSave({ ...blank, paint: { ...plainLook, hat: 'chef', flag: 'duck' } }).paint, { ...plainLook, hat: 'chef' });
+const lookIds = Object.values(Skins.slots).flat().map(o => o.id);
+assert.equal(new Set(lookIds).size, lookIds.length, 'identificadores repetidos');
+assert.ok(goods.length <= 100, 'el servidor anota 100 compras como mucho (json_ids)');
+for (const o of Object.values(Skins.byId)) {
+  assert.ok(/^[A-Za-z0-9_]{1,30}$/.test(o.id) && !['cost', 'tech', 'needs'].filter(k => o[k])[1], o.id);
+  if (o.model) assert.ok(MODELOS[o.model], 'falta el modelo ' + o.model);
+  if (o.tech) assert.ok(Progression.byId[o.tech], o.id);
+  if (o.needs) assert.ok(require('./src/progression.js').achievements.some(a => a.id === o.needs), o.id);
+}
+for (const list of Object.values(Skins.slots)) assert.ok(!list[0].cost && !list[0].tech && !list[0].needs, 'lo primero de cada parte es de serie');
+const buyer = new Yard({}, { hierba: 12 });
+assert.deepEqual([buyer.buy('scarf'), buyer.buy('scarf'), buyer.placed.length, buyer.stock('hierba')], [true, false, 0, 0]);
+console.log('Aspecto de NEO: OK, ' + lookIds.length + ' opciones');
 
 // --- Reto diario: textos de cada variante (los retos se juegan en test-granja.cjs) ---
 const { templates } = require('./src/daily.js');

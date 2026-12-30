@@ -9,7 +9,6 @@ const SAVE_KEY = Cloud.saveKey;
 const OLD_SAVE_KEY = 'codefarm-v1';
 const SOUND_KEY = 'codefarm-sound';
 const LANGUAGE_KEY = 'codefarm-lang';
-const paints = ['#f1e7ce', '#d8604f', '#5a9bd0', '#efc549', '#9a7fc4', '#74b56a'];
 const speeds = [950, 600, 330, 170, 60];
 const speedLabels = ['0,4×', '0,6×', '1×', '2×', '5×'];
 const DEFAULT_SPEED = 3;
@@ -24,11 +23,12 @@ I18n.set(I18n.detect([new URLSearchParams(location.search).get('lang'), read(LAN
 const old = !Cloud.user && read(SAVE_KEY) === null ? readSave(OLD_SAVE_KEY) : null;
 const migrated = !!old?.research;
 const saved = sanitizeSave(migrated ? { research: old.research, paint: old.paint } : readSave(SAVE_KEY));
-let { level, unlocked, stars, codes, briefed, seen, stats, paint, hat, toured, lab, marks, mark } = saved;
+let { level, unlocked, stars, codes, briefed, seen, stats, toured, lab, marks, mark } = saved;
 let earned = new Set(saved.achievements);
-let { coded } = saved;
 let research = new Research(saved.research);
 let yard = new Market.Yard(saved.yard, stats.byType);
+// Aspecto de NEO: solo lo que se tiene (taller.js).
+let look = Skins.clean(saved.paint, canWear);
 // Reto diario o de El Laboratorio (laboratorio_ui.js) en curso, o null en la campaña.
 let daily = null;
 // Programa en marcha: el editor puede cambiar durante una pausa.
@@ -61,7 +61,7 @@ const editor = new CodeEditor({
 });
 
 function save() {
-  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], coded, paint, hat, toured, lab, marks, mark, yard: yard.json(), research: research.json() });
+  const text = JSON.stringify({ level, unlocked, stars, codes, briefed, seen, stats, achievements: [...earned], paint: publicLook(), toured, lab, marks, mark, yard: yard.json(), research: research.json() });
   write(SAVE_KEY, text);
   Cloud.saved(text);
 }
@@ -304,6 +304,9 @@ function drawTree() {
 }
 $('treeBtn').onclick = $('treeSide').onclick = () => openTree();
 $('shopBtn').onclick = openShop;
+$('studioBtn').onclick = () => openStudio();
+startStudio();
+$('shopStudio').onclick = () => { $('shop').close(); openStudio(); };
 $('trophyBtn').onclick = () => openDialog('trophies');
 $('helpBtn').onclick = () => openDialog('guide');
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => button.closest('dialog').close();
@@ -311,9 +314,10 @@ $('newGameBtn').onclick = () => openDialog('confirmNew');
 $('acceptNew').onclick = () => {
   stop();
   research = new Research();
-  ({ unlocked, stars, codes, briefed, seen, stats, paint, hat, lab, marks, mark } = sanitizeSave(null));
+  ({ unlocked, stars, codes, briefed, seen, stats, lab, marks, mark } = sanitizeSave(null));
   yard = new Market.Yard({}, stats.byType);
-  coded = secret.visited = false;
+  secret.visited = false;
+  look = Skins.clean(null);
   drawLook();
   earned = new Set();
   pending = null;
@@ -327,7 +331,7 @@ $('acceptNew').onclick = () => {
   log(ui('logNew'), 'logok');
 };
 
-// --- Mejoras que cambian la interfaz: velocidad, pintura y sombrero ---
+// --- Mejoras que cambian la interfaz: velocidad ---
 // En El Laboratorio la velocidad se puede ajustar siempre.
 const faster = id => research.has(id) || !!daily?.lab;
 const speedIndex = () => faster('speed') ? Math.min(+$('speed').value, faster('turbo') ? 5 : 4) : DEFAULT_SPEED;
@@ -336,24 +340,8 @@ function drawPerks() {
   $('speedRow').hidden = !faster('speed');
   $('speed').max = faster('turbo') ? 5 : 4;
   $('speedText').textContent = speedText();
-  $('paintRow').hidden = !research.has('paint');
-  $('paints').replaceChildren(...paints.map((hex, i) => {
-    const b = el('button');
-    b.style.background = hex;
-    b.title = t('paints.' + i);
-    b.setAttribute('aria-label', b.title);
-    b.setAttribute('aria-pressed', i === paint);
-    // Elegir un color vuelve al aspecto clásico.
-    b.onclick = () => { paint = i; yard.skin = coded = false; save(); drawPerks(); drawLook(); };
-    return b;
-  }));
-  $('hatRow').hidden = !research.has('hats');
-  $('hats').replaceChildren(...t('hats').map((name, i) => new Option(name, i, false, i === hat)));
-  view?.setPaint(paints[research.has('paint') ? paint : 0]);
-  view?.setHat(research.has('hats') ? hat : 0);
 }
 $('speed').oninput = () => { $('speedText').textContent = speedText(); };
-$('hats').onchange = () => { hat = +$('hats').value; save(); drawPerks(); };
 
 // --- Misiones ---
 function drawMissions() {

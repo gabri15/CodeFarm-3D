@@ -61,15 +61,21 @@ function moveTab(event) {
 }
 
 // --- La escena de cada pestaña: un paisaje de la granja y los NEO encima ---
-// Las imágenes salen de los modelos del juego. x e y son el sitio de las ruedas, en % desde abajo a la izquierda.
-const neoFile = color => 'img/neo-' + (paints[color] ? color : 0) + '.webp';
-const neoFace = color => { const face = el('span', 'neoFace'); face.style.backgroundImage = 'url(' + neoFile(color) + ')'; return face; };
-const myPaint = () => research.has('paint') ? paint : 0;
+// Las imágenes salen de los modelos del juego y cada NEO, del aspecto de su dueño (neo.js).
+// x e y son el sitio de las ruedas, en % desde abajo a la izquierda. look: lo que manda el servidor, sin comprobar.
+const knownFlag = id => id === 'vip' || Market.freeFlags.includes(id) || Object.hasOwn(Market.flags, id) ? id : 'classic';
+function neoPicture(raw, className, plano, width, height) {
+  const picture = el('canvas', className);
+  Object.assign(picture, { width, height });
+  Neo.retratar(picture, Skins.clean(raw), { plano, bandera: knownFlag(raw?.flag) });
+  return picture;
+}
+const neoFace = raw => neoPicture(raw, 'neoFace', 'cara', 88, 88);
 function fameScene(tab, robots = [], ...over) {
   const scene = el('div', 'fameScene ' + tab);
   scene.append(Object.assign(el('img'), { src: 'img/fama-' + { daily: 'reto', league: 'liga', wall: 'muro' }[tab] + '.webp', alt: '', width: 1760, height: 600 }));
-  for (const { x, y, color } of robots) {
-    const robot = Object.assign(el('img', 'neo'), { src: neoFile(color), alt: '' });
+  for (const { x, y, look: raw } of robots) {
+    const robot = neoPicture(raw, 'neo', 'cartel', ...tab === 'league' ? [280, 280] : [390, 390]);
     robot.style.left = x + '%';
     robot.style.bottom = y + '%';
     scene.append(robot);
@@ -83,7 +89,7 @@ function fameCard(card) {
   const text = el('p'), open = label => button(card.alias ? 'llano' : 'bloque principal', label, () => { $('fameFoot').replaceChildren(fameForm(card)); $('fameFoot').querySelector('input').focus(); });
   text.append(el('b', '', card.alias ? fama('as', card.alias) : fama('joinTitle')));
   if (card.hidden) text.append(el('span', 'gateNote bad', fama('hidden')));
-  return [neoFace(myPaint()), text, open(fama(!card.alias ? 'join' : card.finished && !card.phrase ? 'sign' : 'edit'))];
+  return [neoFace(publicLook()), text, open(fama(!card.alias ? 'join' : card.finished && !card.phrase ? 'sign' : 'edit'))];
 }
 function fameForm(card) {
   const form = el('form', 'fameForm'), note = el('p', 'gateNote bad'), actions = el('div', 'fameActions');
@@ -162,7 +168,7 @@ async function drawDailyBoard() {
     return b;
   }));
   const steps = podium(data.rows), rest = data.rows.filter(r => !steps.includes(r)), best = data.rows[0]?.ticks;
-  const robots = steps.flatMap((row, i) => row ? [{ ...STEPS[i], color: row.me ? myPaint() : 0 }] : []);
+  const robots = steps.flatMap((row, i) => row ? [{ ...STEPS[i], look: row.me ? publicLook() : row.paint }] : []);
   const body = [fameScene('daily', robots, days)];
   if (data.total) {
     const list = el('ol', 'podium');
@@ -197,7 +203,7 @@ async function drawLeague(card) {
   if (last) text.append(el('p', 'muted', fama(last.moved > 0 ? 'lastUp' : last.moved < 0 ? 'lastDown' : 'lastSame', last.place, last.size)));
   head.append(text, el('span', 'ends', fama('ends', Math.floor(hours / 24), hours % 24)));
   // NEO espera en el bancal de su división, a la derecha del cultivo.
-  const body = [fameScene('league', [{ x: 13.3 + 20.2 * (tier - 1), y: 17 + 6.1 * (tier - 1), color: myPaint() }]), tiers, head];
+  const body = [fameScene('league', [{ x: 13.3 + 20.2 * (tier - 1), y: 17 + 6.1 * (tier - 1), look: publicLook() }]), tiers, head];
   if (!rows.some(r => r.me) && !card.hidden) body.push(el('p', 'fameNote', fama(card.alias ? 'leagueStart' : 'leagueJoin')));
   if (card.alias && rows.length) {
     const most = Math.max(1, ...rows.map(r => r.points)), moving = rows.some(r => r.moved);
@@ -220,7 +226,7 @@ async function drawWall(card) {
   const rows = await ask('fame_wall'), front = rows.slice(0, 7), mine = rows.find(r => r.me);
   // Posan los últimos en llegar, y siempre quien mira si está en el muro.
   if (mine && !front.includes(mine)) front[3] = mine;
-  const robots = front.map((row, i) => ({ x: 50 + (i - (front.length - 1) / 2) * 12.6, y: i % 2 ? 11 : 6, color: row.paint })).sort((a, b) => b.y - a.y);
+  const robots = front.map((row, i) => ({ x: 50 + (i - (front.length - 1) / 2) * 12.6, y: i % 2 ? 11 : 6, look: row.me ? publicLook() : row.paint })).sort((a, b) => b.y - a.y);
   const body = [fameScene('wall', robots), el('p', 'fameNote', fama('wallIntro'))];
   if (!card.finished) body.push(el('p', 'fameNote muted', fama('wallLocked')));
   else if (card.alias && card.wait) body.push(el('p', 'fameNote muted', fama('wallWait', Math.ceil(card.wait / 60))));
@@ -234,7 +240,7 @@ async function drawWall(card) {
     stars.append(star, row.stars + '/' + missions.length * 3);
     if (row.streak > 1) stars.append(el('small', '', fama('streak', row.streak)));
     facts.append(stars, el('small', '', new Date(row.at).toLocaleDateString(I18n.lang, { dateStyle: 'medium' })));
-    item.append(el('span', 'wallPlace', row.place), neoFace(row.paint), text, facts);
+    item.append(el('span', 'wallPlace', row.place), neoFace(row.me ? publicLook() : row.paint), text, facts);
     return item;
   }));
   return [...body, list];

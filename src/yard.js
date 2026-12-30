@@ -41,13 +41,12 @@ function watchIdle() {
 
 // --- Aspecto ---
 function drawLook() {
-  view?.setSkin(yard.skin && !coded);
-  view?.setCode(coded);
+  view?.setLook(look);
   view?.setFlag(yard.shownFlag);
   view?.setDecor([...yard.placed]);
 }
 function flagToast(type) {
-  showToast(Market.cropIcons[type], ui('newFlag'), t('flag.' + type), ui('shop') + ' → ' + ui('flagsTitle'));
+  showToast(Market.cropIcons[type], ui('newFlag'), t('flag.' + type), ui('studio') + ' → ' + t('studio.flags'));
   log(ui('newFlag') + ': ' + t('flag.' + type), 'logok');
   say('flag', { mood: 'wave', force: true });
 }
@@ -87,16 +86,6 @@ function itemCard({ id, icon, cost }) {
   card.append(button);
   return card;
 }
-function skinCard(champion) {
-  const locked = champion && !yard.champion, on = !coded && yard.skin === champion;
-  const card = shopCard(champion ? '🌟' : '🤖', ui(champion ? 'skinChampion' : 'skinClassic'), champion ? ui('skinText') : ui('color') + ' · ' + t('paints.' + (research.has('paint') ? paint : 0)), on ? 'has' : '');
-  const button = el('button', '', locked ? '🔒 ' + ui('skinLocked') : on ? '✓' : ui('putOut'));
-  button.style.whiteSpace = 'normal';
-  button.disabled = locked || on;
-  button.onclick = () => { yard.skin = champion; coded = false; save(); drawShop(); drawLook(); if (champion) say('champion', { mood: 'wave', force: true }); };
-  card.append(button);
-  return card;
-}
 function flagButton(id) {
   const crop = Object.hasOwn(Market.flags, id), vip = id === 'vip', locked = vip ? !yard.vip : crop && !yard.hasFlag(id);
   const button = el('button', vip ? 'vip' : '');
@@ -107,8 +96,10 @@ function flagButton(id) {
   if (locked) note = '🔒 ' + (vip ? t('flag.vipHow') + ' · ⭐ ' + starTotal() + '/' + missions.length * 3 + ' · 🔥 ' + Math.min(yard.best, Market.STREAK_GOAL) + '/' + Market.STREAK_GOAL : price(id, Math.min(stats.byType[id] || 0, Market.flags[id])) + ' / ' + Market.flags[id]);
   button.append(picture, el('span', '', t('flag.' + id)), el('small', '', note));
   button.disabled = locked;
-  button.setAttribute('aria-pressed', yard.flag === id);
-  button.onclick = () => { yard.flag = id; save(); drawShop(); drawLook(); };
+  button.dataset.id = id;
+  button.setAttribute('aria-pressed', yard.flag === id && look.back === 'flag');
+  // Elegir una bandera la pone en la espalda. La que ya se lleva, se quita.
+  button.onclick = () => { look = { ...look, back: yard.flag === id && look.back === 'flag' ? 'noBack' : 'flag' }; yard.flag = id; save(); drawStudio(); drawLook(); };
   return button;
 }
 const starTotal = () => stars.reduce((sum, bits) => sum + starCount(bits), 0);
@@ -125,9 +116,6 @@ function drawShop() {
   $('pantry').replaceChildren(...stock.map(type => el('span', '', price(type, yard.stock(type)) + ' ' + t('crops.' + type))));
   if (!stock.length) $('pantry').append(el('p', 'muted', ui('pantryEmpty')));
   $('shopFarm').replaceChildren(...Market.items.filter(i => i.group === 'farm').map(itemCard));
-  $('shopNeo').replaceChildren(...Market.items.filter(i => i.group === 'neo').map(itemCard));
-  $('shopSkins').replaceChildren(skinCard(false), skinCard(true), codeCard());
-  $('shopFlags').replaceChildren(...['vip', ...Market.freeFlags, 'auto', ...Object.keys(Market.flags)].map(flagButton));
 }
 function openShop() {
   if (running) { stop(); update(); }
@@ -190,7 +178,9 @@ function drawDaily() {
   document.querySelector('.dailyCard').classList.toggle('won', won);
 }
 function completeDaily() {
-  const { counted, unlocked: champion } = yard.win(daily.day), points = counted ? 6 : 0, streak = yard.streakOn(daily.day);
+  const { counted, unlocked: champion } = yard.win(daily.day);
+  if (champion) look = { ...look, finish: 'champion' };
+  const points = counted ? 6 : 0, streak = yard.streakOn(daily.day);
   research.add(points);
   const body = [streakDots(el('div', 'dailyDots streakDots'), Math.min(streak, Market.STREAK_GOAL)), el('p', '', yard.champion ? ui('dailyBest', streak, yard.best) : ui('dailyStreak', streak, Market.STREAK_GOAL))];
   if (champion) body.push(el('p', 'lessonBranch', ui('dailyChampion')));

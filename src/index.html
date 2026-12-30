@@ -89,14 +89,13 @@
 
 <div id="menu" popover class="menu">
   <button id="shopBtn" class="fila"><i data-icono="tienda"></i><span data-t="shop"></span></button>
+  <button id="studioBtn" class="fila"><i data-icono="cuenta"></i><span data-t="studio"></span></button>
   <button id="trophyBtn" class="fila"><i data-icono="logros"></i><span data-t="trophies"></span><b id="trophyCount"></b></button>
   <button id="fameBtn" class="fila" hidden><i data-icono="podio"></i><span data-t="fame"></span></button>
   <button id="helpBtn" class="fila"><i data-icono="guia"></i><span data-t="guide"></span></button>
   <button id="manualFila" class="fila"><i data-icono="lechuga"></i><span data-t="manual.title"></span></button>
   <button id="soundFila" class="fila"><i data-icono="sonido"></i><span data-t="sound"></span><b id="soundBtn"></b></button>
   <button id="accountBtn" class="fila"></button>
-  <div id="paintRow" class="aspecto" hidden><h3 data-t="color"></h3><div id="paints"></div></div>
-  <div id="hatRow" class="aspecto" hidden><h3><label for="hats" data-t="hat"></label></h3><select id="hats"></select></div>
 </div>
 
 <dialog id="campana" class="lateral">
@@ -132,9 +131,14 @@
   <p class="muted" data-t="shopIntro"></p>
   <h3 data-t="pantry"></h3><div id="pantry"></div>
   <h3 data-t="forFarm"></h3><div id="shopFarm" class="shopGrid"></div>
-  <h3 data-t="forNeo"></h3><div id="shopNeo" class="shopGrid"></div>
-  <h3 data-t="skinTitle"></h3><div id="shopSkins" class="shopGrid"></div>
-  <h3 data-t="flagsTitle"></h3><p class="muted" data-t="flagsIntro"></p><div id="shopFlags" class="flagGrid"></div>
+  <h3 data-t="forNeo"></h3><button id="shopStudio" class="bloque principal" data-t="openStudio"></button>
+</dialog>
+<dialog id="studio" class="studioDialog">
+  <div class="dialoghead"><h2 data-t="studio"></h2><button data-close class="cerrar" data-label="close"><i data-icono="cerrar"></i></button></div>
+  <div class="escaparate"><canvas id="studioNeo" width="840" height="840" tabindex="0" role="img" data-label="studioTurn"></canvas><div id="studioDeal" class="trato" aria-live="polite" hidden></div></div>
+  <div id="studioTabs" class="studioTabs" role="tablist" data-label="studioTabs"></div>
+  <div id="studioBody" class="studioBody" role="tabpanel"></div>
+  <div id="studioPantry" class="despensa" role="group" data-label="pantry"></div>
 </dialog>
 <dialog id="treeDialog" class="treeDialog">
   <div class="dialoghead"><div><h2 data-t="tree"></h2><p class="muted" data-t="treeIntro"></p></div><strong id="treeRP"></strong><button data-close class="cerrar" data-label="close"><i data-icono="cerrar"></i></button></div>
@@ -164,6 +168,8 @@
 <script src="textos.js"></script>
 <script src="interpreter.js"></script>
 <script src="missions.js"></script>
+<script src="skins.js"></script>
+<script src="skins_textos.js"></script>
 <script src="market.js"></script>
 <script src="logic.js"></script>
 <script src="daily.js"></script>
@@ -180,11 +186,13 @@
 <script src="world.js"></script>
 <script src="modelos.js"></script>
 <script src="modelos_datos.js"></script>
+<script src="neo.js"></script>
 <script src="fallback.js"></script>
 <script src="mundo.js"></script>
 <script src="editor.js"></script>
 <script src="yard.js"></script>
 <script src="secreto.js"></script>
+<script src="taller.js"></script>
 <script src="laboratorio_ui.js"></script>
 <script src="fama.js"></script>
 <script src="tour.js"></script>

@@ -123,47 +123,24 @@ window.FarmView = class extends Base {
     this.mats.ojos.emissiveColor = B.Color3.FromHexString('#5FD9BC');
   }
 
-  // --- NEO: piezas de Blender montadas sobre los mismos nudos que anima la clase base ---
+  // --- NEO: se monta en neo.js; aquí se anima ---
   buildRobot() {
-    const s = this.scene, r = this.robot = new B.TransformNode('NEO', s), M = this.montaje = MODELOS.neo_montaje;
-    // La chapa, el metal y el turquesa van con su material: la pintura y el traje de campeón los cambian en marcha.
-    const claro = n => { const [a, b, c] = CargarModelo.rgb(PALETA_MODELOS[n]); return a * .3 + b * .59 + c * .11; };
-    const grupos = [['neo', 'pintura', /^pintura/], ['botmetal', 'metal2', /^(metal|goma)/], ['botteal', 'turquesa2', /^turquesa/]];
-    const chapa = (nombre, padre) => {
-      const usa = MODELOS[nombre].c;
-      const pon = (m) => { m.parent = padre; m.receiveShadows = true; this.shadow.addShadowCaster(m); return m; };
-      for (const [mat, base, cual] of grupos) if (usa.some(c => cual.test(c))) pon(this.pieza(nombre, c => cual.test(c) ? [0, 0, 0].fill(claro(c) / claro(base)) : null, this.mats[mat]));
-      if (usa.some(c => !grupos.some(g => g[2].test(c)))) pon(this.pieza(nombre, c => grupos.some(g => g[2].test(c)) ? null : CargarModelo.rgb(PALETA_MODELOS[c])));
-    };
-    for (const m of ['neo', 'botmetal', 'botteal']) { this.mats[m].backFaceCulling = false; this.mats[m].twoSidedLighting = true; }
-    const nudo = (nombre, clave, padre) => { const n = new B.TransformNode(nombre, s); n.parent = padre; n.position.set(...(M[clave] || [0, 0, 0])); return n; };
-    chapa('neo_base', r);
-    const torso = this.torso = nudo('torso', 'torso', r), head = this.head = nudo('head', 'cabeza', torso);
-    chapa('neo_torso', torso);
-    chapa('neo_cabeza', head);
-    this.eyes = M.ojos.map(p => { const e = this.pieza('neo_ojo', null, this.mats.ojos); e.parent = head; e.position.set(...p); return e; });
-    this.arms = ['brazo_i', 'brazo_d'].map(k => { const a = nudo('arm', k, torso); chapa('neo_' + k, a); return a; });
-    const mast = this.mast = nudo('mast', 'mastil', torso);
-    chapa('neo_mastil', mast);
-    this.signal = this.mesh(B.MeshBuilder.CreateIcoSphere('signal', { radius: .055, subdivisions: 1 }, s), 0, 1.1, 0, 'yellow', mast);
-    this.flag = this.buildFlag(mast, 1.03, 'classic');
-    this.buildHats();
-    this.buildExtras();
+    this.montaje = MODELOS.neo_montaje;
+    const neo = this.neo = Neo.crear(this.scene, { liso: this.mats.modelos, alCrear: m => this.shadow.addShadowCaster(m), alQuitar: m => this.shadow.removeShadowCaster(m) });
+    Object.assign(this, { robot: neo.raiz, torso: neo.torso, head: neo.head, arms: neo.arms, mast: neo.mast });
+    this.flag = this.buildFlag(neo.mast, 1.03, 'classic');
+    this.setLook(Skins.clean(null));
     this.target = new B.Vector3(0, .29, 0);
     Object.assign(this, { party: 0, targetAngle: -Math.PI / 2, acting: 0, travel: null, time: 0 });
   }
-  buildHats() {
-    if (!MODELOS.gorro_1) { super.buildHats(); return; }
-    this.hats = [1, 2, 3, 4].map(k => { const g = new B.TransformNode('hat', this.scene); g.parent = this.head; g.position.y = this.montaje.tapa ?? .24; const m = this.pieza('gorro_' + k); m.parent = g; m.receiveShadows = true; this.shadow.addShadowCaster(m); g.setEnabled(false); return g; });
-  }
-
-  buildExtras() {
-    super.buildExtras();
-    for (const [clave, modelo] of [['scarf', 'bufanda'], ['glasses', 'gafas']]) {
-      if (!MODELOS[modelo]) continue;
-      for (const m of this.wear[clave].getChildMeshes()) m.dispose();
-      this.pieza(modelo).parent = this.wear[clave];
-    }
+  setLook(look) {
+    const clave = JSON.stringify(look);
+    if (clave === this.lookClave) return;
+    this.lookClave = clave;
+    this.neo.vestir(look);
+    this.eyes = this.neo.eyes; this.halo = this.neo.halo;
+    this.champion = look.finish === 'champion';
+    this.setPet?.(look.pet);
   }
 
   // La bandera de NEO cuelga hacia atrás y solo se abre hacia los lados: nunca le cruza la cabeza.

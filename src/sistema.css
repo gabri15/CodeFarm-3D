@@ -224,9 +224,6 @@ body:not([data-estado=logrado]) .siguiente:hover,[data-estado=logrado] #runBtn:h
 select{padding:6px 8px;border:1px solid var(--borde);border-radius:var(--r1);background:var(--noche)}
 .aspecto{padding:var(--e3)}
 .aspecto h3{margin-bottom:var(--e2);font-size:13px;color:var(--musgo);font-weight:400}
-#paints{display:flex;gap:var(--e2)}
-#paints button{width:32px;height:32px;border-radius:var(--r1)}
-#paints [aria-pressed=true]{outline:3px solid var(--crema);outline-offset:2px}
 
 /* ---------- Ventanas ---------- */
 dialog{margin:auto;width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:var(--e5);border:0;border-radius:var(--r3);background:var(--bosque);color:var(--crema);box-shadow:var(--flota)}
@@ -363,7 +360,8 @@ body:has(dialog[open]) #toasts{visibility:hidden}
 .shopCard button.primary{background:var(--lima);color:var(--tinta);box-shadow:var(--canto) var(--lima-canto)}
 .shopCard button:disabled{background:none;color:var(--musgo);font-weight:400;text-align:left}
 .flagGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--e3);margin-top:var(--e2)}
-.flagGrid button{display:grid;gap:4px;padding:var(--e2);border-radius:var(--r2);background:var(--hoja);font-size:13px}
+.flagGrid small{display:block;color:var(--musgo)}.flagGrid .conIcono{display:inline}.flagGrid small :is(i,.icono){display:inline-block;vertical-align:-3px}
+.flagGrid button{display:grid;align-content:start;justify-items:center;gap:4px;padding:var(--e2);border-radius:var(--r2);background:var(--hoja);font-size:13px}
 .flagGrid :is(canvas,img,i){width:100%;height:auto;aspect-ratio:4;border-radius:var(--r1)}
 .flagGrid [aria-pressed=true]{outline:3px solid var(--lima)}
 #trophies{width:min(760px,calc(100vw - 28px))}
@@ -478,6 +476,54 @@ small{font-size:13px}
 .adminLink{color:var(--lima);font-weight:700}
 #accountOut button{width:100%}
 
+/* ---------- Taller de NEO ---------- */
+.studioDialog{width:min(1040px,calc(100vw - 28px));height:min(820px,calc(100dvh - 28px));padding:0;overflow:hidden}
+.studioDialog[open]{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,38%) minmax(0,1fr)}
+.studioDialog .dialoghead{grid-column:1/-1;align-items:center;margin:0;padding:var(--e3) var(--e4) var(--e3) var(--e5)}
+.studioDialog .cerrar{margin:0}
+.escaparate{position:relative;grid-row:2/4;display:flex;align-items:flex-end;overflow:hidden;background:#a9d0e4 url(img/fama-taller.webp) 50% 100%/100% auto no-repeat}
+#studioNeo{display:block;width:100%;aspect-ratio:1;margin-bottom:24.4%;cursor:grab;touch-action:pan-y}
+#studioNeo:active{cursor:grabbing}
+#studioNeo:focus-visible{outline-offset:-4px}
+.trato{position:absolute;inset:auto var(--e3) var(--e3);display:grid;gap:var(--e2);padding:var(--e3) var(--e4) var(--e4);border-radius:var(--r2);background:var(--bosque);box-shadow:var(--flota)}
+.trato h3{font-size:18px;font-weight:800;outline-offset:4px}
+.trato .acciones{display:flex;align-items:center;gap:var(--e4)}
+.studioTabs{display:flex;flex-wrap:wrap;gap:2px;padding:var(--e2) var(--e4);background:var(--noche)}
+.studioTabs button{min-height:36px;padding:0 7px;border-radius:7px;color:var(--musgo);font-weight:700}
+.studioTabs button:hover{color:var(--crema)}
+.studioTabs [aria-selected=true]{background:var(--hoja-alta);color:var(--crema)}
+.studioBody{overflow:auto;overscroll-behavior:contain;padding:var(--e4)}
+.studioBody h3{margin:var(--e5) 0 var(--e2);font-size:16px}.studioBody h3:first-child{margin-top:0}
+.prendas{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:var(--e2)}
+.prenda{display:grid;grid-template-rows:auto auto 1fr;justify-items:center;gap:3px;min-height:44px;padding:var(--e1) var(--e2) var(--e2);border-radius:var(--r2);background:var(--hoja);line-height:1.2}
+.prenda:hover{background:var(--hoja-alta)}
+.prenda[aria-pressed=true]{outline:3px solid var(--lima);outline-offset:-3px}
+.prenda canvas{width:100%;max-width:116px;aspect-ratio:1}
+.prenda{min-width:0;overflow-wrap:anywhere}
+.prenda small{color:var(--musgo);font-size:13px}.prenda .puesto{color:var(--lima);font-weight:700}
+.prenda .cerrado{display:flex;align-items:center;gap:5px}.cerrado .icono{width:14px;height:14px}
+.misterio{display:grid;place-items:center;width:100%;height:60px;color:var(--musgo)}.misterio .icono{width:30px;height:30px}
+.prenda:disabled{cursor:default;background:none;box-shadow:inset 0 0 0 1px var(--linea)}.bandera:disabled{background:var(--hoja);box-shadow:none}
+.colores{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.muestra{width:44px;height:44px;margin:var(--e2) 0 3px;border-radius:var(--r2);box-shadow:inset 0 -5px 0 #0003}
+.coste{display:flex;flex-wrap:wrap;justify-content:center;gap:2px var(--e2);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.coste span{display:inline-flex;align-items:center;gap:3px}.coste .icono{width:18px;height:18px}
+.coste .lack{color:var(--coral)}
+.trato .coste{justify-content:flex-start;font-size:16px}
+.despensa{grid-column:1/-1;padding:var(--e3) var(--e5);background:var(--noche)}
+.despensa .coste{justify-content:flex-start;gap:var(--e1) var(--e4)}
+@media(max-width:760px){
+  .studioDialog[open]{grid-template:auto minmax(150px,34dvh) auto minmax(0,1fr) auto/minmax(0,1fr)}
+  .escaparate{grid-row:auto;justify-content:center;background-size:cover;background-position:50% 88%}#studioNeo{width:auto;height:100%;margin:0}
+  .studioDialog .dialoghead{padding:var(--e2) var(--e3) var(--e2) var(--e4)}
+  .studioTabs{flex-wrap:nowrap;overflow-x:auto;padding:6px var(--e2)}.studioTabs button{flex:none}
+  .studioBody{padding:var(--e3)}
+  .prendas{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+  .trato{inset:auto var(--e2) var(--e2);grid-template-columns:minmax(0,1fr) auto;gap:0 var(--e3);padding:var(--e2) var(--e3)}
+  .trato h3{font-size:16px}.trato .coste{font-size:14px}.trato .acciones{grid-area:1/2/span 2;flex-direction:column;gap:0}.trato>p{grid-column:1/-1}
+  .despensa{padding:var(--e2) var(--e4)}
+}
+
 /* ---------- Clasificación ---------- */
 .fameDialog{width:min(880px,calc(100vw - 28px));height:min(880px,calc(100dvh - 28px));padding:0;overflow:hidden}
 .fameDialog[open]{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
@@ -496,8 +542,8 @@ small{font-size:13px}
 /* La escena: el paisaje y los NEO son imágenes sacadas de los modelos del juego */
 .fameScene{position:relative;overflow:hidden;aspect-ratio:1760/600;background:var(--hoja)}
 .fameScene>img:first-child{display:block;width:100%;height:100%}
-.fameScene .neo{position:absolute;height:54%;transform:translate(-50%,7.5%)}
-.fameScene.league .neo{height:39%}
+.fameScene .neo{position:absolute;height:65%;transform:translate(-50%,9.5%);pointer-events:none}
+.fameScene.league .neo{height:47%}
 .fameDays{position:absolute;left:var(--e4);top:var(--e4);display:flex;padding:3px;border-radius:var(--r2);background:var(--noche)}
 .fameDays button{min-height:30px;padding:0 var(--e3);border-radius:7px;color:var(--musgo);font-size:14px;font-weight:700}
 .fameDays button:hover{color:var(--crema)}
@@ -554,7 +600,7 @@ ol.wall{list-style:none;margin:var(--e2) var(--e4) 0}
 .wallStars{display:flex;align-items:center;gap:5px;font-weight:700}
 .wallStars small{order:-1;margin-right:var(--e2);font-weight:400}
 .wallStars .icono{width:15px;height:15px;color:var(--oro)}
-.neoFace{width:44px;height:44px;border-radius:var(--r2);background:var(--hoja) 50% 5%/165% auto no-repeat;flex:none}
+.neoFace{width:44px;height:44px;border-radius:var(--r2);background:var(--hoja);flex:none}
 /* Con qué nombre se aparece, siempre en el mismo sitio */
 .fameFoot{display:flex;align-items:center;gap:var(--e3);padding:var(--e3) var(--e5) 14px;background:var(--noche)}
 .fameFoot:empty{display:none}

@@ -433,7 +433,8 @@ begin
     select jsonb_build_object(
       'total', (select count(*) from ranked),
       'mine', (select jsonb_build_object('place', r.place, 'ticks', r.ticks, 'lines', r.lines) from ranked r where r.user_id = me),
-      'rows', (select coalesce(jsonb_agg(jsonb_build_object('place', r.place, 'alias', r.alias, 'ticks', r.ticks, 'lines', r.lines, 'me', r.user_id = me) order by r.place, r.at), '[]')
+      'rows', (select coalesce(jsonb_agg(jsonb_build_object('place', r.place, 'alias', r.alias, 'ticks', r.ticks, 'lines', r.lines, 'me', r.user_id = me,
+        'paint', (select s.data -> 'paint' from public.saves s where s.user_id = r.user_id)) order by r.place, r.at), '[]')
         from (select * from ranked where alias is not null order by place, at limit 50) r)));
 end $$;
 
@@ -453,7 +454,8 @@ begin
   return jsonb_build_object(
     'ends', (w + 7)::timestamp at time zone 'utc',
     'tier', coalesce(mine.tier, public.league_tier(me)),
-    'rows', (select coalesce(jsonb_agg(jsonb_build_object('place', t.place, 'alias', t.alias, 'tier', t.tier, 'points', t.points, 'moved', t.moved, 'me', t.user_id = me) order by t.place), '[]')
+    'rows', (select coalesce(jsonb_agg(jsonb_build_object('place', t.place, 'alias', t.alias, 'tier', t.tier, 'points', t.points, 'moved', t.moved, 'me', t.user_id = me,
+        'paint', (select s.data -> 'paint' from public.saves s where s.user_id = t.user_id)) order by t.place), '[]')
       from public.league_table(w, mine.grp) t),
     'last', (select jsonb_build_object('place', t.place, 'size', t.size, 'moved', t.moved) from public.league_table(w - 7, prev.grp) t where t.user_id = me));
 end $$;

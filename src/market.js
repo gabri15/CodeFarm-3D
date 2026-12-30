@@ -1,9 +1,10 @@
-/* Tienda, banderas, racha del reto diario y aspecto de NEO. Textos en src/i18n/. */
+/* Tienda, banderas y racha del reto diario. Textos en src/i18n/. */
 (function (root) {
   const isNode = typeof module !== 'undefined';
+  const Skins = isNode ? require('./skins.js') : root.Skins;
   // Dibujo de cada cosecha en la despensa y en las banderas.
   const cropIcons = { hierba: '🌾', arbusto: '🌿', zanahoria: '🥕', maiz: '🌽', lechuga: '🥬', arbol: '🌳', calabaza: '🎃', girasol: '🌻', cactus: '🌵', tesoro: '💎' };
-  // cost: lo que se paga de cada cosecha. group: 'farm' decora la granja y 'neo' viste al robot.
+  // cost: lo que se paga de cada cosecha. group: 'farm' decora la granja y 'neo' viste al robot (skins.js).
   const items = [
     { id: 'flowers', group: 'farm', icon: '🌷', cost: { hierba: 15 } },
     { id: 'hens', group: 'farm', icon: '🐔', cost: { hierba: 10, maiz: 12 } },
@@ -13,9 +14,7 @@
     { id: 'hives', group: 'farm', icon: '🐝', cost: { arbol: 6, girasol: 2 } },
     { id: 'windmill', group: 'farm', icon: '🌬️', cost: { arbol: 15, maiz: 40 } },
     { id: 'statue', group: 'farm', icon: '🏆', cost: { calabaza: 27, cactus: 20 } },
-    { id: 'scarf', group: 'neo', icon: '🧣', cost: { hierba: 12 } },
-    { id: 'glasses', group: 'neo', icon: '🕶️', cost: { arbusto: 5, zanahoria: 8 } },
-    { id: 'chick', group: 'neo', icon: '🐥', cost: { maiz: 20, zanahoria: 5 } }
+    ...Skins.goods
   ];
   const itemById = Object.fromEntries(items.map(i => [i.id, i]));
   // Cantidad total recogida (aunque ya se haya gastado) que da cada bandera.
@@ -46,7 +45,7 @@
       this.byType = byType;
       this.spent = Object.fromEntries(Object.keys(cropIcons).map(type => [type, Math.min(amount(data.spent?.[type]), byType[type] || 0)]).filter(([, n]) => n));
       this.items = list(data.items);
-      this.placed = list(data.placed).filter(id => this.items.includes(id));
+      this.placed = list(data.placed).filter(id => this.items.includes(id) && itemById[id].group === 'farm');
       this.last = Object.hasOwn(flags, data.last) ? data.last : '';
       // La VIP se guarda al conseguirla: no se pierde aunque se rompa la racha.
       this.vip = data.vip === true;
@@ -55,11 +54,10 @@
       this.streak = this.won ? amount(data.streak) : 0;
       this.best = Math.max(this.streak, amount(data.best));
       this.champion = this.best >= STREAK_GOAL;
-      this.skin = this.champion && data.skin === true;
       // Día del reto guardado en codes.daily.
       this.day = isDay(data.day) ? data.day : '';
     }
-    json() { const { spent, items, placed, last, flag, vip, won, streak, best, skin, day } = this; return { spent, items, placed, last, flag, vip, won, streak, best, skin, day }; }
+    json() { const { spent, items, placed, last, flag, vip, won, streak, best, day } = this; return { spent, items, placed, last, flag, vip, won, streak, best, day }; }
 
     stock(type) { return (this.byType[type] || 0) - (this.spent[type] || 0); }
     has(id) { return this.items.includes(id); }
@@ -69,7 +67,7 @@
       if (!this.canBuy(id)) return false;
       for (const [type, n] of Object.entries(itemById[id].cost)) this.spent[type] = (this.spent[type] || 0) + n;
       this.items.push(id);
-      this.placed.push(id);
+      if (itemById[id].group === 'farm') this.placed.push(id);
       return true;
     }
     toggle(id) {
@@ -97,7 +95,7 @@
       this.won = today;
       this.best = Math.max(this.best, this.streak);
       const unlocked = !this.champion && this.best >= STREAK_GOAL;
-      if (unlocked) this.champion = this.skin = true;
+      if (unlocked) this.champion = true;
       return { counted: true, unlocked };
     }
   }

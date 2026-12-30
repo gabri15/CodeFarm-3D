@@ -20,14 +20,14 @@
       return m;
     },
     rgb,
-    // tinte: fn(nombreDeColor) -> [r, g, b], o null para dejar fuera esa cara (así se separa la pintura de NEO).
+    // tinte: fn(nombreDeColor, los tres vértices) -> [r, g, b], o null para dejar fuera esa cara.
     malla(nombre, d, paleta, scene, material, tinte = null) {
       if (!d) throw Error('Falta el modelo ' + nombre);
       const B = root.BABYLON, pos = [], col = [], nor = [], ind = [], { v, t, c, o } = d;
       for (let i = 0; i < t.length; i += 4) {
-        const nombreColor = c[t[i + 3]], base = tinte ? tinte(nombreColor) : rgb(paleta[nombreColor]);
-        if (!base) continue;
         const p = [0, 1, 2].map(k => [0, 1, 2].map(j => v[t[i + k] * 3 + j] / 1000)), [a, b, e] = p, n0 = ind.length;
+        const nombreColor = c[t[i + 3]], base = tinte ? tinte(nombreColor, p) : rgb(paleta[nombreColor]);
+        if (!base) continue;
         const u = a.map((x, k) => x - b[k]), w = e.map((x, k) => x - b[k]);
         let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...n) || 1; n = n.map(x => x / l);
         const luz = .42 + .58 * (o ? o[i / 4] / 99 : 1), q = base.map(x => x * luz);

@@ -4,6 +4,7 @@
   const I18n = isNode ? require('./i18n.js') : root.I18n;
   const { walk } = isNode ? require('./interpreter.js') : root.Interpreter;
   const { missions } = isNode ? require('./missions.js') : root.Campaign;
+  const Skins = isNode ? require('./skins.js') : root.Skins;
   const { Yard, items, flags, STREAK_GOAL } = isNode ? require('./market.js') : root.Market;
 
   // unlocks: comandos e instrucciones que se explican al desbloquearla. example: programa de muestra.
@@ -204,12 +205,10 @@
       // Mejores marcas de cada misión superada, [ciclos, líneas], y del último reto diario.
       marks: missions.map((_, i) => { const m = list(data.marks)[i]; return stars[i] && Array.isArray(m) && m.length === 2 && m.every(v => Number.isInteger(v) && v > 0) ? m : null; }),
       mark: isObject(data.mark) && /^\d{4}-\d\d-\d\d$/.test(data.mark.day) && ['ticks', 'lines'].every(k => Number.isInteger(data.mark[k]) && data.mark[k] > 0) ? { day: data.mark.day, ticks: data.mark.ticks, lines: data.mark.lines } : null,
-      // NEO lleva el traje de código: solo si se ha descubierto.
-      coded: data.coded === true && list(data.achievements).includes('matrix'),
       // Ya ha visto la visita guiada.
       toured: data.toured === true,
-      paint: Number.isInteger(data.paint) && data.paint >= 0 && data.paint < 6 ? data.paint : 0,
-      hat: Number.isInteger(data.hat) && data.hat >= 0 && data.hat < 5 ? data.hat : 0
+      // Aspecto de NEO (skins.js). Se llama paint porque el servidor ya enseña ese campo en la clasificación.
+      paint: Skins.clean(isObject(data.paint) ? data.paint : Skins.old(data))
     };
   }
 

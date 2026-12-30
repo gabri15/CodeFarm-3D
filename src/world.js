@@ -338,107 +338,6 @@ window.FarmView = class {
       if (bits & 2 && x === n - 1) this.box('hedge', .13, .52, 1.12, p.x + .5, .5, p.z, mat, land);
     });
   }
-  buildRobot() {
-    const s = this.scene;
-    const r = this.robot = new B.TransformNode('NEO', s);
-    this.box('chassis', .74, .23, .65, 0, .2, 0, 'botmetal', r);
-    for (const x of [-.37, .37]) {
-      this.cylinder('wheel', .31, .31, .16, x, .15, 0, 'botmetal', 12, r).rotation.z = Math.PI / 2;
-      this.cylinder('hub', .16, .16, .17, x, .15, 0, 'botteal', 12, r).rotation.z = Math.PI / 2;
-    }
-    const torso = this.torso = new B.TransformNode('torso', s);
-    torso.parent = r;
-    this.box('body', .62, .39, .59, 0, .47, 0, 'neo', torso);
-    this.box('chest', .36, .18, .04, 0, .48, -.305, 'botteal', torso);
-    this.box('neck', .23, .14, .23, 0, .72, 0, 'botmetal', torso);
-    const head = this.head = new B.TransformNode('head', s);
-    head.parent = torso;
-    this.box('head', .58, .36, .48, 0, 0, 0, 'neo', head);
-    this.box('visor', .47, .22, .055, 0, .01, -.25, 'glass', head);
-    this.eyes = [-.13, .13].map(x => this.box('eye', .055, .07, .015, x, .025, -.286, 'botteal', head));
-    // Brazos articulados en el hombro: saludan, celebran y se rascan la cabeza.
-    this.arms = [-1, 1].map(side => {
-      const arm = new B.TransformNode('arm', s);
-      arm.parent = torso;
-      arm.position.set(side * .37, .6, 0);
-      this.sphere('shoulder', .15, 0, 0, 0, 'botmetal', arm);
-      this.box('sleeve', .09, .28, .1, side * .02, -.15, 0, 'neo', arm);
-      this.sphere('hand', .13, side * .02, -.32, 0, 'botteal', arm);
-      return arm;
-    });
-    // Mástil a la espalda: antena con luz y bandera. No estorba a los sombreros.
-    const mast = this.mast = new B.TransformNode('mast', s);
-    mast.parent = torso;
-    mast.position.set(.25, .5, .33);
-    this.box('mount', .13, .16, .1, 0, 0, -.02, 'botmetal', mast);
-    this.cylinder('pole', .045, .025, 1.25, 0, .62, 0, 'silo', 8, mast);
-    this.signal = this.sphere('signal', .1, 0, 1.28, 0, 'yellow', mast);
-    this.flag = this.buildFlag(mast, 1.2, 'classic');
-    this.buildHats();
-    this.buildExtras();
-    this.target = new B.Vector3(0, .29, 0);
-    this.party = 0;
-    this.targetAngle = -Math.PI / 2;
-    this.acting = 0;
-    this.travel = null;
-    this.time = 0;
-  }
-  buildHats() {
-    const group = () => { const g = new B.TransformNode('hat', this.scene); g.parent = this.head; g.position.y = .19; g.setEnabled(false); return g; };
-    const [straw, cap, crown, wizard] = this.hats = [group(), group(), group(), group()];
-    this.cylinder('brim', .8, .8, .04, 0, .01, 0, 'wheat', 16, straw);
-    this.cylinder('top', .42, .34, .2, 0, .12, 0, 'wheat', 16, straw);
-    this.cylinder('band', .43, .42, .05, 0, .05, 0, 'red', 16, straw);
-    this.cylinder('top', .5, .34, .2, 0, .1, 0, 'red', 14, cap);
-    this.box('peak', .4, .04, .26, 0, .03, -.32, 'red', cap);
-    this.cylinder('ring', .46, .46, .12, 0, .06, 0, 'gold', 12, crown);
-    for (let k = 0; k < 6; k++) this.cylinder('point', .13, 0, .16, Math.sin(k * TAU / 6) * .19, .2, Math.cos(k * TAU / 6) * .19, 'gold', 5, crown);
-    this.cylinder('brim', .78, .78, .04, 0, .01, 0, 'blue', 16, wizard);
-    this.cylinder('cone', .46, 0, .62, 0, .32, 0, 'blue', 14, wizard);
-    this.sphere('star', .12, 0, .3, -.2, 'yellow', wizard);
-  }
-  setHat(index) { this.hats.forEach((h, i) => h.setEnabled(i === index - 1)); }
-  setPaint(hex) { this.paint = hex; this.dress(); }
-  setSkin(champion) { this.champion = champion; this.dress(); }
-  // Colores del robot: los elegidos o la coraza dorada de campeón.
-  dress() {
-    const gold = this.champion, set = (name, hex, glow, shine) => {
-      const m = this.mats[name];
-      m.diffuseColor = B.Color3.FromHexString(hex);
-      m.emissiveColor = B.Color3.FromHexString(glow);
-      m.specularColor = new B.Color3(shine, shine * .9, shine * .7);
-      m.specularPower = 40;
-    };
-    set('neo', gold ? '#f3b62f' : this.paint || colors.neo, gold ? '#3d2600' : '#000000', gold ? .7 : .05);
-    set('botmetal', gold ? '#3a2c63' : colors.botmetal, gold ? '#120a28' : '#000000', gold ? .4 : .05);
-    set('botteal', gold ? '#7ff2ff' : colors.botteal, gold ? '#2fb6d0' : '#000000', .05);
-    this.armor.setEnabled(!!gold);
-  }
-  buildExtras() {
-    const s = this.scene, group = (name, parent) => { const g = new B.TransformNode(name, s); g.parent = parent; g.setEnabled(false); return g; };
-    // Coraza de campeón: hombreras, aletas, estrella y aro de energía.
-    const armor = this.armor = group('armor', this.torso);
-    for (const side of [-1, 1]) {
-      this.sphere('pad', .27, side * .38, .66, 0, 'neo', armor).scaling.y = .7;
-      const fin = this.box('fin', .05, .34, .2, side * .2, .62, .36, 'neo', armor);
-      fin.rotation.set(-.5, 0, side * -.35);
-      this.cylinder('jet', .13, .17, .16, side * .17, .32, .34, 'botteal', 10, armor);
-    }
-    const star = B.MeshBuilder.CreateCylinder('star', { diameter: .2, height: .05, tessellation: 5 }, s);
-    this.mesh(star, 0, .48, -.34, 'yellow', armor).rotation.x = Math.PI / 2;
-    this.halo = B.MeshBuilder.CreateTorus('halo', { diameter: 1.15, thickness: .035, tessellation: 32 }, s);
-    this.mesh(this.halo, 0, .36, 0, 'botteal', armor, false);
-    // Prendas de la tienda.
-    this.wear = { scarf: group('scarf', this.torso), glasses: group('glasses', this.head) };
-    this.cylinder('wrap', .46, .4, .13, 0, .7, 0, 'red', 14, this.wear.scarf);
-    const tail = this.box('tail', .13, .34, .05, .14, .54, -.33, 'red', this.wear.scarf);
-    tail.rotation.z = .12;
-    this.box('fringe', .13, .05, .055, .162, .385, -.33, 'white', this.wear.scarf).rotation.z = .12;
-    for (const x of [-.13, .13]) this.box('lens', .2, .13, .03, x, .03, -.31, 'lens', this.wear.glasses);
-    this.box('bridge', .08, .03, .03, 0, .06, -.31, 'lens', this.wear.glasses);
-    for (const x of [-.3, .3]) this.box('temple', .02, .03, .3, x, .06, -.17, 'lens', this.wear.glasses);
-  }
-
   // --- Adornos de la tienda ---
   buildDecorModels() {
     const M = B.MeshBuilder, s = this.scene, up = { updatable: true };
@@ -473,9 +372,6 @@ window.FarmView = class {
     // Al estrenar un adorno, la cámara se recoloca para que se vea.
     const more = this.decorIds && ids.length > this.decorIds.length;
     this.decorIds = ids;
-    for (const [id, node] of Object.entries(this.wear)) node.setEnabled(ids.includes(id));
-    if (!this.pet) { this.pet = this.prop('chick', 0, 0, 0, null, .72); this.pet.at = new B.Vector3(0, 0, 0); }
-    this.pet.setEnabled(ids.includes('chick'));
     this.buildDecor();
     if (more) this.resetCamera();
   }
@@ -532,12 +428,12 @@ window.FarmView = class {
     }
     for (const b of this.bees) { const t = (still ? 0 : this.time) + b.phase; b.mesh.position.set(b.home.x + Math.sin(t * 1.3) * .5, b.home.y + .75 + Math.sin(t * 2.7) * .2, b.home.z + Math.cos(t * 1.1) * .45); b.mesh.rotation.y = t * 1.3; }
     const pet = this.pet;
-    if (!pet?.isEnabled()) return;
+    if (!pet) return;
     const r = this.robot.position, dx = r.x - pet.at.x, dz = r.z - pet.at.z, d = Math.hypot(dx, dz);
     if (d > 2.6 || !d) pet.at.set(r.x - .5, 0, r.z - .35);
     else if (d > .62) { const step = (d - .62) * Math.min(1, dt * 7) / d; pet.at.x += dx * step; pet.at.z += dz * step; }
     const hop = d > .7 && !still ? Math.abs(Math.sin(this.time * 13)) * .12 : 0;
-    pet.position.set(pet.at.x, .27 + hop, pet.at.z);
+    pet.position.set(pet.at.x, .27 + (pet.vuelo ? pet.vuelo + (still ? 0 : Math.sin(this.time * 3) * .07) : hop), pet.at.z);
     pet.rotation.y = Math.atan2(-dx, -dz);
   }
 
@@ -561,7 +457,16 @@ window.FarmView = class {
     this.head.rotation.z = now[2];
     this.head.rotation.x += now[3];
     if (name === 'sleep') for (const eye of this.eyes) eye.scaling.y = .15;
-    this.signal.scaling.setAll(name === 'sleep' ? .7 : 1);
+  }
+  // Quien acompaña a NEO: modelo, tamaño y altura a la que vuela.
+  setPet(id) {
+    if (this.petId === id) return;
+    this.petId = id;
+    if (this.pet) { this.shadow.removeShadowCaster(this.pet); this.pet.dispose(); this.pet = null; }
+    const kind = { chick: ['chick', .72, 0], petHen: ['hen', .72, 0], petBee: ['bee', 2.6, .8], petSheep: ['sheep', .55, 0] }[id];
+    if (!kind) return;
+    this.pet = this.prop(kind[0], 0, 0, 0, null, kind[1]);
+    Object.assign(this.pet, { at: new B.Vector3(0, 0, 0), vuelo: kind[2] });
   }
   // Punto de la pantalla sobre la cabeza de NEO, para el bocadillo.
   headPoint() {

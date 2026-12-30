@@ -27,48 +27,31 @@ function codeRain(c, width, height, size) {
   };
 }
 
-// --- Traje de código: cambia el material de cada pieza de NEO y guarda el suyo ---
-Object.assign(FarmView.prototype, {
-  setCode(on) {
-    if (!on && !this.code) return;
-    const B = BABYLON, code = this.code ||= this.buildCode();
-    code.on = on;
-    code.ring.setEnabled(on);
-    for (const m of this.robot.getChildMeshes()) {
-      if (m === this.flag || m === code.ring) continue;
-      if (!on) { if (m.plain) { m.material = m.plain; m.useVertexColors = true; m.renderOutline = false; m.plain = null; } continue; }
-      if (m.plain) continue;
-      m.plain = m.material;
-      // Chapa con código, metal negro y detalles de neón, con el borde encendido para que se distinga de lejos.
-      m.material = this.eyes.includes(m) ? code.eyes : m.plain === this.mats.botteal ? code.neon : m.plain === this.mats.neo ? code.suit : code.dark;
-      Object.assign(m, { renderOutline: !this.eyes.includes(m), outlineWidth: .014, outlineColor: code.neon.emissiveColor });
-      m.useVertexColors = false;
-      // Los modelos no traen coordenadas de textura: se proyecta de lado.
-      if (!m.isVerticesDataPresent(B.VertexBuffer.UVKind)) {
-        const p = m.getVerticesData(B.VertexBuffer.PositionKind), uv = [];
-        for (let i = 0; i < p.length; i += 3) uv.push((p[i] + p[i + 2]) * 1.1, p[i + 1] * 1.1);
-        m.setVerticesData(B.VertexBuffer.UVKind, uv);
-      }
+// --- Traje de código: los materiales que neo.js pone a NEO con ese acabado ---
+function codeSuit(s) {
+  const B = BABYLON, texture = new B.DynamicTexture('code', 256, s, true), rain = codeRain(texture.getContext(), 256, 256, 42);
+  const material = (name, options) => Object.assign(new B.StandardMaterial(name, s), { specularColor: B.Color3.Black(), backFaceCulling: false }, options);
+  for (let i = 0; i < 40; i++) rain();
+  texture.update();
+  // Chapa con código, metal negro y detalles de neón. Un anillo de código gira alrededor.
+  return {
+    texture, rain, wait: 0,
+    suit: material('codeSuit', { diffuseColor: B.Color3.FromHexString('#0c2415'), emissiveTexture: texture }),
+    dark: material('codeDark', { diffuseColor: B.Color3.FromHexString('#0b120e') }),
+    neon: material('codeNeon', { emissiveColor: B.Color3.FromHexString('#2bff77'), disableLighting: true }),
+    halo: material('codeRing', { emissiveTexture: texture, disableLighting: true, alpha: .95, alphaMode: B.Constants.ALPHA_ADD }),
+    ring() {
+      const ring = B.MeshBuilder.CreateCylinder('codeRing', { diameter: 1.55, height: .26, tessellation: 40, cap: B.Mesh.NO_CAP }, s);
+      ring.material = this.halo;
+      ring.setVerticesData(B.VertexBuffer.UVKind, ring.getVerticesData(B.VertexBuffer.UVKind).map((v, i) => i % 2 ? v * .33 : v * 5));
+      ring.position.y = .45;
+      ring.isPickable = false;
+      return ring;
     }
-  },
-  buildCode() {
-    const B = BABYLON, s = this.scene, texture = new B.DynamicTexture('code', 256, s, true), rain = codeRain(texture.getContext(), 256, 256, 42);
-    const material = (name, options) => Object.assign(new B.StandardMaterial(name, s), { specularColor: B.Color3.Black(), backFaceCulling: false }, options);
-    for (let i = 0; i < 40; i++) rain();
-    texture.update();
-    const suit = material('codeSuit', { diffuseColor: B.Color3.FromHexString('#0c2415'), emissiveTexture: texture });
-    const dark = material('codeDark', { diffuseColor: B.Color3.FromHexString('#0b120e') });
-    const neon = material('codeNeon', { emissiveColor: B.Color3.FromHexString('#2bff77'), disableLighting: true });
-    const eyes = material('codeEyes', { emissiveColor: B.Color3.FromHexString('#eafff0'), disableLighting: true });
-    // Un anillo de código gira alrededor de NEO.
-    const ring = B.MeshBuilder.CreateCylinder('codeRing', { diameter: 1.55, height: .26, tessellation: 40, cap: B.Mesh.NO_CAP }, s);
-    ring.material = material('codeRing', { emissiveTexture: texture, disableLighting: true, alpha: .95, alphaMode: B.Constants.ALPHA_ADD });
-    ring.setVerticesData(B.VertexBuffer.UVKind, ring.getVerticesData(B.VertexBuffer.UVKind).map((v, i) => i % 2 ? v * .33 : v * 5));
-    ring.parent = this.robot;
-    ring.position.y = .45;
-    ring.isPickable = false;
-    return { on: false, texture, rain, suit, dark, neon, eyes, ring, wait: 0 };
-  },
+  };
+}
+
+Object.assign(FarmView.prototype, {
   // Rectángulo de la bandera del granero en la pantalla, con margen para acertar con el dedo.
   onBarnFlag(x, y) {
     const flag = this.barnFlag;
@@ -82,10 +65,10 @@ const overBox = (xs, ys, x, y, air = 8) => x > Math.min(...xs) - air && x < Math
 const animateFarm = FarmView.prototype.animate;
 FarmView.prototype.animate = function (dt) {
   animateFarm.call(this, dt);
-  const { code } = this;
-  if (!code?.on || this.calm) return;
-  code.ring.rotation.y += dt * .9;
-  code.ring.position.y = .45 + Math.sin(this.time * 2) * .12;
+  const code = this.neo.code;
+  if (!code || this.calm) return;
+  this.neo.ring.rotation.y += dt * .9;
+  this.neo.ring.position.y = .45 + Math.sin(this.time * 2) * .12;
   // Al moverse deja un rastro verde.
   if (Math.random() < dt * (2 + 40 * Math.min(1, BABYLON.Vector3.Distance(this.target, this.robot.position) * 2))) this.burst('leaf2', this.robot.position, 1, { up: .9, y: .3, spread: .5, size: .7 });
   if ((code.wait -= dt) > 0) return;
@@ -93,9 +76,7 @@ FarmView.prototype.animate = function (dt) {
   code.rain();
   code.texture.update();
 };
-// La vista sin WebGL pinta a NEO de verde.
 Object.assign(FallbackView.prototype, {
-  setCode(on) { if (on) this.paint = '#1f9d4d'; else this.dress(); },
   onBarnFlag(x, y) { return !!this.barnBox && overBox(...this.barnBox, x, y); }
 });
 const drawBarn = FallbackView.prototype.barn;
@@ -131,9 +112,9 @@ function reveal(id) {
   if (id === 'konami') for (let k = 0; k < 6; k++) setTimeout(() => { view?.celebrate(); sound.play(k % 2 ? 'treasure' : 'complete'); }, k * 1200);
   // Después de lo que NEO dice al terminar el programa.
   if (id === 'answer') setTimeout(() => say('answer', { mood: 'wave', seconds: 6, force: true }), 1800);
-  if (id === 'matrix') { wearCode(true); awaken(); }
+  if (id === 'matrix') { wearCode(); awaken(); }
 }
-function wearCode(on) { coded = on; save(); drawLook(); }
+function wearCode() { look = { ...look, finish: 'code' }; save(); drawLook(); }
 // NEO despierta: la pantalla se llena de código y aparece con el traje nuevo.
 function awaken() {
   const resume = running, dialog = el('dialog'), canvas = el('canvas'), line = el('p'), lines = t('secret.awaken'), calm = calmed(), timers = [];
@@ -165,14 +146,4 @@ function awaken() {
   dialog.append(canvas, line);
   document.body.append(dialog);
   dialog.showModal();
-}
-
-// --- Tienda ---
-function codeCard() {
-  const has = earned.has('matrix'), card = shopCard(has ? '🕶️' : '❓', has ? t('secret.skin') : '???', has ? t('secret.skinText') : t('achievement.matrix.2'), coded ? 'has' : '');
-  const button = el('button', '', has ? coded ? '✓' : ui('putOut') : '🔒 ???');
-  button.disabled = !has || coded;
-  button.onclick = () => { wearCode(true); drawShop(); };
-  card.append(button);
-  return card;
 }
