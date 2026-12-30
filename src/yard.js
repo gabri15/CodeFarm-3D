@@ -87,19 +87,23 @@ function itemCard({ id, icon, cost }) {
   return card;
 }
 function flagButton(id) {
-  const crop = Object.hasOwn(Market.flags, id), vip = id === 'vip', locked = vip ? !yard.vip : crop && !yard.hasFlag(id);
-  const button = el('button', vip ? 'vip' : '');
-  let picture;
-  if (id === 'auto') picture = el('i', '', '🔄');
-  else { picture = el('canvas'); picture.width = 320; picture.height = 80; const wide = 320 * Math.min(1, Market.flagSpan(id) / 1.7); picture.getContext('2d').drawImage(flagCanvas(id), (320 - wide) / 2, 0, wide, 80); }
-  let note = id === 'auto' ? t('flag.autoHint') : crop ? '✓ ' + t('crops.' + id) : vip ? '✓ ' + t('flag.vipHint') : '✓';
-  if (locked) note = '🔒 ' + (vip ? t('flag.vipHow') + ' · ⭐ ' + starTotal() + '/' + missions.length * 3 + ' · 🔥 ' + Math.min(yard.best, Market.STREAK_GOAL) + '/' + Market.STREAK_GOAL : price(id, Math.min(stats.byType[id] || 0, Market.flags[id])) + ' / ' + Market.flags[id]);
-  button.append(picture, el('span', '', t('flag.' + id)), el('small', '', note));
+  const crop = Object.hasOwn(Market.flags, id), vip = id === 'vip', locked = vip ? !yard.vip : crop && !yard.hasFlag(id), on = yard.flag === id && look.back === 'flag';
+  const button = el('button', 'prenda bandera'), picture = el('canvas');
+  Object.assign(picture, { width: 384, height: 174 });
+  picture.getContext('2d').drawImage(flagCanvas(id === 'auto' ? yard.last || 'classic' : id), 0, 0, 384, 174);
+  button.append(picture, el('b', '', t('flag.' + id)));
+  const note = el('small', on ? 'puesto' : locked ? 'cerrado' : '');
+  if (on) note.textContent = ui('wearing');
+  else if (id === 'auto') note.textContent = t('flag.autoHint');
+  else if (vip) note.textContent = locked ? starTotal() + '/' + missions.length * 3 + ' ★, ' + Math.min(yard.best, Market.STREAK_GOAL) + '/' + Market.STREAK_GOAL + ' ' + t('flag.days') : t('flag.vipHint');
+  else if (locked) note.textContent = (stats.byType[id] || 0) + ' / ' + Market.flags[id] + ' ' + t('crops.' + id);
+  button.append(note);
+  if (vip) button.title = t('flag.vipHow');
   button.disabled = locked;
   button.dataset.id = id;
-  button.setAttribute('aria-pressed', yard.flag === id && look.back === 'flag');
+  button.setAttribute('aria-pressed', on);
   // Elegir una bandera la pone en la espalda. La que ya se lleva, se quita.
-  button.onclick = () => { look = { ...look, back: yard.flag === id && look.back === 'flag' ? 'noBack' : 'flag' }; yard.flag = id; save(); drawStudio(); drawLook(); };
+  button.onclick = () => { look = { ...look, back: on ? 'noBack' : 'flag' }; yard.flag = id; save(); drawStudio(); drawLook(); };
   return button;
 }
 const starTotal = () => stars.reduce((sum, bits) => sum + starCount(bits), 0);

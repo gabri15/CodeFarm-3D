@@ -487,10 +487,12 @@ window.FarmView = class {
     let texture;
     if (id === 'esalab') texture = new B.Texture(FLAG_IMAGE, this.scene);
     else {
-      texture = new B.DynamicTexture('flag-' + id, { width: 1024, height: 256 }, this.scene, true);
+      texture = new B.DynamicTexture('flag-' + id, { width: 1024, height: 464 }, this.scene, true);
       texture.getContext().drawImage(flagCanvas(id), 0, 0);
       texture.update();
     }
+    // Las esquinas recortadas de la tela son transparentes.
+    texture.hasAlpha = true;
     texture.anisotropicFilteringLevel = 16;
     const cloth = cloths[id] = new B.StandardMaterial('flag-' + id, this.scene);
     cloth.diffuseTexture = texture;

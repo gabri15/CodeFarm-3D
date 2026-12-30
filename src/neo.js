@@ -146,10 +146,10 @@
     T.tela.setEnabled(conTela);
     if (conTela) {
       if (!T.telas[bandera]) {
-        const x = new B.DynamicTexture('b', { width: 512, height: 128 }, T.scene, true); x.getContext().drawImage(flagCanvas(bandera), 0, 0, 512, 128); x.update();
+        const x = new B.DynamicTexture('b', { width: 1024, height: 464 }, T.scene, true); x.getContext().drawImage(flagCanvas(bandera), 0, 0); x.update(); x.hasAlpha = true;
         T.telas[bandera] = Object.assign(new B.StandardMaterial('b', T.scene), { diffuseTexture: x, emissiveColor: new B.Color3(.35, .35, .35), specularColor: B.Color3.Black(), backFaceCulling: false });
       }
-      T.tela.material = T.telas[bandera]; T.tela.scaling.set(Market.flagSpan(bandera) > 1 ? .72 : .54, .76, 1);
+      T.tela.material = T.telas[bandera]; T.tela.scaling.set(.64, .68, 1);
       // Siempre de cara, hacia la derecha de quien mira.
       T.tela.rotation.y = -T.neo.raiz.rotation.y;
     }

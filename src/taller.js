@@ -111,9 +111,8 @@ function drawStudio(reset = false) {
     parts.push(grid);
   }
   if (studio.tab === 'flags') {
-    const grid = el('div', 'flagGrid');
-    grid.append(...['vip', ...Market.freeFlags, 'auto', ...Object.keys(Market.flags)].map(flagButton));
-    parts.push(el('p', 'muted', ui('flagsIntro')), grid);
+    const shelf = ids => { const grid = el('div', 'prendas banderas'); grid.append(...ids.map(flagButton)); return grid; };
+    parts.push(shelf([...Market.freeFlags, 'auto']), el('h3', '', t('studio.cropFlags')), el('p', 'muted', ui('flagsIntro')), shelf([...Object.keys(Market.flags), 'vip']));
   }
   body.replaceChildren(...parts);
   body.scrollTop = top;

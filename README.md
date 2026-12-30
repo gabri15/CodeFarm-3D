@@ -217,7 +217,7 @@ La cosecha se guarda en la despensa y sirve para comprar. Los adornos se pueden 
 
 🤖 **Taller de NEO** (en el menú): 104 opciones para que cada robot sea distinto. Pintura, detalles, acabado, ojos y su luz, cabeza, base, sombrero, cara, cuello, espalda y compañero. Se prueban antes de comprarlas y se pagan con la cosecha. Algunas llegan con el árbol (cinco colores y cuatro sombreros) o con un logro: la medalla, el birrete y la coraza de campeón. El aspecto se ve en la clasificación.
 
-🚩 **Banderas:** se eligen en el taller, y también se puede ir sin ninguna. NEO empieza con la original, roja y blanca. También se pueden elegir desde el principio tres divertidas: 🔥 llamas, 🏴‍☠️ robopirata y 🦆 pato a reacción. Además, consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
+🚩 **Banderas:** se eligen en el taller, y también se puede ir sin ninguna. NEO empieza con la suya. También se pueden elegir desde el principio la robopirata, la de meta, la de terminal y la del rayo. Además, consigue una por cada cosecha: 🌾 20 · 🌿 5 · 🥕 10 · 🌽 25 · 🥬 5 · 🌳 12 · 🎃 10 · 🌻 3 · 🌵 20 · 💎 1. Cuenta todo lo recogido, aunque ya se haya gastado. También puede cambiar sola según lo último que se recoja.
 
 👑 **Bandera VIP:** la máxima distinción. Exige las 75 estrellas y ganar 7 retos diarios seguidos.
 

@@ -144,7 +144,7 @@ window.FarmView = class extends Base {
   }
 
   // La bandera de NEO cuelga hacia atrás y solo se abre hacia los lados: nunca le cruza la cabeza.
-  // Dentro de ese margen busca la derecha de la cámara, y si se ve del revés se le da la vuelta al dibujo para que se lea.
+  // Dentro de ese margen busca la derecha de la cámara. La vaina siempre queda en el mástil.
   waveFlag(flag, strength, turned) {
     super.waveFlag(flag, strength, turned);
     if (flag !== this.flag) return;
@@ -153,12 +153,6 @@ window.FarmView = class extends Base {
     flag.abre ??= 0;
     flag.abre += (quiere - flag.abre) * Math.min(1, (this.pasoDt || 0) * 5);
     flag.rotation.y = ATRAS + flag.abre;
-    const giro = flag.rotation.y + turned, reves = -Math.sin(alfa) * Math.cos(giro) - Math.cos(alfa) * Math.sin(giro) < 0;
-    if (flag.reves === reves) return;
-    flag.reves = reves;
-    const uvs = [];
-    for (let k = 0; k <= this.flagSteps; k++) { const u = reves ? 1 - k / this.flagSteps : k / this.flagSteps; uvs.push(u, 1, u, 0); }
-    flag.updateVerticesData('uv', uvs);
   }
 
   // La parcela puede ser más ancha que alta, y la fila 0 es la del sur: la más cercana a la cámara.

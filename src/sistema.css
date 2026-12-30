@@ -359,11 +359,6 @@ body:has(dialog[open]) #toasts{visibility:hidden}
 .shopCard button{margin-top:auto;min-height:36px;border-radius:var(--r1);background:var(--bosque);font-weight:700}
 .shopCard button.primary{background:var(--lima);color:var(--tinta);box-shadow:var(--canto) var(--lima-canto)}
 .shopCard button:disabled{background:none;color:var(--musgo);font-weight:400;text-align:left}
-.flagGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--e3);margin-top:var(--e2)}
-.flagGrid small{display:block;color:var(--musgo)}.flagGrid .conIcono{display:inline}.flagGrid small :is(i,.icono){display:inline-block;vertical-align:-3px}
-.flagGrid button{display:grid;align-content:start;justify-items:center;gap:4px;padding:var(--e2);border-radius:var(--r2);background:var(--hoja);font-size:13px}
-.flagGrid :is(canvas,img,i){width:100%;height:auto;aspect-ratio:4;border-radius:var(--r1)}
-.flagGrid [aria-pressed=true]{outline:3px solid var(--lima)}
 #trophies{width:min(760px,calc(100vw - 28px))}
 #trophyList{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:var(--e2)}
 .trophy{display:flex;gap:var(--e3);align-items:center;padding:10px var(--e3);border-radius:var(--r2);background:var(--hoja)}
@@ -504,6 +499,11 @@ small{font-size:13px}
 .prenda .cerrado{display:flex;align-items:center;gap:5px}.cerrado .icono{width:14px;height:14px}
 .misterio{display:grid;place-items:center;width:100%;height:60px;color:var(--musgo)}.misterio .icono{width:30px;height:30px}
 .prenda:disabled{cursor:default;background:none;box-shadow:inset 0 0 0 1px var(--linea)}.bandera:disabled{background:var(--hoja);box-shadow:none}
+.banderas{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.bandera{padding:var(--e3) var(--e2) var(--e2)}
+.bandera canvas{max-width:none;aspect-ratio:384/174;margin-bottom:4px}
+.bandera:disabled{cursor:not-allowed}.bandera:disabled canvas{opacity:.45}
+.studioBody p+.prendas{margin-top:var(--e2)}
 .colores{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 .muestra{width:44px;height:44px;margin:var(--e2) 0 3px;border-radius:var(--r2);box-shadow:inset 0 -5px 0 #0003}
 .coste{display:flex;flex-wrap:wrap;justify-content:center;gap:2px var(--e2);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}

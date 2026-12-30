@@ -391,7 +391,7 @@ assert.deepEqual([Skins.clean({ hat: 'viking' }).hat, Skins.clean({ hat: 'viking
 const veteran = sanitizeSave({ paint: 3, hat: 2, stats: { byType: { hierba: 12 } }, yard: { items: ['scarf', 'glasses'], placed: ['scarf'], skin: true } });
 assert.deepEqual([veteran.paint.paint, veteran.paint.hat, veteran.paint.neck, veteran.paint.face, veteran.paint.finish], ['yellow', 'cap', 'scarf', 'noFace', 'champion'], 'la partida anterior conserva su aspecto');
 assert.deepEqual([veteran.yard.items.length, veteran.yard.placed.length], [2, 0]);
-assert.deepEqual(sanitizeSave({ ...blank, paint: { ...plainLook, hat: 'chef', flag: 'duck' } }).paint, { ...plainLook, hat: 'chef' });
+assert.deepEqual(sanitizeSave({ ...blank, paint: { ...plainLook, hat: 'chef', flag: 'race' } }).paint, { ...plainLook, hat: 'chef' });
 const lookIds = Object.values(Skins.slots).flat().map(o => o.id);
 assert.equal(new Set(lookIds).size, lookIds.length, 'identificadores repetidos');
 assert.ok(goods.length <= 100, 'el servidor anota 100 compras como mucho (json_ids)');

@@ -16,10 +16,10 @@
     pt: { studio: 'Oficina do NEO', studioTabs: 'Partes do NEO', studioTurn: 'NEO com o aspeto escolhido. Arrasta ou usa as setas para o rodar.', wearing: 'Posto', owned: 'Teu', buyWear: 'Comprar e pôr', undoTry: 'Tirar', needTech: 'Desbloqueia-se com {0} na árvore', needGoal: 'Consegue-se com a conquista «{0}»', openStudio: 'Mudar o aspeto do NEO', trying: 'Estás a experimentá-lo' }
   };
   const partes = {
-    es: { color: 'Color', body: 'Modelo', eyesTab: 'Ojos', hat: 'Sombrero', face: 'Cara', neck: 'Cuello', back: 'Espalda', flags: 'Bandera', pet: 'Compañero', paint: 'Pintura', trim: 'Detalles', finish: 'Acabado', eyes: 'Forma', glow: 'Luz', head: 'Cabeza', base: 'Base' },
-    en: { color: 'Colour', body: 'Model', eyesTab: 'Eyes', hat: 'Hat', face: 'Face', neck: 'Neck', back: 'Back', flags: 'Flag', pet: 'Companion', paint: 'Paint', trim: 'Trim', finish: 'Finish', eyes: 'Shape', glow: 'Light', head: 'Head', base: 'Base' },
-    fr: { color: 'Couleur', body: 'Modèle', eyesTab: 'Yeux', hat: 'Chapeau', face: 'Visage', neck: 'Cou', back: 'Dos', flags: 'Drapeau', pet: 'Compagnon', paint: 'Peinture', trim: 'Détails', finish: 'Finition', eyes: 'Forme', glow: 'Lumière', head: 'Tête', base: 'Base' },
-    pt: { color: 'Cor', body: 'Modelo', eyesTab: 'Olhos', hat: 'Chapéu', face: 'Cara', neck: 'Pescoço', back: 'Costas', flags: 'Bandeira', pet: 'Companheiro', paint: 'Pintura', trim: 'Detalhes', finish: 'Acabamento', eyes: 'Forma', glow: 'Luz', head: 'Cabeça', base: 'Base' }
+    es: { color: 'Color', body: 'Modelo', eyesTab: 'Ojos', hat: 'Sombrero', face: 'Cara', neck: 'Cuello', back: 'Espalda', flags: 'Bandera', pet: 'Compañero', cropFlags: 'Banderas que se ganan', paint: 'Pintura', trim: 'Detalles', finish: 'Acabado', eyes: 'Forma', glow: 'Luz', head: 'Cabeza', base: 'Base' },
+    en: { color: 'Colour', body: 'Model', eyesTab: 'Eyes', hat: 'Hat', face: 'Face', neck: 'Neck', back: 'Back', flags: 'Flag', pet: 'Companion', cropFlags: 'Flags to earn', paint: 'Paint', trim: 'Trim', finish: 'Finish', eyes: 'Shape', glow: 'Light', head: 'Head', base: 'Base' },
+    fr: { color: 'Couleur', body: 'Modèle', eyesTab: 'Yeux', hat: 'Chapeau', face: 'Visage', neck: 'Cou', back: 'Dos', flags: 'Drapeau', pet: 'Compagnon', cropFlags: 'Drapeaux à gagner', paint: 'Peinture', trim: 'Détails', finish: 'Finition', eyes: 'Forme', glow: 'Lumière', head: 'Tête', base: 'Base' },
+    pt: { color: 'Cor', body: 'Modelo', eyesTab: 'Olhos', hat: 'Chapéu', face: 'Cara', neck: 'Pescoço', back: 'Costas', flags: 'Bandeira', pet: 'Companheiro', cropFlags: 'Bandeiras a ganhar', paint: 'Pintura', trim: 'Detalhes', finish: 'Acabamento', eyes: 'Forma', glow: 'Luz', head: 'Cabeça', base: 'Base' }
   };
   for (const [lang, lista] of Object.entries(nombres)) {
     const palabras = lista.split(/[,|]/), L = root.Locales[lang];
